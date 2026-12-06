@@ -1,0 +1,39 @@
+// Broadcast Slate design tokens. Components must use these variables only.
+:root,
+:root[data-theme='dark'] {
+  --bs-bg: #0b1220;
+  --bs-surface: #111a2b;
+  --bs-surface-raised: #18233a;
+  --bs-border: #2a3956;
+  --bs-text: #e6edf7;
+  --bs-text-muted: #9fb0cb;
+  --bs-primary: #22d3ee;
+  --bs-primary-contrast: #04222a;
+  --bs-focus: #67e8f9;
+
+  --bs-badge-draft-bg: #334155;
+  --bs-badge-draft-fg: #e2e8f0;
+  --bs-badge-review-bg: #78350f;
+  --bs-badge-review-fg: #fde68a;
+  --bs-badge-published-bg: #14532d;
+  --bs-badge-published-fg: #bbf7d0;
+}
+
+:root[data-theme='light'] {
+  --bs-bg: #f1f5f9;
+  --bs-surface: #ffffff;
+  --bs-surface-raised: #e8eef5;
+  --bs-border: #b6c2d4;
+  --bs-text: #0f172a;
+  --bs-text-muted: #475569;
+  --bs-primary: #0e7490;
+  --bs-primary-contrast: #ffffff;
+  --bs-focus: #0891b2;
+
+  --bs-badge-draft-bg: #e2e8f0;
+  --bs-badge-draft-fg: #1e293b;
+  --bs-badge-review-bg: #fef3c7;
+  --bs-badge-review-fg: #78350f;
+  --bs-badge-published-bg: #dcfce7;
+  --bs-badge-published-fg: #14532d;
+}

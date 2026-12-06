@@ -1,0 +1,29 @@
+@use '../../../libs/shared/ui/src/lib/theme/broadcast-slate';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bs-bg);
+  color: var(--bs-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}

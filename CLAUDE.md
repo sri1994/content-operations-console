@@ -15,7 +15,7 @@
   - Features depend only on `AiProvider`.
   - Real LLM API adapters and deterministic local-heuristic adapters are both implementations of it, bound via DI providers.
   - Swapping a provider must never require changes in feature code.
-- `libs/features/*`: smart/container components that compose `ui` and `data-access`.
+- `libs/feature/*`: smart/container components that compose `ui` and `data-access`.
 - Dependencies point inward (feature → data-access/ui → domain). Never the reverse.
 - Do not create wrapper abstractions or extra layers just to split files. Add an abstraction only when it has a real second implementation or a clear boundary.
 
@@ -26,7 +26,8 @@
 - Dense, scannable data layouts, with visible focus states and keyboard accessibility.
 
 ## 4. Workflow States & Roles
-- Content states are exactly `Draft` → `Review` → `Published`. Do not add states without approval.
+- Content states are exactly `DRAFT` → `IN_REVIEW` → `PUBLISHED`. Do not add states without approval.
+- User roles are exactly `EDITOR`, `SENIOR_EDITOR` and `ADMIN`.
 - Define the transitions and the role permissions for each (who may submit, review/approve, publish, or revert) once in `libs/shared/domain`. UI and services consume that definition and never re-implement it.
 - Enforce permissions in the service layer. Hiding UI controls is not enough.
 
@@ -50,5 +51,6 @@
 ## 8. Naming & Commits
 - Filenames use kebab-case (e.g. `content-list.component.ts`).
 - Components, interfaces and enums use PascalCase.
+- Component files follow Angular 22's default naming with no `.component` suffix: `name.ts`, `name.html`, `name.scss`, `name.spec.ts`.
 - Specs are co-located as `*.spec.ts`.
 - Use conventional commits: `feat:`, `fix:`, `test:`, `chore:`. Keep each commit small and focused.

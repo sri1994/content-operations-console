@@ -1,0 +1,28 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "strict": true,
+    "paths": {
+      "@ops/shared/domain": ["./libs/shared/domain/src/index.ts"],
+      "@ops/shared/ui": ["./libs/shared/ui/src/index.ts"],
+      "@ops/shared/data-access": ["./libs/shared/data-access/src/index.ts"],
+      "@ops/feature/catalogue": ["./libs/feature/catalogue/src/index.ts"],
+      "@ops/feature/workflow": ["./libs/feature/workflow/src/index.ts"],
+      "@ops/feature/ai-studio": ["./libs/feature/ai-studio/src/index.ts"],
+      "@ops/feature/home-builder": ["./libs/feature/home-builder/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

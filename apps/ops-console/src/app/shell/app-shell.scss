@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'header header'
+    'nav content';
+  height: 100%;
+
+  &.nav-collapsed {
+    grid-template-columns: 4.25rem 1fr;
+  }
+}
+
+.header {
+  grid-area: header;
+}
+
+.nav {
+  grid-area: nav;
+  background: var(--bs-surface);
+  border-right: 1px solid var(--bs-border);
+  overflow: hidden;
+}
+
+.content {
+  grid-area: content;
+  overflow: auto;
+  padding: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .shell,
+  .shell.nav-collapsed {
+    grid-template-columns: 4.25rem 1fr;
+  }
+}
