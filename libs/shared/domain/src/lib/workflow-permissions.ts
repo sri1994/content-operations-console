@@ -50,3 +50,7 @@ export function canEditMedia(role: UserRole, state: WorkflowState): boolean {
 export function canManageHomeLayout(role: UserRole): boolean {
   return role === 'ADMIN';
 }
+
+export function canResetDemoData(role: UserRole): boolean {
+  return role === 'ADMIN';
+}

@@ -4,6 +4,7 @@ import {
   allowedTransitions,
   canEditMedia,
   canManageHomeLayout,
+  canResetDemoData,
   canTransition,
 } from './workflow-permissions';
 
@@ -107,6 +108,14 @@ describe('workflow-permissions', () => {
       expect(canManageHomeLayout('EDITOR')).toBe(false);
       expect(canManageHomeLayout('SENIOR_EDITOR')).toBe(false);
       expect(canManageHomeLayout('ADMIN')).toBe(true);
+    });
+  });
+
+  describe('canResetDemoData', () => {
+    it('is admin only', () => {
+      expect(canResetDemoData('EDITOR')).toBe(false);
+      expect(canResetDemoData('SENIOR_EDITOR')).toBe(false);
+      expect(canResetDemoData('ADMIN')).toBe(true);
     });
   });
 });
