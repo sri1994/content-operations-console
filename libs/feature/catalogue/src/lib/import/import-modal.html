@@ -1,0 +1,66 @@
+<dialog #dialog aria-labelledby="import-title" (cancel)="onNativeCancel($event)">
+  <header>
+    <h2 id="import-title">Import titles</h2>
+    <button type="button" class="close" aria-label="Close import" (click)="closed.emit()">✕</button>
+  </header>
+
+  <div
+    class="drop"
+    [class.dragging]="dragging()"
+    role="group"
+    aria-label="File drop area"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+  >
+    <p>Drag a <strong>.json</strong> or <strong>.csv</strong> file here, or</p>
+    <label class="pick">
+      Choose file
+      <input type="file" accept=".json,.csv,application/json,text/csv" (change)="onPick($event)" />
+    </label>
+    @if (fileName(); as name) {
+      <p class="file">{{ name }}</p>
+    }
+  </div>
+
+  @if (message(); as msg) {
+    <p class="error" role="alert">{{ msg }}</p>
+  }
+  @if (fileProblem(); as problem) {
+    <p class="error" role="alert">{{ problem }}</p>
+  }
+
+  @if (result(); as r) {
+    @if (!fileProblem()) {
+      <p class="summary" role="status">
+        {{ validRows().length }} valid · {{ invalidCount() }} invalid of {{ r.totalRows }} rows
+      </p>
+      <div class="tabs" role="tablist" aria-label="Preview">
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'valid'" (click)="tab.set('valid')">
+          Valid ({{ validRows().length }})
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'invalid'" (click)="tab.set('invalid')">
+          Invalid ({{ invalidCount() }})
+        </button>
+      </div>
+      <div class="preview" role="tabpanel">
+        @if (tab() === 'valid') {
+          <ops-data-table [columns]="validColumns" [rows]="validRows()" [rowKey]="validKey">
+            <span opsEmpty>No valid rows</span>
+          </ops-data-table>
+        } @else {
+          <ops-data-table [columns]="errorColumns" [rows]="errorRows()" [rowKey]="errorKey">
+            <span opsEmpty>No invalid rows</span>
+          </ops-data-table>
+        }
+      </div>
+    }
+  }
+
+  <footer>
+    <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+    <button type="button" class="btn primary" [disabled]="!canCommit()" (click)="commit()">
+      Import {{ validRows().length }} valid {{ validRows().length === 1 ? 'row' : 'rows' }}
+    </button>
+  </footer>
+</dialog>
