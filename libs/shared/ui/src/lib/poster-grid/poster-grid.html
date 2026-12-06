@@ -1,0 +1,25 @@
+@if (items().length === 0) {
+  <div class="empty" role="status"><ng-content select="[opsEmpty]">No titles</ng-content></div>
+} @else {
+  <ul class="grid">
+    @for (item of items(); track item.id) {
+      <li>
+        <button type="button" class="card" (click)="itemClick.emit(item)">
+          <span class="poster">
+            @if (item.posterUrl) {
+              <img [src]="item.posterUrl" [alt]="item.title + ' poster'" loading="lazy" />
+            } @else {
+              <span class="placeholder" aria-hidden="true">{{ item.title.charAt(0) }}</span>
+            }
+            <span class="ring"><ops-score-ring [score]="item.readinessScore" [size]="36" /></span>
+          </span>
+          <span class="title">{{ item.title }}</span>
+          <span class="meta">
+            <ops-badge [value]="item.workflowState" />
+            <ops-badge [value]="item.ageRating" />
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+}

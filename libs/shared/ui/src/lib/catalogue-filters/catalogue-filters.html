@@ -1,0 +1,27 @@
+<div class="filters" role="group" aria-label="Catalogue filters">
+  @for (facet of facets(); track facet.key) {
+    @if (facet.options.length > 0) {
+      <fieldset>
+        <legend>{{ facet.label }}</legend>
+        @for (opt of facet.options; track opt.id) {
+          <label class="chip" [class.on]="isOn(facet.key, opt.id)">
+            <input type="checkbox" [checked]="isOn(facet.key, opt.id)" (change)="toggle(facet.key, opt.id)" />
+            {{ opt.text }}
+          </label>
+        }
+      </fieldset>
+    }
+  }
+  <fieldset class="range">
+    <legend>Readiness</legend>
+    <label>
+      Min
+      <input type="number" min="0" max="100" [value]="value().readinessMin" (change)="setRange('min', $event)" />
+    </label>
+    <label>
+      Max
+      <input type="number" min="0" max="100" [value]="value().readinessMax" (change)="setRange('max', $event)" />
+    </label>
+  </fieldset>
+  <button type="button" class="clear" [disabled]="!active()" (click)="clear()">Clear filters</button>
+</div>
