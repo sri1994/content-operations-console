@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  background: var(--bs-surface);
+  border: 1px solid var(--bs-border);
+  border-radius: 0.5rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+th,
+td {
+  padding: 0.375rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--bs-border);
+}
+
+th {
+  background: var(--bs-surface-raised);
+  color: var(--bs-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td {
+  color: var(--bs-text);
+}
+
+.select {
+  width: 2rem;
+}
+
+.sort {
+  all: unset;
+  display: inline-flex;
+  gap: 0.25rem;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus);
+    outline-offset: 2px;
+  }
+}
+
+.indicator {
+  color: var(--bs-primary);
+  min-width: 0.75rem;
+}
+
+tbody tr {
+  &:hover {
+    background: var(--bs-surface-raised);
+  }
+
+  &.selected {
+    box-shadow: inset 3px 0 0 var(--bs-primary);
+  }
+
+  &.clickable {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-focus);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-text-muted);
+}

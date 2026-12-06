@@ -1,0 +1,66 @@
+<table>
+  <thead>
+    <tr>
+      @if (selectable()) {
+        <th class="select">
+          <input
+            type="checkbox"
+            aria-label="Select all rows"
+            [checked]="allSelected()"
+            [indeterminate]="someSelected()"
+            [disabled]="rows().length === 0"
+            (change)="toggleAll()"
+          />
+        </th>
+      }
+      @for (col of columns(); track col.key) {
+        <th scope="col" [style.width]="col.width" [attr.aria-sort]="ariaSort(col)">
+          @if (col.sortable) {
+            <button type="button" class="sort" (click)="toggleSort(col)">
+              {{ col.header }}
+              <span aria-hidden="true" class="indicator">{{ sortIndicator(col) }}</span>
+            </button>
+          } @else {
+            {{ col.header }}
+          }
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of sortedRows(); track rowKey()(row)) {
+      <tr
+        [class.selected]="isSelected(row)"
+        [class.clickable]="clickableRows()"
+        [attr.tabindex]="clickableRows() ? 0 : null"
+        (click)="rowClick.emit(row)"
+        (keydown.enter)="clickableRows() && rowClick.emit(row)"
+      >
+        @if (selectable()) {
+          <td class="select" (click)="$event.stopPropagation()">
+            <input
+              type="checkbox"
+              aria-label="Select row"
+              [checked]="isSelected(row)"
+              (change)="toggleRow(row)"
+            />
+          </td>
+        }
+        @for (col of columns(); track col.key) {
+          <td>
+            @if (templates().get(col.key); as tpl) {
+              <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="context(col, row)" />
+            } @else {
+              {{ display(col, row) }}
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+@if (rows().length === 0) {
+  <div class="empty" role="status">
+    <ng-content select="[opsEmpty]">No data</ng-content>
+  </div>
+}
