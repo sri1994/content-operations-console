@@ -1,0 +1,20 @@
+:host {
+  display: inline-flex;
+}
+
+.badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+@each $tone in draft, review, published, info, danger, critical {
+  .tone-#{$tone} {
+    background: var(--bs-badge-#{$tone}-bg);
+    color: var(--bs-badge-#{$tone}-fg);
+  }
+}
