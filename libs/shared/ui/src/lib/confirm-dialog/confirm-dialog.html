@@ -1,0 +1,24 @@
+<dialog
+  #dialog
+  role="alertdialog"
+  [class.destructive]="variant() === 'destructive'"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="message() ? messageId : null"
+  [attr.aria-busy]="busy()"
+  (cancel)="onNativeCancel($event)"
+>
+  <div class="content">
+    <h2 [id]="titleId">{{ title() }}</h2>
+    @if (message()) {
+      <p [id]="messageId">{{ message() }}</p>
+    }
+    <div class="actions">
+      <button #cancelBtn type="button" class="cancel" [disabled]="busy()" (click)="onCancel()">
+        {{ cancelLabel() }}
+      </button>
+      <button #confirmBtn type="button" class="confirm" [disabled]="busy()" (click)="onConfirm()">
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</dialog>
