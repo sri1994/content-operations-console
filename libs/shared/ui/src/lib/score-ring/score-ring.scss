@@ -1,0 +1,35 @@
+:host {
+  display: inline-flex;
+}
+
+circle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.track {
+  stroke: var(--bs-border);
+}
+
+.arc {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+.value {
+  fill: var(--bs-text);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.level-low .arc {
+  stroke: var(--bs-score-low);
+}
+
+.level-mid .arc {
+  stroke: var(--bs-score-mid);
+}
+
+.level-high .arc {
+  stroke: var(--bs-score-high);
+}

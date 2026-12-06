@@ -1,0 +1,22 @@
+<svg
+  role="img"
+  viewBox="0 0 100 100"
+  [attr.width]="size()"
+  [attr.height]="size()"
+  [attr.aria-label]="ariaLabel()"
+  [class]="'level-' + level()"
+>
+  <circle class="track" cx="50" cy="50" [attr.r]="radius" />
+  <circle
+    class="arc"
+    cx="50"
+    cy="50"
+    [attr.r]="radius"
+    [attr.stroke-dasharray]="circumference"
+    [attr.stroke-dashoffset]="dashOffset()"
+    transform="rotate(-90 50 50)"
+  />
+  <text class="value" x="50" y="50" text-anchor="middle" dominant-baseline="central">
+    {{ value() }}
+  </text>
+</svg>
