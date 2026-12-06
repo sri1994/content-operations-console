@@ -1,0 +1,90 @@
+.panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--bs-surface);
+  color: var(--bs-text);
+  border-left: 1px solid var(--bs-border);
+  box-shadow: -8px 0 24px var(--bs-overlay);
+  z-index: 900;
+  animation: slide-in-right 0.2s ease-out;
+
+  &.left {
+    right: auto;
+    left: 0;
+    border-left: 0;
+    border-right: 1px solid var(--bs-border);
+    box-shadow: 8px 0 24px var(--bs-overlay);
+    animation-name: slide-in-left;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus);
+    outline-offset: -2px;
+  }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--bs-border);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.close {
+  background: none;
+  border: 0;
+  color: var(--bs-text-muted);
+  font-size: 1rem;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  border-radius: 0.25rem;
+
+  &:hover {
+    color: var(--bs-text);
+    background: var(--bs-surface-raised);
+  }
+}
+
+.body {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem;
+}
+
+footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--bs-border);
+
+  &:empty {
+    display: none;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

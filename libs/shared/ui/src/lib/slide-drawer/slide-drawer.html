@@ -1,0 +1,20 @@
+@if (open()) {
+  <aside
+    #panel
+    class="panel"
+    [class.left]="side() === 'left'"
+    role="dialog"
+    aria-modal="false"
+    tabindex="-1"
+    [attr.aria-labelledby]="titleId"
+    [style.width]="width()"
+    (keydown.escape)="close()"
+  >
+    <header>
+      <h2 [id]="titleId">{{ title() }}</h2>
+      <button type="button" class="close" aria-label="Close panel" (click)="close()">✕</button>
+    </header>
+    <div class="body"><ng-content /></div>
+    <footer><ng-content select="[opsDrawerFooter]" /></footer>
+  </aside>
+}
