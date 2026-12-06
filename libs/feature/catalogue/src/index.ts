@@ -1,1 +1,1 @@
-export * from './lib/catalogue/catalogue';
+export * from './lib/catalogue-list-page/catalogue-list-page';

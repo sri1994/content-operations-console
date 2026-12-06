@@ -6,7 +6,7 @@ export const appRoutes: Route[] = [
     path: 'catalogue',
     title: 'Catalogue',
     loadComponent: () =>
-      import('@ops/feature/catalogue').then((m) => m.Catalogue),
+      import('@ops/feature/catalogue').then((m) => m.CatalogueListPage),
   },
   {
     path: 'workflow',

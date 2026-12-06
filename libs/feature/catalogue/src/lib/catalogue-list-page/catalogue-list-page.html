@@ -1,0 +1,94 @@
+<section class="page">
+  <header class="bar">
+    <h1>Catalogue</h1>
+    <input
+      type="search"
+      class="search"
+      placeholder="Search title, tags, keywords…"
+      aria-label="Search catalogue"
+      [value]="query()"
+      (input)="onSearch($event)"
+    />
+    <div class="view" role="group" aria-label="View">
+      <button type="button" [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')">Table</button>
+      <button type="button" [attr.aria-pressed]="view() === 'grid'" (click)="view.set('grid')">Poster grid</button>
+    </div>
+    @if (canCreate()) {
+      <button type="button" class="btn" (click)="importOpen.set(true)">Import</button>
+      <button type="button" class="btn primary" (click)="openCreate()">New title</button>
+    }
+  </header>
+
+  <ops-catalogue-filters
+    [value]="filters()"
+    [mediaTypes]="options().mediaTypes"
+    [states]="options().states"
+    [genres]="options().genres"
+    [ageRatings]="options().ageRatings"
+    (valueChange)="filters.set($event)"
+  />
+
+  <div class="status">
+    <span role="status">{{ filtered().length }} of {{ items().length }} titles</span>
+    @if (notice(); as n) {
+      <span class="notice" role="status">{{ n }}</span>
+    }
+    @if (view() === 'table' && selectedVisible().length > 0 && canCreate()) {
+      <button type="button" class="btn danger" (click)="confirmBulkDelete.set(true)">
+        Delete {{ selectedVisible().length }} selected
+      </button>
+    }
+  </div>
+
+  @if (view() === 'table') {
+    <ops-data-table
+      [columns]="columns"
+      [rows]="filtered()"
+      [rowKey]="rowKey"
+      [selectable]="true"
+      [clickableRows]="true"
+      [selectedKeys]="selectedKeys()"
+      [sort]="sort()"
+      (sortChange)="sort.set($event)"
+      (selectionChange)="selectedKeys.set($event)"
+      (rowClick)="openEdit($event)"
+    >
+      <ng-template opsCell="workflowState" let-value="value"><ops-badge [value]="value" /></ng-template>
+      <ng-template opsCell="ageRating" let-value="value"><ops-badge [value]="value" /></ng-template>
+      <ng-template opsCell="readinessScore" let-value="value">
+        <ops-score-ring [score]="+value" [size]="28" />
+      </ng-template>
+      <span opsEmpty>
+        No titles match.
+        <button type="button" class="link" (click)="resetAll()">Reset search and filters</button>
+      </span>
+    </ops-data-table>
+  } @else {
+    <ops-poster-grid [items]="filtered()" (itemClick)="openEdit($event)">
+      <span opsEmpty>
+        No titles match.
+        <button type="button" class="link" (click)="resetAll()">Reset search and filters</button>
+      </span>
+    </ops-poster-grid>
+  }
+</section>
+
+<ops-media-editor-drawer
+  [open]="editorOpen()"
+  [item]="editing()"
+  (closed)="closeEditor()"
+  (saved)="closeEditor()"
+  (deleted)="closeEditor()"
+/>
+
+<ops-import-modal [open]="importOpen()" (closed)="importOpen.set(false)" (imported)="onImported($event)" />
+
+<ops-confirm-dialog
+  [open]="confirmBulkDelete()"
+  title="Delete selected titles?"
+  [message]="selectedVisible().length + ' title(s) will be permanently removed.'"
+  confirmLabel="Delete"
+  variant="destructive"
+  (confirmed)="bulkDelete()"
+  (cancelled)="confirmBulkDelete.set(false)"
+/>
