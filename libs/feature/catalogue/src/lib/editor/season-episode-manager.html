@@ -1,0 +1,74 @@
+<section aria-label="Seasons and episodes">
+  <div class="head">
+    <h3>Seasons &amp; episodes</h3>
+    @if (!readOnly()) {
+      <button type="button" class="btn" (click)="add()">+ Add season</button>
+    }
+  </div>
+  @if (form().controls.seasons.hasError('duplicateNumber')) {
+    <p class="error" role="alert">Season numbers must be unique.</p>
+  }
+  @for (season of form().controls.seasons.controls; track season.controls.id.value; let si = $index; let first = $first; let last = $last) {
+    <div class="season" [formGroup]="season">
+      <div class="season-bar">
+        <button
+          type="button"
+          class="toggle"
+          [attr.aria-expanded]="openId() === season.controls.id.value"
+          [attr.aria-controls]="'season-' + season.controls.id.value"
+          (click)="toggle(season.controls.id.value)"
+        >
+          Season {{ season.controls.seasonNumber.value }}@if (season.controls.title.value) { — {{ season.controls.title.value }} }
+          <span class="count">({{ season.controls.episodes.length }} ep)</span>
+        </button>
+        @if (!readOnly()) {
+          <span class="actions">
+            <button type="button" class="icon" aria-label="Move season up" [disabled]="first" (click)="move(si, -1)">↑</button>
+            <button type="button" class="icon" aria-label="Move season down" [disabled]="last" (click)="move(si, 1)">↓</button>
+            <button type="button" class="icon danger" aria-label="Delete season" (click)="remove(si)">✕</button>
+          </span>
+        }
+      </div>
+      @if (openId() === season.controls.id.value) {
+        <div class="season-body" [id]="'season-' + season.controls.id.value">
+          <div class="row">
+            <label>No. <input type="number" min="1" formControlName="seasonNumber" aria-label="Season number" /></label>
+            <label class="grow">Title <input type="text" formControlName="title" aria-label="Season title" /></label>
+          </div>
+          @if (season.controls.title.touched && season.controls.title.hasError('required')) {
+            <p class="error" role="alert">Season title is required.</p>
+          }
+          @if (season.controls.episodes.hasError('duplicateNumber')) {
+            <p class="error" role="alert">Episode numbers must be unique within a season.</p>
+          }
+          @for (ep of season.controls.episodes.controls; track ep.controls.id.value; let ei = $index; let efirst = $first; let elast = $last) {
+            <div class="episode" [formGroup]="ep">
+              <div class="row">
+                <label>No. <input type="number" min="1" formControlName="episodeNumber" aria-label="Episode number" /></label>
+                <label class="grow">Title <input type="text" formControlName="title" aria-label="Episode title" /></label>
+                <label>Min <input type="number" min="0" formControlName="durationMinutes" aria-label="Episode duration in minutes" /></label>
+                <label>Air date <input type="date" formControlName="airDate" aria-label="Episode air date" /></label>
+                @if (!readOnly()) {
+                  <span class="actions">
+                    <button type="button" class="icon" aria-label="Move episode up" [disabled]="efirst" (click)="moveEp(si, ei, -1)">↑</button>
+                    <button type="button" class="icon" aria-label="Move episode down" [disabled]="elast" (click)="moveEp(si, ei, 1)">↓</button>
+                    <button type="button" class="icon danger" aria-label="Delete episode" (click)="removeEp(si, ei)">✕</button>
+                  </span>
+                }
+              </div>
+              <label class="block">Synopsis <textarea rows="2" formControlName="synopsis" aria-label="Episode synopsis"></textarea></label>
+              @if (ep.controls.title.touched && ep.controls.title.hasError('required')) {
+                <p class="error" role="alert">Episode title is required.</p>
+              }
+            </div>
+          }
+          @if (!readOnly()) {
+            <button type="button" class="btn" (click)="addEp(si)">+ Add episode</button>
+          }
+        </div>
+      }
+    </div>
+  } @empty {
+    <p class="muted">No seasons yet.</p>
+  }
+</section>

@@ -1,0 +1,104 @@
+<ops-slide-drawer [open]="open()" [title]="title()" width="40rem" (closed)="closed.emit()">
+  @if (readOnly()) {
+    <p class="notice" role="status">
+      Read-only: your role cannot edit {{ stateLabels[item()?.workflowState ?? 'DRAFT'] }} content.
+    </p>
+  }
+  <form [formGroup]="form" (ngSubmit)="save()" id="media-editor-form" novalidate>
+    <div class="grid">
+      <label>
+        Type
+        <select formControlName="type">
+          @for (t of mediaTypes; track t) {
+            <option [value]="t">{{ t === 'MOVIE' ? 'Movie' : 'Series' }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Age rating
+        <select formControlName="ageRating" [attr.aria-invalid]="showError('ageRating')">
+          <option value="" disabled>Select…</option>
+          @for (r of ageRatings; track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+        @if (showError('ageRating')) { <span class="error" role="alert">Required</span> }
+      </label>
+    </div>
+
+    <label>
+      Title
+      <input type="text" formControlName="title" [attr.aria-invalid]="showError('title')" />
+      @if (showError('title')) { <span class="error" role="alert">Title is required (max 200 characters)</span> }
+    </label>
+    <label>
+      Short synopsis
+      <textarea rows="2" formControlName="shortSynopsis" [attr.aria-invalid]="showError('shortSynopsis')"></textarea>
+      @if (showError('shortSynopsis')) { <span class="error" role="alert">Required (max 300 characters)</span> }
+    </label>
+    <label>
+      Long synopsis
+      <textarea rows="4" formControlName="longSynopsis"></textarea>
+    </label>
+
+    <div class="grid">
+      <label>
+        Release year
+        <input type="number" formControlName="releaseYear" [min]="minYear" [max]="maxYear" [attr.aria-invalid]="showError('releaseYear')" />
+        @if (showError('releaseYear')) { <span class="error" role="alert">Between {{ minYear }} and {{ maxYear }}</span> }
+      </label>
+      <label>
+        Duration (min)
+        <input type="number" min="0" formControlName="durationMinutes" [attr.aria-invalid]="showError('durationMinutes')" />
+        @if (isSeries()) {
+          <span class="hint">Sum of episode durations</span>
+        } @else if (showError('durationMinutes')) {
+          <span class="error" role="alert">Zero or more</span>
+        }
+      </label>
+    </div>
+
+    <label>
+      Genres <span class="hint">comma-separated</span>
+      <input type="text" formControlName="genres" [attr.aria-invalid]="showError('genres')" />
+      @if (showError('genres')) { <span class="error" role="alert">At least one genre</span> }
+    </label>
+    <label>Subgenres <span class="hint">comma-separated</span><input type="text" formControlName="subgenres" /></label>
+    <label>Tags <span class="hint">comma-separated</span><input type="text" formControlName="tags" /></label>
+    <label>Keywords <span class="hint">comma-separated</span><input type="text" formControlName="keywords" /></label>
+    <label>Highlights <span class="hint">comma-separated</span><input type="text" formControlName="highlights" /></label>
+    <label>Poster URL<input type="url" formControlName="posterUrl" /></label>
+    <label>Backdrop URL<input type="url" formControlName="backdropUrl" /></label>
+
+    @if (isSeries()) {
+      <ops-season-episode-manager [form]="form" [readOnly]="readOnly()" />
+    } @else if (form.controls.seasons.length > 0) {
+      <p class="hint">Seasons are ignored for movies and removed on save.</p>
+    }
+  </form>
+
+  @if (error(); as msg) {
+    <p class="error banner" role="alert">{{ msg }}</p>
+  }
+
+  <div opsDrawerFooter class="footer">
+    @if (!readOnly() && isEdit()) {
+      <button type="button" class="btn danger" (click)="requestDelete()">Delete</button>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="btn" (click)="closed.emit()">{{ readOnly() ? 'Close' : 'Cancel' }}</button>
+    @if (!readOnly()) {
+      <button type="submit" form="media-editor-form" class="btn primary">Save</button>
+    }
+  </div>
+</ops-slide-drawer>
+
+<ops-confirm-dialog
+  [open]="confirmDelete()"
+  title="Delete title?"
+  [message]="'“' + (item()?.title ?? '') + '” will be permanently removed from the catalogue and any home sections.'"
+  confirmLabel="Delete"
+  variant="destructive"
+  (confirmed)="doDelete()"
+  (cancelled)="confirmDelete.set(false)"
+/>
