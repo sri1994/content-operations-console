@@ -2,10 +2,10 @@
   @for (a of actions(); track a.action) {
     <button
       type="button"
-      class="btn"
-      [class.primary]="a.action === 'SUBMIT' || a.action === 'APPROVE'"
-      [class.danger]="a.action === 'REJECT'"
-      [class.override]="a.overrideGate"
+      class="act"
+      [class.is-primary]="a.action === 'SUBMIT' || a.action === 'APPROVE'"
+      [class.is-danger]="a.action === 'REJECT'"
+      [class.is-override]="a.overrideGate"
       [disabled]="disabled() || a.blockedReason !== null"
       [attr.aria-describedby]="a.blockedReason !== null ? uid + '-' + a.action : null"
       (click)="choose(a)"
@@ -34,8 +34,8 @@
       (input)="onNote($event)"
     ></textarea>
     <div class="row">
-      <button type="button" class="btn" (click)="cancel()">Cancel</button>
-      <button type="button" class="btn primary" [disabled]="!noteValid() || disabled()" (click)="confirm()">
+      <button type="button" class="act" (click)="cancel()">Cancel</button>
+      <button type="button" class="act is-primary" [disabled]="!noteValid() || disabled()" (click)="confirm()">
         Confirm {{ p.label }}
       </button>
     </div>

@@ -71,16 +71,16 @@ describe('WorkflowQueuePage', () => {
 
   it('offers an editor only submit, on drafts', async () => {
     await create('EDITOR');
-    const labels = Array.from(root().querySelectorAll('.bar button.btn')).map((b) => b.textContent?.trim());
+    const labels = Array.from(root().querySelectorAll('.bar button.act')).map((b) => b.textContent?.trim());
     expect(labels.length).toBeGreaterThan(0);
     expect(new Set(labels)).toEqual(new Set(['Submit for review']));
-    expect(column('In Review').querySelectorAll('.bar button.btn')).toHaveLength(0);
+    expect(column('In Review').querySelectorAll('.bar button.act')).toHaveLength(0);
   });
 
   it('submits a draft for review and reports it', async () => {
     await create('EDITOR');
     const before = count('DRAFT');
-    column('Draft').querySelector<HTMLButtonElement>('.bar button.btn')?.click();
+    column('Draft').querySelector<HTMLButtonElement>('.bar button.act')?.click();
     await fixture.whenStable();
     expect(count('DRAFT')).toBe(before - 1);
     expect(root().querySelector('.message')?.textContent).toContain('moved to In Review');
@@ -92,7 +92,7 @@ describe('WorkflowQueuePage', () => {
     user.setRole('ADMIN');
     repo.update(low.id, { readinessScore: 30 });
     await create('SENIOR_EDITOR');
-    const approve = Array.from(column('In Review').querySelectorAll<HTMLButtonElement>('.bar button.btn')).find((b) =>
+    const approve = Array.from(column('In Review').querySelectorAll<HTMLButtonElement>('.bar button.act')).find((b) =>
       b.textContent?.includes('Approve'),
     );
     expect(approve?.disabled).toBe(true);
@@ -113,9 +113,9 @@ describe('WorkflowQueuePage', () => {
 
   it('updates the columns when the role changes', async () => {
     await create('EDITOR');
-    expect(column('In Review').querySelectorAll('.bar button.btn')).toHaveLength(0);
+    expect(column('In Review').querySelectorAll('.bar button.act')).toHaveLength(0);
     user.setRole('SENIOR_EDITOR');
     await fixture.whenStable();
-    expect(column('In Review').querySelectorAll('.bar button.btn').length).toBeGreaterThan(0);
+    expect(column('In Review').querySelectorAll('.bar button.act').length).toBeGreaterThan(0);
   });
 });
