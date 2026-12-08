@@ -12,7 +12,7 @@ export const appRoutes: Route[] = [
     path: 'workflow',
     title: 'Workflow',
     loadComponent: () =>
-      import('@ops/feature/workflow').then((m) => m.Workflow),
+      import('@ops/feature/workflow').then((m) => m.WorkflowQueuePage),
   },
   {
     path: 'ai-studio',

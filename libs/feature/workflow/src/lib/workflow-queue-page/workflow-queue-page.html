@@ -1,0 +1,55 @@
+<section class="page">
+  <header class="bar">
+    <h1>Workflow</h1>
+    <div class="filters" role="group" aria-label="Filter by state">
+      @for (f of filters; track f) {
+        <button type="button" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">
+          {{ f === 'ALL' ? 'All' : stateLabels[f] }} <span class="count">{{ count(f) }}</span>
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (message(); as m) {
+    <p class="message" [class.error]="m.kind === 'error'" [attr.role]="m.kind === 'error' ? 'alert' : 'status'">
+      {{ m.text }}
+    </p>
+  }
+
+  @if (total() === 0) {
+    <p class="empty" role="status">No titles in this state.</p>
+  }
+
+  <div class="columns">
+    @for (g of groups(); track g.state) {
+      <section class="column" [attr.aria-label]="g.label">
+        <h2><ops-badge [value]="g.state" /> <span class="count">{{ g.rows.length }}</span></h2>
+        @for (row of g.rows; track row.item.id) {
+          <article class="card">
+            <div class="top">
+              <ops-score-ring [score]="row.item.readinessScore" [size]="44" />
+              <div class="title">
+                <strong>{{ row.item.title }}</strong>
+                <span class="meta">{{ row.item.type === 'SERIES' ? 'Series' : 'Movie' }} · {{ row.item.releaseYear }}</span>
+              </div>
+            </div>
+            <ops-workflow-action-bar [actions]="row.actions" (actionSelected)="onAction(row.item, $event)" />
+            <button
+              type="button"
+              class="link"
+              [attr.aria-expanded]="expanded().has(row.item.id)"
+              (click)="toggleHistory(row.item.id)"
+            >
+              {{ expanded().has(row.item.id) ? 'Hide history' : 'Show history' }}
+            </button>
+            @if (expanded().has(row.item.id)) {
+              <ops-audit-trail-timeline [entries]="engine.historyFor(row.item.id)" />
+            }
+          </article>
+        } @empty {
+          <p class="empty">Nothing here.</p>
+        }
+      </section>
+    }
+  </div>
+</section>
