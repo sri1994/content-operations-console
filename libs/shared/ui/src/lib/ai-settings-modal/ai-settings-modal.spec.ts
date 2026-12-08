@@ -76,10 +76,98 @@ describe('UiAiSettingsModalComponent', () => {
   it('masks the key by default and reveals it on demand', async () => {
     await show();
     expect(q<HTMLInputElement>('input[autocomplete="off"][id$="-key"]').type).toBe('password');
+    await type('input[id$="-key"]', 'k-abcdefghijkl');
     buttonByText('Show').click();
     await fixture.whenStable();
     expect(q<HTMLInputElement>('input[id$="-key"]').type).toBe('text');
     expect(buttonByText('Hide').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  describe('reveal toggle', () => {
+    const keyInput = (): HTMLInputElement => q<HTMLInputElement>('input[id$="-key"]');
+
+    async function reveal(): Promise<void> {
+      await type('input[id$="-key"]', 'k-abcdefghijkl');
+      buttonByText('Show').click();
+      await fixture.whenStable();
+      expect(keyInput().type).toBe('text');
+    }
+
+    it('is disabled while the input is empty or blank, enabled once a key is typed', async () => {
+      await show();
+      expect(buttonByText('Show').disabled).toBe(true);
+      await type('input[id$="-key"]', '   ');
+      expect(buttonByText('Show').disabled).toBe(true);
+      await type('input[id$="-key"]', 'k-abcdefghijkl');
+      expect(buttonByText('Show').disabled).toBe(false);
+    });
+
+    it('stays disabled with a stored key and an empty input', async () => {
+      await show({ hasKey: true, maskedKey: '••••1234' });
+      expect(buttonByText('Show').disabled).toBe(true);
+    });
+
+    it('re-hides when the input is emptied', async () => {
+      await show();
+      await reveal();
+      await type('input[id$="-key"]', '');
+      expect(keyInput().type).toBe('password');
+      await type('input[id$="-key"]', 'again-abcdefgh');
+      expect(keyInput().type).toBe('password');
+    });
+
+    it('re-hides after save', async () => {
+      await show();
+      await reveal();
+      q<HTMLFormElement>('form').dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+      expect(keyInput().type).toBe('password');
+    });
+
+    it('re-hides after clear key', async () => {
+      await show({ hasKey: true, maskedKey: '••••1234' });
+      await reveal();
+      buttonByText('Clear key').click();
+      await fixture.whenStable();
+      expect(keyInput().type).toBe('password');
+    });
+
+    it('re-hides when the modal closes and reopens', async () => {
+      await show();
+      await reveal();
+      fixture.componentRef.setInput('open', false);
+      await fixture.whenStable();
+      await show();
+      expect(keyInput().type).toBe('password');
+      expect(keyInput().value).toBe('');
+    });
+
+    it('re-hides after the Close button', async () => {
+      await show();
+      await reveal();
+      buttonByText('Close').click();
+      await fixture.whenStable();
+      expect(keyInput().type).toBe('password');
+    });
+  });
+
+  describe('stored-key helper note', () => {
+    it('explains the key cannot be re-displayed when stored and the input is empty', async () => {
+      await show({ hasKey: true, maskedKey: '••••1234' });
+      const note = q('[role="status"]').textContent ?? '';
+      expect(note).toContain('••••1234');
+      expect(note).toContain('cannot be re-displayed');
+      expect(note).toContain('Clear key');
+    });
+
+    it('is hidden once the user types, and when no key is stored', async () => {
+      await show({ hasKey: true, maskedKey: '••••1234' });
+      await type('input[id$="-key"]', 'k-abcdefghijkl');
+      expect(root().querySelector('[role="status"]')).toBeNull();
+      fixture.componentRef.setInput('hasKey', false);
+      await type('input[id$="-key"]', '');
+      expect(root().querySelector('[role="status"]')).toBeNull();
+    });
   });
 
   it('documents session-only storage and browser exposure', async () => {

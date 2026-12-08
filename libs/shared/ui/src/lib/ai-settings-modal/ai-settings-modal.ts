@@ -60,6 +60,8 @@ export class UiAiSettingsModalComponent {
   protected readonly draftKey = signal('');
   protected readonly reveal = signal(false);
 
+  /** Nothing to reveal until the user has typed a key: a stored key is never held here. */
+  protected readonly canReveal = computed(() => this.draftKey().trim().length > 0);
   protected readonly canSave = computed(() => this.draftKey().trim().length > 0 || this.hasKey());
   protected readonly modelPlaceholder = computed(() => this.defaultModels()[this.draftProvider()]);
   protected readonly isAnthropic = computed(() => this.draftProvider() === 'anthropic');
@@ -96,7 +98,9 @@ export class UiAiSettingsModalComponent {
   }
 
   protected onKey(event: Event): void {
-    this.draftKey.set((event.target as HTMLInputElement).value);
+    const value = (event.target as HTMLInputElement).value;
+    this.draftKey.set(value);
+    if (!value.trim()) this.reveal.set(false);
   }
 
   protected onMode(value: AiProviderMode): void {
@@ -125,6 +129,7 @@ export class UiAiSettingsModalComponent {
 
   protected close(): void {
     this.draftKey.set('');
+    this.reveal.set(false);
     this.closed.emit();
   }
 

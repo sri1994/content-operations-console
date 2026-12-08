@@ -130,6 +130,12 @@ button {
   color: var(--bs-text);
 }
 
+.reveal:disabled {
+  opacity: 0.5;
+  color: var(--bs-text-muted);
+  cursor: not-allowed;
+}
+
 .primary {
   background: var(--bs-primary);
   border-color: var(--bs-primary);

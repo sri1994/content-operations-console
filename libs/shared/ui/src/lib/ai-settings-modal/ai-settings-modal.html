@@ -48,12 +48,21 @@
           [value]="draftKey()"
           (input)="onKey($event)"
         />
-        <button type="button" class="ghost" [attr.aria-pressed]="reveal()" (click)="toggleReveal()">
+        <button
+          type="button"
+          class="ghost reveal"
+          [disabled]="!canReveal()"
+          [attr.aria-pressed]="reveal()"
+          (click)="toggleReveal()"
+        >
           {{ reveal() ? 'Hide' : 'Show' }}
         </button>
       </div>
-      @if (hasKey()) {
-        <span class="hint" role="status">A key is stored for this session: {{ maskedKey() }}</span>
+      @if (hasKey() && !canReveal()) {
+        <span class="hint" role="status">
+          Stored for this tab session ({{ maskedKey() }}). It cannot be re-displayed: enter a new key to overwrite it, or
+          click Clear key.
+        </span>
       }
     </div>
 
