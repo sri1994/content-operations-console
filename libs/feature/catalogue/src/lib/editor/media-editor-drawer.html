@@ -77,6 +77,33 @@
     }
   </form>
 
+  @if (!readOnly()) {
+    <section class="ai" aria-label="AI metadata">
+      <button type="button" class="ai-toggle" [attr.aria-expanded]="aiOpen()" aria-controls="media-editor-ai" (click)="toggleAi()">
+        {{ aiOpen() ? 'Hide AI metadata' : 'Suggest metadata with AI' }}
+      </button>
+      @if (aiOpen()) {
+        <div id="media-editor-ai">
+          <ops-ai-metadata-panel
+            [title]="form.controls.title.value"
+            [current]="aiCurrent()"
+            [mode]="aiMode()"
+            [status]="aiStatus()"
+            [suggestion]="aiSuggestion()"
+            [errorMessage]="aiError()"
+            [ageRatings]="ageRatings"
+            [disabled]="readOnly()"
+            (generate)="generateAi($event)"
+            (applied)="applyAi($event)"
+          />
+        </div>
+      }
+      @if (aiNotice()) {
+        <p class="ai-notice" role="status">{{ aiNotice() }}</p>
+      }
+    </section>
+  }
+
   @if (isEdit()) {
     <section class="workflow" aria-label="Editorial workflow">
       <h3>Workflow</h3>

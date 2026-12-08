@@ -1,7 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CatalogueRepositoryService, CurrentUserStore, PermissionDeniedError } from '@ops/shared/data-access';
-import { MediaItem, UserRole, WorkflowState } from '@ops/shared/domain';
+import { AI_OPERATIONS_PORT, AiConfigStore, CatalogueRepositoryService, CurrentUserStore, PermissionDeniedError } from '@ops/shared/data-access';
+import { AiMetadataSuggestion, AiOperationsPort, MediaItem, MetadataSeedInput, UserRole, WorkflowState } from '@ops/shared/domain';
 import { MediaEditorDrawer } from './media-editor-drawer';
+
+const SUGGESTION: AiMetadataSuggestion = {
+  shortSynopsis: 'AI short.',
+  longSynopsis: 'AI long.',
+  genres: ['Western'],
+  subgenres: ['Frontier'],
+  tags: ['dusty'],
+  keywords: ['sheriff'],
+  highlights: ['Running 90 minutes, paced for one sitting.'],
+  ageRating: 'PG-13',
+  rationale: 'Because.',
+  confidence: 0.7,
+  source: 'mock',
+};
 
 describe('MediaEditorDrawer', () => {
   // JSDOM does not implement showModal/close on <dialog>.
@@ -11,6 +25,7 @@ describe('MediaEditorDrawer', () => {
   let fixture: ComponentFixture<MediaEditorDrawer>;
   let repo: CatalogueRepositoryService;
   let user: CurrentUserStore;
+  let ai: jest.Mocked<AiOperationsPort>;
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const q = <T extends HTMLElement>(sel: string): T | null => root().querySelector<T>(sel);
   const saveBtn = (): HTMLButtonElement | null => q('button.primary');
@@ -44,6 +59,12 @@ describe('MediaEditorDrawer', () => {
     proto.close = function (this: HTMLDialogElement) {
       this.removeAttribute('open');
     };
+    sessionStorage.clear();
+    ai = {
+      generateMetadata: jest.fn(() => Promise.resolve(SUGGESTION)),
+      evaluateQuality: jest.fn(),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: AI_OPERATIONS_PORT, useValue: ai }] });
     fixture = TestBed.createComponent(MediaEditorDrawer);
     repo = TestBed.inject(CatalogueRepositoryService);
     user = TestBed.inject(CurrentUserStore);
@@ -318,6 +339,217 @@ describe('MediaEditorDrawer', () => {
       byText('Submit')?.click();
       fixture.detectChanges();
       expect(root().textContent).toContain('Role EDITOR may not move content');
+    });
+  });
+  describe('AI metadata', () => {
+    const val = (name: string): string => q<HTMLInputElement>(`[formcontrolname="${name}"]`)?.value ?? '';
+    const btn = (label: string): HTMLButtonElement => {
+      const b = Array.from(root().querySelectorAll('button')).find(
+        (x) => x.textContent?.trim() === label || x.getAttribute('aria-label') === label,
+      );
+      if (!b) throw new Error(`no button ${label}`);
+      return b;
+    };
+    const flush = async (): Promise<void> => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const click = async (label: string): Promise<void> => {
+      btn(label).click();
+      await flush();
+    };
+    const openPanel = async (item: MediaItem | null, role: UserRole = 'ADMIN'): Promise<void> => {
+      await show(item, role);
+      await click('Suggest metadata with AI');
+    };
+    const generate = async (): Promise<void> => click('Generate suggestions');
+
+    it('is collapsed by default and opens on demand', async () => {
+      await show(find('MOVIE', 'DRAFT'));
+      expect(q('ops-ai-metadata-panel')).toBeNull();
+      await click('Suggest metadata with AI');
+      expect(q('ops-ai-metadata-panel')).not.toBeNull();
+      expect(btn('Hide AI metadata').getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('is not offered when the item is read-only', async () => {
+      await show(find('MOVIE', 'PUBLISHED'), 'EDITOR');
+      expect(root().textContent).not.toContain('Suggest metadata with AI');
+    });
+
+    it('reports the active AI mode from the config store', async () => {
+      await openPanel(find('MOVIE', 'DRAFT'));
+      expect(q('[data-testid="mode"]')?.textContent).toContain('Smart Mock');
+      TestBed.inject(AiConfigStore).save({ provider: 'anthropic', apiKey: 'sk-test-SECRET-1234567890' });
+      await flush();
+      expect(q('[data-testid="mode"]')?.textContent).toContain('Live BYOK');
+    });
+
+    it('sends the draft title, type and notes through the port with a loading state', async () => {
+      let resolve: (s: AiMetadataSuggestion) => void = () => undefined;
+      ai.generateMetadata.mockImplementationOnce(() => new Promise<AiMetadataSuggestion>((r) => (resolve = r)));
+      const item = find('MOVIE', 'DRAFT');
+      await openPanel(item);
+      fill('title', '  Edited Title ');
+      const notes = q<HTMLTextAreaElement>('ops-ai-metadata-panel textarea');
+      if (!notes) throw new Error('no notes');
+      notes.value = 'lone sheriff';
+      notes.dispatchEvent(new Event('input'));
+      await generate();
+      expect(q('[data-testid="skeleton"]')).not.toBeNull();
+      const seed: MetadataSeedInput = ai.generateMetadata.mock.calls[0][0];
+      expect(seed).toMatchObject({ title: 'Edited Title', type: 'MOVIE', hints: 'lone sheriff', tone: 'neutral' });
+      resolve(SUGGESTION);
+      await flush();
+      expect(q('[data-testid="skeleton"]')).toBeNull();
+      expect(q('table')).not.toBeNull();
+    });
+
+    it('applies only the accepted fields and leaves every other control untouched', async () => {
+      const item = find('MOVIE', 'DRAFT');
+      await openPanel(item);
+      await generate();
+      const before = { title: val('title'), longSynopsis: val('longSynopsis'), genres: val('genres'), tags: val('tags'), ageRating: val('ageRating') };
+      await click('Accept Short synopsis');
+      await click('Accept Keywords');
+      await click('Reject Genres');
+      await click('Apply selected to draft (2)');
+      expect(val('shortSynopsis')).toBe('AI short.');
+      expect(val('keywords')).toBe('sheriff');
+      expect({ title: val('title'), longSynopsis: val('longSynopsis'), genres: val('genres'), tags: val('tags'), ageRating: val('ageRating') }).toEqual(before);
+      expect(root().textContent).toContain('Applied 2 field(s) to the draft');
+    });
+
+    it('marks only the applied controls dirty and does not save', async () => {
+      const item = find('MOVIE', 'DRAFT');
+      const updateSpy = jest.spyOn(repo, 'update');
+      await openPanel(item);
+      await generate();
+      await click('Accept Short synopsis');
+      await click('Apply selected to draft (1)');
+      const form = (fixture.componentInstance as unknown as { form: { controls: Record<string, { dirty: boolean }> } }).form;
+      expect(form.controls['shortSynopsis'].dirty).toBe(true);
+      expect(form.controls['title'].dirty).toBe(false);
+      expect(form.controls['genres'].dirty).toBe(false);
+      expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('applies an inline-edited value, not the original suggestion', async () => {
+      await openPanel(find('MOVIE', 'DRAFT'));
+      await generate();
+      await click('Edit Short synopsis');
+      const area = q<HTMLTextAreaElement>('textarea[aria-label="Edit Short synopsis"]');
+      if (!area) throw new Error('no editor');
+      area.value = 'Hand written.';
+      area.dispatchEvent(new Event('input'));
+      await flush();
+      await click('Save edit');
+      await click('Apply selected to draft (1)');
+      expect(val('shortSynopsis')).toBe('Hand written.');
+    });
+
+    it('keeps list items intact when they contain commas', async () => {
+      await openPanel(find('MOVIE', 'DRAFT'));
+      await generate();
+      await click('Accept Content highlights');
+      await click('Apply selected to draft (1)');
+      expect(val('highlights')).toBe('Running 90 minutes; paced for one sitting.');
+    });
+
+    it('skips an age rating that is not a catalogue rating and says so', async () => {
+      ai.generateMetadata.mockResolvedValueOnce({ ...SUGGESTION, ageRating: '16+' });
+      const item = find('MOVIE', 'DRAFT');
+      await openPanel(item);
+      await generate();
+      await click('Accept Age rating');
+      await click('Accept Short synopsis');
+      await click('Apply selected to draft (2)');
+      expect(val('ageRating')).toBe(item.ageRating);
+      expect(val('shortSynopsis')).toBe('AI short.');
+      expect(root().textContent).toContain('"16+" is not a catalogue rating');
+    });
+
+    it('shows an error, keeps the form untouched and leaks no vendor detail when the port fails', async () => {
+      ai.generateMetadata.mockRejectedValueOnce(new Error('401 sk-test-SECRET-1234567890'));
+      const item = find('MOVIE', 'DRAFT');
+      await openPanel(item);
+      const before = val('shortSynopsis');
+      await generate();
+      expect(q('[data-testid="error"]')?.textContent).toContain('Your draft was not changed');
+      expect(root().textContent).not.toContain('SECRET');
+      expect(q('table')).toBeNull();
+      expect(val('shortSynopsis')).toBe(before);
+    });
+
+    it('can retry after a failure', async () => {
+      ai.generateMetadata.mockRejectedValueOnce(new Error('x'));
+      await openPanel(find('MOVIE', 'DRAFT'));
+      await generate();
+      expect(q('[data-testid="error"]')).not.toBeNull();
+      await generate();
+      expect(q('[data-testid="error"]')).toBeNull();
+      expect(q('table')).not.toBeNull();
+    });
+
+    it('shows the fallback note when live BYOK was chosen but the mock answered', async () => {
+      TestBed.inject(AiConfigStore).save({ provider: 'anthropic', apiKey: 'sk-test-SECRET-1234567890' });
+      await openPanel(find('MOVIE', 'DRAFT'));
+      await generate();
+      expect(q('[data-testid="fallback"]')?.textContent).toContain('local mock');
+    });
+
+    it('clears suggestions and status when the selected item changes', async () => {
+      const a = find('MOVIE', 'DRAFT');
+      const b = repo.mediaItems().find((i) => i.id !== a.id && i.workflowState !== 'PUBLISHED' && i.type === 'MOVIE');
+      if (!b) throw new Error('seed has no second movie');
+      await openPanel(a);
+      await generate();
+      expect(q('table')).not.toBeNull();
+      fixture.componentRef.setInput('item', b);
+      await flush();
+      expect(q('ops-ai-metadata-panel')).toBeNull();
+      await click('Suggest metadata with AI');
+      expect(q('table')).toBeNull();
+      expect(q('[data-testid="error"]')).toBeNull();
+      expect(root().textContent).not.toContain('Applied');
+    });
+
+    it('clears suggestions when the drawer closes and reopens', async () => {
+      const item = find('MOVIE', 'DRAFT');
+      await openPanel(item);
+      await generate();
+      fixture.componentRef.setInput('open', false);
+      await flush();
+      fixture.componentRef.setInput('open', true);
+      await flush();
+      await click('Suggest metadata with AI');
+      expect(q('table')).toBeNull();
+    });
+
+    it('discards a slow reply that arrives after the item changed', async () => {
+      let resolve: (s: AiMetadataSuggestion) => void = () => undefined;
+      ai.generateMetadata.mockImplementationOnce(() => new Promise<AiMetadataSuggestion>((r) => (resolve = r)));
+      const a = find('MOVIE', 'DRAFT');
+      const b = repo.mediaItems().find((i) => i.id !== a.id && i.workflowState !== 'PUBLISHED' && i.type === 'MOVIE');
+      if (!b) throw new Error('seed has no second movie');
+      await openPanel(a);
+      await generate();
+      fixture.componentRef.setInput('item', b);
+      await flush();
+      resolve(SUGGESTION);
+      await flush();
+      await click('Suggest metadata with AI');
+      expect(q('table')).toBeNull();
+      expect(q('[data-testid="skeleton"]')).toBeNull();
+    });
+
+    it('compares against live form edits, not the stored item', async () => {
+      await openPanel(find('MOVIE', 'DRAFT'));
+      fill('shortSynopsis', 'AI short.');
+      await generate();
+      const row = q('tr[data-field="shortSynopsis"]');
+      expect(row?.getAttribute('data-status')).toBe('unchanged');
     });
   });
 });
