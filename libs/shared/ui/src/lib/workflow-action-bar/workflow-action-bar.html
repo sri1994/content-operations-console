@@ -1,0 +1,43 @@
+<div class="bar" role="group" aria-label="Workflow actions">
+  @for (a of actions(); track a.action) {
+    <button
+      type="button"
+      class="btn"
+      [class.primary]="a.action === 'SUBMIT' || a.action === 'APPROVE'"
+      [class.danger]="a.action === 'REJECT'"
+      [class.override]="a.overrideGate"
+      [disabled]="disabled() || a.blockedReason !== null"
+      [attr.aria-describedby]="a.blockedReason !== null ? uid + '-' + a.action : null"
+      (click)="choose(a)"
+    >
+      {{ a.label }}
+    </button>
+    @if (a.blockedReason; as reason) {
+      <span class="hint" [id]="uid + '-' + a.action">{{ reason }}</span>
+    }
+  } @empty {
+    <span class="hint">No workflow actions available for your role.</span>
+  }
+</div>
+
+@if (pending(); as p) {
+  <div class="note" role="group" [attr.aria-label]="p.label + ' note'">
+    <label [for]="uid + '-note'">
+      {{ p.overrideGate ? 'Override justification' : 'Reviewer note' }}
+      <span class="hint">required</span>
+    </label>
+    <textarea
+      [id]="uid + '-note'"
+      rows="3"
+      [value]="note()"
+      [attr.aria-invalid]="!noteValid()"
+      (input)="onNote($event)"
+    ></textarea>
+    <div class="row">
+      <button type="button" class="btn" (click)="cancel()">Cancel</button>
+      <button type="button" class="btn primary" [disabled]="!noteValid() || disabled()" (click)="confirm()">
+        Confirm {{ p.label }}
+      </button>
+    </div>
+  </div>
+}

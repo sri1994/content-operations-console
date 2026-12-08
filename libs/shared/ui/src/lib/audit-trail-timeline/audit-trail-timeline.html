@@ -1,0 +1,30 @@
+@if (sorted().length === 0) {
+  <p class="empty">No state changes recorded yet.</p>
+} @else {
+  <ol class="timeline" aria-label="State change history">
+    @for (e of sorted(); track e.id) {
+      <li class="entry">
+        <div class="head">
+          @if (e.from && e.to) {
+            <ops-badge [value]="e.from" />
+            <span aria-hidden="true">→</span>
+            <span class="sr">to</span>
+            <ops-badge [value]="e.to" />
+          } @else {
+            <span class="summary">{{ e.summary }}</span>
+          }
+          @if (e.overrodeGate) {
+            <ops-badge value="HIGH" label="Gate overridden" />
+          }
+        </div>
+        <div class="meta">
+          {{ roleLabels[e.actor] }} ·
+          <time [attr.datetime]="e.at">{{ e.at | date: 'medium' }}</time>
+        </div>
+        @if (e.note) {
+          <p class="note">{{ e.note }}</p>
+        }
+      </li>
+    }
+  </ol>
+}

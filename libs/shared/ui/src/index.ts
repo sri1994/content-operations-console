@@ -6,3 +6,5 @@ export * from './lib/slide-drawer/slide-drawer';
 export * from './lib/confirm-dialog/confirm-dialog';
 export * from './lib/catalogue-filters/catalogue-filters';
 export * from './lib/poster-grid/poster-grid';
+export * from './lib/workflow-action-bar/workflow-action-bar';
+export * from './lib/audit-trail-timeline/audit-trail-timeline';
