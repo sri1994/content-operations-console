@@ -144,6 +144,7 @@ function parseSuggestion(value: unknown): AiMetadataSuggestion {
     ageRating,
     rationale,
     confidence: Math.min(1, Math.max(0, confidence)),
+    source: 'byok',
   };
 }
 
@@ -219,7 +220,7 @@ export class ByokAiOperationsProvider implements AiOperationsPort {
 
   generateMetadata(input: MetadataSeedInput): Promise<AiMetadataSuggestion> {
     return this.withFallback(
-      async () => parseSuggestion(await this.ask('Propose complete catalogue metadata for this title.', input, 'catalogue_metadata', SUGGESTION_SCHEMA)),
+      async () => parseSuggestion(await this.ask('Propose complete catalogue metadata for this title. Write the synopses in the requested tone (default neutral).', input, 'catalogue_metadata', SUGGESTION_SCHEMA)),
       () => this.mock.generateMetadata(input),
     );
   }

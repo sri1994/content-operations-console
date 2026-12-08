@@ -83,7 +83,7 @@ describe('ByokAiOperationsProvider', () => {
     it('generates metadata from a structured reply, clamping confidence', async () => {
       fetchMock.mockResolvedValue(res(envelope(vendor, SUGGESTION)));
       const r = await provider.generateMetadata(seed);
-      expect(r).toMatchObject({ genres: ['Western'], ageRating: 'PG', confidence: 1 });
+      expect(r).toMatchObject({ genres: ['Western'], ageRating: 'PG', confidence: 1, source: 'byok' });
       expect(toasts.toasts()).toHaveLength(0);
     });
 
@@ -167,6 +167,7 @@ describe('ByokAiOperationsProvider', () => {
     const expectFallback = async (message: string): Promise<void> => {
       const r = await provider.generateMetadata(seed);
       expect(r).toEqual(await mock.generateMetadata(seed));
+      expect(r.source).toBe('mock');
       expect(toasts.toasts()).toEqual([expect.objectContaining({ kind: 'warning', message })]);
       expect(JSON.stringify(toasts.toasts())).not.toContain(KEY);
     };

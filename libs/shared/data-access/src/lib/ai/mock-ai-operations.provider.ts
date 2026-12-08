@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   AiMetadataSuggestion,
   AiOperationsPort,
+  AiTone,
   AiQualityReport,
   IssueSeverity,
   MediaItem,
@@ -31,6 +32,15 @@ export const NEAR_DUPLICATE_THRESHOLD = 0.8;
 const MIN_SIMILARITY_TOKENS = 5;
 
 const SEVERITY_WEIGHT: Readonly<Record<IssueSeverity, number>> = { HIGH: 20, MEDIUM: 10, LOW: 5 };
+
+/** Closing line per tone. `neutral` adds nothing, so untoned output is unchanged. */
+const TONE_CLOSERS: Readonly<Record<AiTone, string>> = {
+  neutral: '',
+  dramatic: 'Every choice carries weight, and nothing stays buried for long.',
+  playful: 'It never takes itself too seriously, and that is half the fun.',
+  'family-friendly': 'A good pick for watching together.',
+  cinematic: 'Rich in atmosphere, it is made to be seen on the biggest screen available.',
+};
 
 const blank = (v: unknown): boolean => typeof v !== 'string' || v.trim() === '';
 const emptyList = (v: unknown): boolean => !Array.isArray(v) || v.length === 0;
@@ -90,7 +100,8 @@ export class MockAiOperationsProvider implements AiOperationsPort {
         : input.durationMinutes && input.durationMinutes > 0
           ? `Running ${Math.round(input.durationMinutes)} minutes, it is paced for a single sitting.`
           : 'It is paced for a single sitting.';
-    const long = [short, lead, `A blend of ${blend} that leans on ${primary.keywords[0]} and ${primary.keywords[1]}.`, length]
+    const closer = TONE_CLOSERS[input.tone ?? 'neutral'] ?? '';
+    const long = [short, lead, `A blend of ${blend} that leans on ${primary.keywords[0]} and ${primary.keywords[1]}.`, length, closer]
       .filter(Boolean)
       .join(' ');
 
@@ -111,6 +122,7 @@ export class MockAiOperationsProvider implements AiOperationsPort {
           ? `Derived locally from ${hits} genre cue(s) in the title and notes. Nothing left this browser.`
           : `No genre cues were found, so ${FALLBACK_GENRE} was assumed. Nothing left this browser.`,
       confidence: Math.min(0.95, Math.round((0.5 + Math.min(0.35, 0.07 * hits) + (hints ? 0.05 : 0)) * 100) / 100),
+      source: 'mock',
     };
   }
 

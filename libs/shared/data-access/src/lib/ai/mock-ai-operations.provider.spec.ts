@@ -30,6 +30,25 @@ describe('MockAiOperationsProvider', () => {
   const fields = (r: { issues: { field: string }[] }): string[] => r.issues.map((i) => i.field);
 
   describe('generateMetadata', () => {
+    const seed = { title: 'Dust Rider', type: 'MOVIE' as const, hints: 'A lone sheriff in the desert.' };
+
+    it('reports the mock as its source', async () => {
+      expect((await ai.generateMetadata(seed)).source).toBe('mock');
+    });
+
+    it('treats a missing tone as neutral, and tones deterministically change only the long synopsis', async () => {
+      const neutral = await ai.generateMetadata(seed);
+      expect(await ai.generateMetadata({ ...seed, tone: 'neutral' })).toEqual(neutral);
+      const dramatic = await ai.generateMetadata({ ...seed, tone: 'dramatic' });
+      expect(dramatic.longSynopsis).not.toBe(neutral.longSynopsis);
+      expect(dramatic.longSynopsis.startsWith(neutral.longSynopsis)).toBe(true);
+      expect(dramatic.shortSynopsis).toBe(neutral.shortSynopsis);
+      expect(dramatic.genres).toEqual(neutral.genres);
+      expect(await ai.generateMetadata({ ...seed, tone: 'dramatic' })).toEqual(dramatic);
+      const playful = await ai.generateMetadata({ ...seed, tone: 'playful' });
+      expect(playful.longSynopsis).not.toBe(dramatic.longSynopsis);
+    });
+
     it('is deterministic', async () => {
       const input = { title: 'Ghost Ranch', type: 'MOVIE' as const, releaseYear: 1958, hints: 'A haunted ranch in the desert.' };
       expect(await ai.generateMetadata(input)).toEqual(await ai.generateMetadata(input));
