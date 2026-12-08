@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AiVendor, MediaItem } from '@ops/shared/domain';
+import { AiVendor, MediaItem, scoreIssues } from '@ops/shared/domain';
 import { ToastStore } from '../toast/toast.store';
 import { AiConfigStore } from './ai-config.store';
 import {
@@ -25,13 +25,22 @@ const SUGGESTION = {
   confidence: 1.7,
 };
 const REPORT = {
-  score: 71.4,
+  score: 5, // ignored: the client scores with the shared rubric
   issues: [
-    { field: 'genres', severity: 'MEDIUM', message: 'Genre mismatch' },
-    { field: 'notAField', severity: 'LOW', message: 'dropped' },
-    { field: 'tags', severity: 'WRONG', message: 'dropped too' },
+    { dimension: 'CONSISTENCY', field: 'genres', severity: 'MEDIUM', message: 'Genre mismatch', explanation: 'The labels and the text disagree.' },
+    { dimension: 'CONSISTENCY', field: 'notAField', severity: 'LOW', message: 'dropped', explanation: 'x' },
+    { dimension: 'CONSISTENCY', field: 'tags', severity: 'WRONG', message: 'dropped too', explanation: 'x' },
+    { dimension: 'NOT_A_DIMENSION', field: 'tags', severity: 'LOW', message: 'dropped as well', explanation: 'x' },
+    { dimension: 'COPY', field: 'shortSynopsis', severity: 'LOW', message: 'Weak hook', explanation: 'Open with the character.' },
+    { dimension: 'COMPLETENESS', field: 'posterUrl', severity: 'MEDIUM', message: 'No poster', explanation: 'Cards need one.' },
   ],
-  recommendedFixes: [{ field: 'genres', action: 'Fix genres' }],
+  recommendedFixes: [
+    { issueIndex: 0, field: 'genres', action: 'Fix genres', suggestedValue: [' Western ', 'Western', ''] },
+    { issueIndex: 1, field: 'tags', action: 'follows a dropped issue', suggestedValue: ['x'] },
+    { issueIndex: 4, field: 'shortSynopsis', action: 'Rewrite', suggestedValue: ['A sheriff ', 'defends the town.'] },
+    { issueIndex: 5, field: 'posterUrl', action: 'Upload', suggestedValue: ['/p.jpg'] },
+    { issueIndex: 99, field: 'tags', action: 'no such issue', suggestedValue: [] },
+  ],
 };
 
 const item = (over: Partial<MediaItem> = {}): MediaItem => ({
@@ -87,15 +96,25 @@ describe('ByokAiOperationsProvider', () => {
       expect(toasts.toasts()).toHaveLength(0);
     });
 
-    it('evaluates quality, dropping unknown fields and rounding the score', async () => {
+    it('evaluates quality, dropping invalid issues and scoring client-side', async () => {
       fetchMock.mockResolvedValue(res(envelope(vendor, REPORT)));
       const r = await provider.evaluateQuality(item(), []);
-      expect(r).toEqual({
-        mediaId: 'i1',
-        score: 71,
-        issues: [{ field: 'genres', severity: 'MEDIUM', message: 'Genre mismatch' }],
-        recommendedFixes: [{ field: 'genres', action: 'Fix genres' }],
-      });
+      expect(r.source).toBe('byok');
+      expect(r.issues).toEqual([
+        { id: 'consistency:genres:0', dimension: 'CONSISTENCY', field: 'genres', severity: 'MEDIUM', message: 'Genre mismatch', explanation: 'The labels and the text disagree.' },
+        { id: 'copy:shortSynopsis:1', dimension: 'COPY', field: 'shortSynopsis', severity: 'LOW', message: 'Weak hook', explanation: 'Open with the character.' },
+        { id: 'completeness:posterUrl:2', dimension: 'COMPLETENESS', field: 'posterUrl', severity: 'MEDIUM', message: 'No poster', explanation: 'Cards need one.' },
+      ]);
+      expect(r.recommendedFixes).toEqual([
+        { issueId: 'consistency:genres:0', field: 'genres', action: 'Fix genres', suggestedValue: ['Western'] },
+        { issueId: 'copy:shortSynopsis:1', field: 'shortSynopsis', action: 'Rewrite', suggestedValue: 'A sheriff defends the town.' },
+        { issueId: 'completeness:posterUrl:2', field: 'posterUrl', action: 'Upload' },
+      ]);
+      const expected = scoreIssues(r.issues);
+      expect(r.score).toBe(expected.score);
+      expect(r.score).not.toBe(5);
+      expect(r.dimensions).toEqual(expected.dimensions);
+      expect(r.dimensions).toHaveLength(5);
     });
 
     it('sends the key in a header only, never in the URL or body', async () => {
@@ -221,10 +240,24 @@ describe('ByokAiOperationsProvider', () => {
       await expectFallback(AI_FALLBACK_MESSAGES['bad-response']);
     });
 
+    it('falls back when the quality report has no issues array', async () => {
+      fetchMock.mockResolvedValue(res(envelope('anthropic', { score: 90 })));
+      const r = await provider.evaluateQuality(item(), []);
+      expect(r.source).toBe('mock');
+      expect(toasts.toasts()[0].message).toBe(AI_FALLBACK_MESSAGES['bad-response']);
+    });
+
+    it('accepts a live report with no problems and scores it 100', async () => {
+      fetchMock.mockResolvedValue(res(envelope('anthropic', { issues: [], recommendedFixes: [] })));
+      const r = await provider.evaluateQuality(item(), []);
+      expect(r).toMatchObject({ score: 100, issues: [], recommendedFixes: [], source: 'byok' });
+    });
+
     it('also falls back for quality evaluation', async () => {
       fetchMock.mockResolvedValue(res({}, 429));
       const r = await provider.evaluateQuality(item(), []);
       expect(r).toEqual(await mock.evaluateQuality(item(), []));
+      expect(r.source).toBe('mock');
       expect(toasts.toasts()).toHaveLength(1);
     });
 

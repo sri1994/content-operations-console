@@ -6,9 +6,14 @@ import {
   AiVendor,
   IssueSeverity,
   MediaItem,
+  MetadataFieldValue,
   MetadataSeedInput,
+  QUALITY_DIMENSIONS,
+  QualityDimension,
   QualityIssue,
   RecommendedFix,
+  qualityIssueId,
+  scoreIssues,
 } from '@ops/shared/domain';
 import { AiConfigStore } from './ai-config.store';
 import { AGE_RATING_ORDER, jaccard, tokenSet } from './heuristics';
@@ -80,19 +85,20 @@ const SUGGESTION_SCHEMA = {
 const REPORT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['score', 'issues', 'recommendedFixes'],
+  required: ['issues', 'recommendedFixes'],
   properties: {
-    score: { type: 'number', description: '0 to 100' },
     issues: {
       type: 'array',
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['field', 'severity', 'message'],
+        required: ['dimension', 'field', 'severity', 'message', 'explanation'],
         properties: {
+          dimension: { type: 'string', enum: [...QUALITY_DIMENSIONS] },
           field: { type: 'string', enum: [...MEDIA_FIELDS] },
           severity: { type: 'string', enum: [...SEVERITIES] },
-          message: { type: 'string' },
+          message: { type: 'string', description: 'Short label.' },
+          explanation: { type: 'string', description: 'Plain English: what is wrong and why it matters.' },
         },
       },
     },
@@ -101,8 +107,17 @@ const REPORT_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['field', 'action'],
-        properties: { field: { type: 'string', enum: [...MEDIA_FIELDS] }, action: { type: 'string' } },
+        required: ['issueIndex', 'field', 'action', 'suggestedValue'],
+        properties: {
+          issueIndex: { type: 'integer', description: 'Zero-based index into issues.' },
+          field: { type: 'string', enum: [...MEDIA_FIELDS] },
+          action: { type: 'string' },
+          suggestedValue: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Corrected value: one string for a text field or rating, several for a list. Empty if a human must decide.',
+          },
+        },
       },
     },
   },
@@ -148,25 +163,59 @@ function parseSuggestion(value: unknown): AiMetadataSuggestion {
   };
 }
 
+const isDimension = (v: unknown): v is QualityDimension => QUALITY_DIMENSIONS.some((d) => d === v);
+const TEXT_FIELDS: readonly (keyof MediaItem)[] = ['shortSynopsis', 'longSynopsis', 'ageRating'];
+const LIST_FIELDS: readonly (keyof MediaItem)[] = ['genres', 'subgenres', 'tags', 'keywords', 'highlights'];
+
+/** Turns the model's string array into the field's value, or undefined when it cannot be applied. */
+function fixValue(field: keyof MediaItem, raw: unknown): MetadataFieldValue | undefined {
+  if (!isStringArray(raw)) return undefined;
+  const items = raw.map((s) => s.trim()).filter((s) => s !== '');
+  if (items.length === 0) return undefined;
+  if (TEXT_FIELDS.includes(field)) return items.join(' ');
+  if (LIST_FIELDS.includes(field)) return [...new Set(items)];
+  return undefined;
+}
+
+/**
+ * Keeps what validates and drops the rest. The model never sets a score: it is computed from
+ * the kept issues with the shared rubric, so live and local reports are comparable.
+ */
 function parseReport(value: unknown, mediaId: string): AiQualityReport {
-  if (!isRecord(value) || typeof value['score'] !== 'number' || !Number.isFinite(value['score']) || !Array.isArray(value['issues'])) {
-    throw bad();
-  }
+  if (!isRecord(value) || !Array.isArray(value['issues'])) throw bad();
   const issues: QualityIssue[] = [];
-  for (const raw of value['issues']) {
-    // Entries naming a field we do not know are dropped rather than failing the whole report.
-    if (isRecord(raw) && isField(raw['field']) && isSeverity(raw['severity']) && typeof raw['message'] === 'string') {
-      issues.push({ field: raw['field'], severity: raw['severity'], message: raw['message'] });
+  /** Model index -> kept issue, so fixes can follow their issue. */
+  const kept = new Map<number, QualityIssue>();
+  value['issues'].forEach((raw: unknown, index: number) => {
+    if (
+      isRecord(raw) && isDimension(raw['dimension']) && isField(raw['field']) && isSeverity(raw['severity']) &&
+      typeof raw['message'] === 'string' && typeof raw['explanation'] === 'string'
+    ) {
+      const issue: QualityIssue = {
+        id: qualityIssueId(raw['dimension'], raw['field'], issues.length),
+        dimension: raw['dimension'],
+        field: raw['field'],
+        severity: raw['severity'],
+        message: raw['message'],
+        explanation: raw['explanation'],
+      };
+      issues.push(issue);
+      kept.set(index, issue);
     }
-  }
+  });
   const fixes: RecommendedFix[] = [];
   const rawFixes: unknown = value['recommendedFixes'];
   if (Array.isArray(rawFixes)) {
     for (const raw of rawFixes) {
-      if (isRecord(raw) && isField(raw['field']) && typeof raw['action'] === 'string') fixes.push({ field: raw['field'], action: raw['action'] });
+      if (!isRecord(raw) || typeof raw['issueIndex'] !== 'number' || typeof raw['action'] !== 'string') continue;
+      const issue = kept.get(raw['issueIndex']);
+      if (!issue) continue;
+      // The fix applies to its issue's field, whatever the model wrote in `field`.
+      const suggestedValue = fixValue(issue.field, raw['suggestedValue']);
+      fixes.push({ issueId: issue.id, field: issue.field, action: raw['action'], ...(suggestedValue === undefined ? {} : { suggestedValue }) });
     }
   }
-  return { mediaId, score: Math.round(Math.min(100, Math.max(0, value['score']))), issues, recommendedFixes: fixes };
+  return { mediaId, ...scoreIssues(issues), issues, recommendedFixes: fixes, source: 'byok' };
 }
 
 function extractJson(text: string): unknown {
@@ -239,7 +288,7 @@ export class ByokAiOperationsProvider implements AiOperationsPort {
         const { posterUrl, backdropUrl, ...rest } = item;
         const payload = { item: { ...rest, hasPoster: posterUrl.trim() !== '', hasBackdrop: backdropUrl.trim() !== '' }, similarTitles: similar };
         const data = await this.ask(
-          'Audit this title for missing fields, synopsis/genre/age-rating mismatches, spoilers and near-duplicate descriptions. Score 0-100.',
+          'Audit this title across five dimensions: COMPLETENESS (missing fields or empty episodes), COPY (too short, repetitive, passive or weak hook), CONSISTENCY (genre, synopsis and age rating disagree), SPOILER (gives away twists or endings) and SIMILARITY (near-duplicate of a similar title). List only real problems, each with a plain-English explanation, and a corrected value where you can offer one. Do not score.',
           payload,
           'quality_report',
           REPORT_SCHEMA,
