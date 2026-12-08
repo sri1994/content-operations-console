@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { MEDIA_TYPES, MediaItem } from '@ops/shared/domain';
+import { MEDIA_TYPES, MediaItem, readinessScoreOf } from '@ops/shared/domain';
 import { CatalogueRepositoryService, generateId } from './catalogue-repository';
 
 export type ImportFormat = 'json' | 'csv';
@@ -197,8 +197,6 @@ function validate(rec: RawRecord, row: number): { item?: MediaItem; errors: Impo
   }
   if (errors.length > 0 || !type) return { errors };
 
-  const filled = [shortSynopsis, longSynopsis, posterUrl, backdropUrl].filter(Boolean).length +
-    [genres, tags, keywords, highlights].filter((l) => l.length > 0).length;
   const item: MediaItem = {
     id: generateId('m'),
     type,
@@ -216,10 +214,11 @@ function validate(rec: RawRecord, row: number): { item?: MediaItem; errors: Impo
     posterUrl,
     backdropUrl,
     workflowState: 'DRAFT',
-    readinessScore: Math.round((filled / 8) * 100),
+    readinessScore: 0,
     updatedAt: new Date().toISOString(),
   };
   if (type === 'SERIES') item.seasons = [];
+  item.readinessScore = readinessScoreOf(item);
   return { item, errors };
 }
 

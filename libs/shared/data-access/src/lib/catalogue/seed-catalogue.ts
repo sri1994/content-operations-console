@@ -5,6 +5,7 @@ import {
   MediaItem,
   Season,
   WorkflowState,
+  readinessScoreOf,
 } from '@ops/shared/domain';
 
 /*
@@ -26,12 +27,13 @@ interface SeedSpec {
   subgenres?: string[];
   rating: string;
   state: WorkflowState;
-  score: number;
   short: string;
   long: string;
   tags?: string[];
   keywords?: string[];
   highlights?: string[];
+  /** Leaves poster and backdrop empty (deliberately low readiness). */
+  noArt?: boolean;
   /** Episode titles per season; presence makes the item a SERIES. */
   seasons?: { startYear: number; episodes: string[] }[];
 }
@@ -73,20 +75,21 @@ function build(spec: SeedSpec): MediaItem {
     ageRating: spec.rating,
     releaseYear: spec.year,
     durationMinutes: spec.minutes,
-    posterUrl: `/assets/posters/${slug(spec.title)}.jpg`,
-    backdropUrl: `/assets/backdrops/${slug(spec.title)}.jpg`,
+    posterUrl: spec.noArt ? '' : `/assets/posters/${slug(spec.title)}.jpg`,
+    backdropUrl: spec.noArt ? '' : `/assets/backdrops/${slug(spec.title)}.jpg`,
     workflowState: spec.state,
-    readinessScore: spec.score,
+    readinessScore: 0,
     updatedAt: `2026-0${(spec.n % 9) + 1}-1${spec.n % 9}T09:30:00.000Z`,
   };
   if (spec.seasons) item.seasons = buildSeasons(id, spec.title, spec.seasons);
+  item.readinessScore = readinessScoreOf(item);
   return item;
 }
 
 const SPECS: SeedSpec[] = [
   {
     n: 1, title: 'Nosferatu', year: 1922, minutes: 94, genres: ['Horror'], subgenres: ['Silent', 'Gothic'],
-    rating: 'PG', state: 'PUBLISHED', score: 96,
+    rating: 'PG', state: 'PUBLISHED',
     short: 'A real-estate clerk travels to Transylvania and awakens an ancient vampire.',
     long: 'F. W. Murnau’s landmark silent adaptation follows Thomas Hutter to the castle of Count Orlok, whose obsession with Hutter’s wife follows him back to Wisborg and brings plague in his wake. A cornerstone of German Expressionism.',
     tags: ['silent film', 'expressionism', 'vampire'], keywords: ['Murnau', 'Orlok', 'German cinema'],
@@ -94,7 +97,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 2, title: 'Metropolis', year: 1927, minutes: 153, genres: ['Sci-Fi'], subgenres: ['Silent', 'Dystopian'],
-    rating: 'PG', state: 'PUBLISHED', score: 98,
+    rating: 'PG', state: 'PUBLISHED',
     short: 'In a towering future city, the son of its master falls for a worker prophet.',
     long: 'Fritz Lang’s monumental vision of a class-divided city of thinkers above and labourers below. Freder, the ruler’s son, crosses the divide and finds himself at the centre of a robotic deception and a looming uprising.',
     tags: ['silent film', 'dystopia', 'robots'], keywords: ['Fritz Lang', 'UFA', 'futurism'],
@@ -102,7 +105,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 3, title: 'The General', year: 1926, minutes: 78, genres: ['Comedy'], subgenres: ['Silent', 'War'],
-    rating: 'G', state: 'PUBLISHED', score: 95,
+    rating: 'G', state: 'PUBLISHED',
     short: 'A railway engineer chases the stolen locomotive he loves across Civil War lines.',
     long: 'Buster Keaton stars as Johnnie Gray, rejected by the army and scorned by his fiancée, who single-handedly pursues Union raiders who hijacked his beloved engine, the General. Celebrated for its precision stunt work.',
     tags: ['silent film', 'slapstick', 'trains'], keywords: ['Buster Keaton', 'locomotive', 'chase'],
@@ -110,7 +113,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 4, title: 'A Trip to the Moon', year: 1902, minutes: 14, genres: ['Fantasy'], subgenres: ['Silent', 'Short'],
-    rating: 'G', state: 'PUBLISHED', score: 92,
+    rating: 'G', state: 'PUBLISHED',
     short: 'A band of astronomers fires a capsule into the eye of the Man in the Moon.',
     long: 'Georges Méliès’s pioneering short sends bold scientists to the lunar surface, where they meet the Selenites and make a hasty escape. A founding work of cinematic special effects.',
     tags: ['silent film', 'short', 'special effects'], keywords: ['Méliès', 'moon', 'early cinema'],
@@ -119,7 +122,7 @@ const SPECS: SeedSpec[] = [
   {
     // FLAW: age rating mismatch — graphic horror content rated G.
     n: 5, title: 'Night of the Living Dead', year: 1968, minutes: 96, genres: ['Horror'], subgenres: ['Zombie'],
-    rating: 'G', state: 'DRAFT', score: 48,
+    rating: 'G', state: 'DRAFT',
     short: 'Strangers barricade themselves in a farmhouse as the recently dead rise and attack.',
     long: 'George A. Romero’s independent shocker traps a handful of survivors in a rural Pennsylvania farmhouse overnight. Graphic violence and a bleak ending reshaped the horror genre.',
     tags: ['zombies', 'independent'], keywords: ['Romero', 'siege', 'farmhouse'],
@@ -127,7 +130,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 6, title: 'Charade', year: 1963, minutes: 113, genres: ['Thriller'], subgenres: ['Romance', 'Mystery'],
-    rating: 'PG', state: 'IN_REVIEW', score: 88,
+    rating: 'PG', state: 'IN_REVIEW',
     short: 'A widow in Paris is hunted by men who want her late husband’s hidden fortune.',
     long: 'Regina Lampert discovers that her murdered husband stole a fortune and that three of his former associates want it back. With help from a charming stranger, she tries to work out who she can trust.',
     tags: ['paris', 'caper', 'romantic thriller'], keywords: ['Stanley Donen', 'Cary Grant', 'Audrey Hepburn'],
@@ -135,7 +138,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 7, title: 'His Girl Friday', year: 1940, minutes: 92, genres: ['Comedy'], subgenres: ['Screwball', 'Romance'],
-    rating: 'G', state: 'PUBLISHED', score: 94,
+    rating: 'G', state: 'PUBLISHED',
     short: 'A newspaper editor schemes to win back his ex-wife and star reporter.',
     long: 'Walter Burns learns his former wife and best reporter Hildy Johnson is about to remarry and quit. He lures her into one last story, a pending execution, in rapid-fire overlapping dialogue.',
     tags: ['screwball', 'newsroom', 'remarriage comedy'], keywords: ['Howard Hawks', 'press', 'fast talking'],
@@ -143,7 +146,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 8, title: 'The Cabinet of Dr. Caligari', year: 1920, minutes: 76, genres: ['Horror'], subgenres: ['Silent', 'Expressionism'],
-    rating: 'PG', state: 'IN_REVIEW', score: 85,
+    rating: 'PG', state: 'IN_REVIEW',
     short: 'A sinister hypnotist exhibits a sleepwalker at a fairground, and murders follow.',
     long: 'Francis recounts how the mysterious Dr. Caligari and his somnambulist Cesare brought terror to a small town. Painted sets and distorted perspective make it a defining work of German Expressionist cinema.',
     tags: ['silent film', 'expressionism', 'hypnosis'], keywords: ['Wiene', 'Cesare', 'twist ending'],
@@ -152,7 +155,7 @@ const SPECS: SeedSpec[] = [
   {
     // FLAW: missing long synopsis.
     n: 9, title: 'Plan 9 from Outer Space', year: 1959, minutes: 79, genres: ['Sci-Fi'], subgenres: ['B-movie'],
-    rating: 'PG', state: 'DRAFT', score: 42,
+    rating: 'PG', state: 'DRAFT', noArt: true,
     short: 'Aliens resurrect the dead to stop humanity from building a doomsday weapon.',
     long: '',
     tags: ['cult classic', 'b-movie'], keywords: ['Ed Wood', 'aliens'],
@@ -160,7 +163,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 10, title: 'Sherlock Holmes: Dressed to Kill', year: 1946, minutes: 72, genres: ['Mystery'], subgenres: ['Detective'],
-    rating: 'PG', state: 'DRAFT', score: 74,
+    rating: 'PG', state: 'DRAFT',
     short: 'Holmes tracks a puzzle hidden in three music boxes sold at an auction.',
     long: 'A series of thefts and murders leads Holmes and Watson to a trio of music boxes whose tunes conceal the location of stolen engraving plates. Basil Rathbone and Nigel Bruce star in this entry of the long-running series.',
     tags: ['detective', 'universal', 'series entry'], keywords: ['Rathbone', 'Bruce', 'music boxes'],
@@ -169,7 +172,7 @@ const SPECS: SeedSpec[] = [
   {
     // FLAW: spoiler text in the short synopsis.
     n: 11, title: 'Detour', year: 1945, minutes: 68, genres: ['Crime'], subgenres: ['Film noir'],
-    rating: 'PG', state: 'DRAFT', score: 55,
+    rating: 'PG', state: 'DRAFT',
     short: 'A hitchhiking pianist gets pulled into disaster. SPOILER: the twist is that Vera dies by accident when the phone cord tightens, so his story seals his fate.',
     long: 'Al Roberts is travelling west to join his girlfriend when a ride with a stranger goes terribly wrong. A cult noir of fatalism and dread, shot in six days on a tiny budget.',
     tags: ['noir', 'b-movie'], keywords: ['Edgar G. Ulmer', 'hitchhiker'],
@@ -177,7 +180,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 12, title: 'The Phantom of the Opera', year: 1925, minutes: 93, genres: ['Horror'], subgenres: ['Silent', 'Gothic'],
-    rating: 'PG', state: 'IN_REVIEW', score: 90,
+    rating: 'PG', state: 'IN_REVIEW',
     short: 'A disfigured composer haunts the Paris Opera House and obsesses over a young singer.',
     long: 'Lon Chaney stars as Erik, the masked genius living beneath the Opera Populaire, who coaches soprano Christine Daaé and will stop at nothing to put her in the spotlight. Famous for Chaney’s self-designed makeup.',
     tags: ['silent film', 'opera', 'gothic'], keywords: ['Lon Chaney', 'Universal', 'masquerade'],
@@ -185,7 +188,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 13, title: 'The Adventures of Robin Hood', year: 1955, minutes: 25, genres: ['Adventure'], subgenres: ['Historical'],
-    rating: 'G', state: 'IN_REVIEW', score: 82,
+    rating: 'G', state: 'IN_REVIEW',
     short: 'The legendary outlaw of Sherwood Forest defends the poor against a corrupt sheriff.',
     long: 'Richard Greene stars as Robin Hood in this long-running British adventure series, outwitting the Sheriff of Nottingham with the help of Little John, Friar Tuck and the merry men.',
     tags: ['outlaw', 'medieval', 'classic tv'], keywords: ['Sherwood', 'Sheriff of Nottingham', 'archery'],
@@ -198,7 +201,7 @@ const SPECS: SeedSpec[] = [
   {
     // FLAW: thin metadata — near-empty long synopsis, no tags, single keyword.
     n: 14, title: 'Tales of Tomorrow', year: 1951, minutes: 30, genres: ['Sci-Fi'], subgenres: ['Anthology'],
-    rating: 'PG-13', state: 'DRAFT', score: 40,
+    rating: 'PG-13', state: 'DRAFT', noArt: true,
     short: 'Live anthology of science-fiction stories.',
     long: 'Sci-fi anthology.',
     tags: [], keywords: ['scifi'], highlights: [],
@@ -209,7 +212,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 15, title: 'Dragnet', year: 1951, minutes: 30, genres: ['Crime'], subgenres: ['Police procedural'],
-    rating: 'PG', state: 'IN_REVIEW', score: 86,
+    rating: 'PG', state: 'IN_REVIEW',
     short: 'A Los Angeles detective works the case files, just the facts.',
     long: 'Sergeant Joe Friday and his partner investigate cases drawn from LAPD files in a terse, documentary style that shaped the police procedural for decades.',
     tags: ['police', 'procedural', 'classic tv'], keywords: ['LAPD', 'Joe Friday', 'case files'],
@@ -221,7 +224,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 16, title: 'The Lone Ranger', year: 1949, minutes: 30, genres: ['Western'], subgenres: ['Adventure'],
-    rating: 'G', state: 'PUBLISHED', score: 91,
+    rating: 'G', state: 'PUBLISHED',
     short: 'A masked lawman and his companion Tonto bring justice to the Old West.',
     long: 'The lone survivor of an ambushed group of Texas Rangers dons a mask and rides with Tonto to protect the frontier. One of the first Western hits of early television.',
     tags: ['western', 'masked hero', 'classic tv'], keywords: ['Tonto', 'Silver', 'Texas Rangers'],
@@ -233,7 +236,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 17, title: 'Superman', year: 1941, minutes: 9, genres: ['Animation'], subgenres: ['Superhero', 'Short'],
-    rating: 'G', state: 'IN_REVIEW', score: 87,
+    rating: 'G', state: 'IN_REVIEW',
     short: 'The Fleischer Studios shorts that brought the Man of Steel to the screen.',
     long: 'Lavishly animated theatrical shorts from Fleischer Studios follow Superman as he rescues Metropolis from mad scientists, saboteurs and giant robots. Noted for their art-deco design.',
     tags: ['superhero', 'animation', 'shorts'], keywords: ['Fleischer', 'Metropolis', 'Lois Lane'],
@@ -245,7 +248,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     n: 18, title: 'The Cisco Kid', year: 1950, minutes: 30, genres: ['Western'], subgenres: ['Adventure'],
-    rating: 'G', state: 'PUBLISHED', score: 89,
+    rating: 'G', state: 'PUBLISHED',
     short: 'A gallant outlaw and his sidekick Pancho ride the frontier righting wrongs.',
     long: 'The Cisco Kid and Pancho travel the Southwest, helping the oppressed and outwitting crooked officials. One of the first television series filmed in colour.',
     tags: ['western', 'classic tv', 'colour tv'], keywords: ['Pancho', 'outlaw hero', 'frontier'],

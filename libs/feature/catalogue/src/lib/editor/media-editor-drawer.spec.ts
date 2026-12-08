@@ -324,7 +324,7 @@ describe('MediaEditorDrawer', () => {
     it('blocks a senior editor from publishing a low-readiness item', async () => {
       const item = find('MOVIE', 'IN_REVIEW');
       user.setRole('ADMIN');
-      repo.update(item.id, { readinessScore: 20 });
+      repo.update(item.id, { tags: [], keywords: [], highlights: [], genres: [], posterUrl: '' });
       await show(repo.getById(item.id) ?? item, 'SENIOR_EDITOR');
       expect(byText('Approve')?.disabled).toBe(true);
       expect(root().textContent).toContain('below 60');

@@ -7,7 +7,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Episode, MediaItem, MediaType, Season } from '@ops/shared/domain';
+import { Episode, MediaItem, MediaType, Season, readinessScoreOf } from '@ops/shared/domain';
 import { NewMediaItem, generateId } from '@ops/shared/data-access';
 
 export type EpisodeForm = FormGroup<{
@@ -183,10 +183,6 @@ export function toPayload(form: MediaForm): NewMediaItem {
     keywords: splitList(v.keywords),
     highlights: splitList(v.highlights),
   };
-  // Same completeness formula as BulkImportService so imported and hand-edited items score alike.
-  const filled =
-    [v.shortSynopsis, v.longSynopsis, v.posterUrl, v.backdropUrl].filter((s) => s.trim() !== '').length +
-    [lists.genres, lists.tags, lists.keywords, lists.highlights].filter((l) => l.length > 0).length;
   const payload: NewMediaItem = {
     type: v.type,
     title: v.title.trim(),
@@ -198,8 +194,9 @@ export function toPayload(form: MediaForm): NewMediaItem {
     durationMinutes: isSeries ? totalEpisodeMinutes(seasons) : v.durationMinutes,
     posterUrl: v.posterUrl.trim(),
     backdropUrl: v.backdropUrl.trim(),
-    readinessScore: Math.round((filled / 8) * 100),
+    readinessScore: 0,
   };
+  payload.readinessScore = readinessScoreOf(payload);
   if (isSeries) payload.seasons = seasons;
   return payload;
 }

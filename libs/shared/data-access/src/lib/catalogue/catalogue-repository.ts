@@ -16,6 +16,7 @@ import {
   canResetDemoData,
   TransitionDenial,
   evaluateTransition,
+  readinessScoreOf,
 } from '@ops/shared/domain';
 import { CurrentUserStore } from '../current-user.store';
 import { createSeedAuditLogs, createSeedHomeSections, createSeedMedia } from './seed-catalogue';
@@ -170,7 +171,9 @@ export class CatalogueRepositoryService {
   update(id: string, patch: MediaPatch): MediaItem {
     const current = this.mustGet(id);
     this.require(canEditMedia(this.user.role(), current.workflowState), `edit ${current.workflowState} content`);
-    const updated: MediaItem = { ...current, ...patch, updatedAt: new Date().toISOString() };
+    const merged: MediaItem = { ...current, ...patch, updatedAt: new Date().toISOString() };
+    // The score is always derived from the stored fields; a caller-supplied value is ignored.
+    const updated: MediaItem = { ...merged, readinessScore: readinessScoreOf(merged) };
     this.apply(
       { media: this._media().map((m) => (m.id === id ? updated : m)) },
       'UPDATE',

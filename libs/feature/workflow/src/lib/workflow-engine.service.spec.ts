@@ -109,26 +109,31 @@ describe('WorkflowEngineService', () => {
   });
 
   describe('perform: quality gate', () => {
-    function lowScoreInReview(role: UserRole, score: number) {
+    /** Blanks fields so only `filled` of the 8 readiness slots remain (score = filled / 8). */
+    function lowScoreInReview(role: UserRole, filled: number) {
       const ctx = boot('ADMIN');
       const item = pick(ctx.repo, 'IN_REVIEW');
-      ctx.repo.update(item.id, { readinessScore: score });
+      const blank = [
+        { tags: [] }, { keywords: [] }, { highlights: [] }, { genres: [] },
+        { posterUrl: '' }, { backdropUrl: '' }, { longSynopsis: '' }, { shortSynopsis: '' },
+      ];
+      ctx.repo.update(item.id, Object.assign({}, ...blank.slice(0, 8 - filled)));
       TestBed.inject(CurrentUserStore).setRole(role);
       return { ...ctx, id: item.id };
     }
     const approve = (over: Partial<WorkflowActionOption> = {}) => option('PUBLISHED', { action: 'APPROVE', ...over });
 
     it.each([
-      [59, false],
-      [60, true],
-      [61, true],
-    ])('senior editor at score %d publishes=%s', (score, ok) => {
-      const { engine, id } = lowScoreInReview('SENIOR_EDITOR', score);
+      [4, false],
+      [5, true],
+      [6, true],
+    ])('senior editor with %d/8 slots filled publishes=%s', (filled, ok) => {
+      const { engine, id } = lowScoreInReview('SENIOR_EDITOR', filled);
       expect(engine.perform(id, approve()).ok).toBe(ok);
     });
 
     it('reports READINESS_TOO_LOW for a senior editor, even forcing override', () => {
-      const { engine, id } = lowScoreInReview('SENIOR_EDITOR', 10);
+      const { engine, id } = lowScoreInReview('SENIOR_EDITOR', 2);
       expect(engine.perform(id, approve({ overrideGate: true, requiresNote: true }), 'please')).toMatchObject({
         ok: false,
         denial: 'READINESS_TOO_LOW',
@@ -136,19 +141,19 @@ describe('WorkflowEngineService', () => {
     });
 
     it('lets an admin override with a note, flagged in the history', () => {
-      const { engine, id } = lowScoreInReview('ADMIN', 10);
+      const { engine, id } = lowScoreInReview('ADMIN', 2);
       expect(engine.perform(id, approve({ overrideGate: true, requiresNote: true }), 'Deadline').ok).toBe(true);
       const last = engine.historyFor(id).at(-1);
       expect(last).toMatchObject({ to: 'PUBLISHED', note: 'Deadline', overrodeGate: true });
     });
 
     it('requires a note for an admin override', () => {
-      const { engine, id } = lowScoreInReview('ADMIN', 10);
+      const { engine, id } = lowScoreInReview('ADMIN', 2);
       expect(engine.perform(id, approve({ overrideGate: true }), ' ')).toMatchObject({ ok: false, denial: 'NOTE_REQUIRED' });
     });
 
     it('refuses an admin below 60 who did not request the override', () => {
-      const { engine, id } = lowScoreInReview('ADMIN', 10);
+      const { engine, id } = lowScoreInReview('ADMIN', 2);
       expect(engine.perform(id, approve(), 'note')).toMatchObject({ ok: false, denial: 'READINESS_TOO_LOW' });
     });
   });

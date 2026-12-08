@@ -90,7 +90,7 @@ describe('WorkflowQueuePage', () => {
     const low = repo.mediaItems().find((m) => m.workflowState === 'IN_REVIEW');
     if (!low) throw new Error('no in-review seed');
     user.setRole('ADMIN');
-    repo.update(low.id, { readinessScore: 30 });
+    repo.update(low.id, { tags: [], keywords: [], highlights: [], genres: [], posterUrl: '' });
     await create('SENIOR_EDITOR');
     const approve = Array.from(column('In Review').querySelectorAll<HTMLButtonElement>('.bar button.act')).find((b) =>
       b.textContent?.includes('Approve'),

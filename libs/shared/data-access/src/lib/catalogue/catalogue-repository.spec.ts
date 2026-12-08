@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { UserRole } from '@ops/shared/domain';
+import { UserRole, readinessScoreOf } from '@ops/shared/domain';
 import { CurrentUserStore } from '../current-user.store';
 import {
   AUDIT_LOG_LIMIT,
@@ -180,11 +180,33 @@ describe('CatalogueRepositoryService', () => {
     });
   });
 
-  describe('workflow rules', () => {
-    /** An IN_REVIEW item whose readiness score is `score`. */
-    function lowScoreInReview(role: UserRole, score: number): CatalogueRepositoryService {
+  describe('readiness score', () => {
+    it('recomputes on update and ignores a caller-supplied score', () => {
       const repo = boot('ADMIN');
-      repo.update('m-006', { readinessScore: score });
+      const before = repo.getById('m-006')?.readinessScore;
+      expect(before).toBe(100);
+      const lowered = repo.update('m-006', { tags: [], keywords: [], readinessScore: 99 });
+      expect(lowered.readinessScore).toBe(75);
+      expect(repo.getById('m-006')?.readinessScore).toBe(75);
+      expect(repo.update('m-006', { tags: ['x'] }).readinessScore).toBe(88);
+    });
+
+    it('seeds are scored by readinessScoreOf and at least two DRAFTs fall below 60', () => {
+      const media = createSeedMedia();
+      media.forEach((m) => expect(m.readinessScore).toBe(readinessScoreOf(m)));
+      expect(media.filter((m) => m.workflowState === 'DRAFT' && m.readinessScore < 60).length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  describe('workflow rules', () => {
+    /** An IN_REVIEW item with only `filled` of its 8 readiness slots populated (score = filled / 8). */
+    function lowScoreInReview(role: UserRole, filled: number): CatalogueRepositoryService {
+      const repo = boot('ADMIN');
+      const blank: Record<string, string | string[]>[] = [
+        { tags: [] }, { keywords: [] }, { highlights: [] }, { genres: [] },
+        { posterUrl: '' }, { backdropUrl: '' }, { longSynopsis: '' }, { shortSynopsis: '' },
+      ];
+      repo.update('m-006', Object.assign({}, ...blank.slice(0, 8 - filled)));
       TestBed.inject(CurrentUserStore).setRole(role);
       return repo;
     }
@@ -233,8 +255,8 @@ describe('CatalogueRepositoryService', () => {
       }
     });
 
-    it('blocks a senior editor publishing below 60', () => {
-      const repo = lowScoreInReview('SENIOR_EDITOR', 59);
+    it('blocks a senior editor publishing below 60 (4/8 = 50)', () => {
+      const repo = lowScoreInReview('SENIOR_EDITOR', 4);
       expect(() => repo.transition('m-006', 'PUBLISHED')).toThrow(WorkflowRuleError);
       expect(() => repo.transition('m-006', 'PUBLISHED', { overrideGate: true, note: 'n' })).toThrow(
         WorkflowRuleError,
@@ -242,12 +264,12 @@ describe('CatalogueRepositoryService', () => {
       expect(repo.getById('m-006')?.workflowState).toBe('IN_REVIEW');
     });
 
-    it('lets a senior editor publish at exactly 60', () => {
-      expect(lowScoreInReview('SENIOR_EDITOR', 60).transition('m-006', 'PUBLISHED').workflowState).toBe('PUBLISHED');
+    it('lets a senior editor publish at the lowest passing score (5/8 = 63)', () => {
+      expect(lowScoreInReview('SENIOR_EDITOR', 5).transition('m-006', 'PUBLISHED').workflowState).toBe('PUBLISHED');
     });
 
     it('blocks an admin below 60 without override, and without a note', () => {
-      const repo = lowScoreInReview('ADMIN', 10);
+      const repo = lowScoreInReview('ADMIN', 1);
       expect(() => repo.transition('m-006', 'PUBLISHED')).toThrow(WorkflowRuleError);
       expect(() => repo.transition('m-006', 'PUBLISHED', { overrideGate: true, note: ' ' })).toThrow(
         WorkflowRuleError,
@@ -255,7 +277,7 @@ describe('CatalogueRepositoryService', () => {
     });
 
     it('lets an admin override the gate, recording the note and overrodeGate', () => {
-      const repo = lowScoreInReview('ADMIN', 10);
+      const repo = lowScoreInReview('ADMIN', 1);
       repo.transition('m-006', 'PUBLISHED', { overrideGate: true, note: 'Contractual deadline' });
       expect(repo.getById('m-006')?.workflowState).toBe('PUBLISHED');
       expect(repo.auditLogs()[0]).toMatchObject({
@@ -267,7 +289,7 @@ describe('CatalogueRepositoryService', () => {
     });
 
     it('carries the denial code on rule errors', () => {
-      const repo = lowScoreInReview('SENIOR_EDITOR', 30);
+      const repo = lowScoreInReview('SENIOR_EDITOR', 2);
       try {
         repo.transition('m-006', 'PUBLISHED');
         throw new Error('expected a denial');
