@@ -21,7 +21,7 @@ export const AI_FETCH = new InjectionToken<typeof fetch>('AI_FETCH', {
   factory: () => (input, init) => globalThis.fetch(input, init),
 });
 
-export const AI_REQUEST_TIMEOUT_MS = 20_000;
+export const AI_REQUEST_TIMEOUT_MS = 30_000;
 /** Similar titles (found locally) sent to the model alongside the item. */
 export const MAX_SIMILAR_CANDIDATES = 5;
 

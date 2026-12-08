@@ -14,7 +14,7 @@ export const AI_SESSION_KEY = 'ops.ai.byok.v1';
 export const AI_DEFAULT_MODELS: Readonly<Record<AiVendor, string>> = {
   anthropic: 'claude-haiku-5-5',
   openai: 'gpt-4o-mini',
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-3.5-flash-lite',
 };
 
 interface StoredAiConfig {
