@@ -77,6 +77,14 @@
     }
   </form>
 
+  @if (isEdit()) {
+    <section class="workflow" aria-label="Editorial workflow">
+      <h3>Workflow</h3>
+      <ops-workflow-action-bar [actions]="workflowActions()" (actionSelected)="onWorkflowAction($event)" />
+      <ops-audit-trail-timeline [entries]="history()" />
+    </section>
+  }
+
   @if (error(); as msg) {
     <p class="error banner" role="alert">{{ msg }}</p>
   }

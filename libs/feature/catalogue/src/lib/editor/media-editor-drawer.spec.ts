@@ -253,4 +253,71 @@ describe('MediaEditorDrawer', () => {
       expect(repo.getById(item.id)).toBeDefined();
     });
   });
+
+  describe('workflow', () => {
+    const actionButtons = (): HTMLButtonElement[] => Array.from(root().querySelectorAll('ops-workflow-action-bar button.act'));
+    const byText = (t: string): HTMLButtonElement | undefined => actionButtons().find((b) => b.textContent?.includes(t));
+
+    it('is not shown when creating', async () => {
+      await show(null);
+      expect(q('ops-workflow-action-bar')).toBeNull();
+    });
+
+    it('offers only the actions the role may take', async () => {
+      await show(find('MOVIE', 'IN_REVIEW'), 'EDITOR');
+      expect(actionButtons()).toHaveLength(0);
+      user.setRole('SENIOR_EDITOR');
+      await fixture.whenStable();
+      expect(actionButtons().map((b) => b.textContent?.trim())).toEqual(['Approve & publish', 'Reject']);
+    });
+
+    it('submits a draft, persists it and emits the updated item', async () => {
+      const item = find('MOVIE', 'DRAFT');
+      const out: MediaItem[] = [];
+      fixture.componentInstance.transitioned.subscribe((m) => out.push(m));
+      await show(item, 'EDITOR');
+      byText('Submit')?.click();
+      expect(repo.getById(item.id)?.workflowState).toBe('IN_REVIEW');
+      expect(out).toHaveLength(1);
+      expect(out[0].workflowState).toBe('IN_REVIEW');
+    });
+
+    it('requires a note to reject, then shows it in the audit trail', async () => {
+      const item = find('MOVIE', 'IN_REVIEW');
+      await show(item, 'SENIOR_EDITOR');
+      byText('Reject')?.click();
+      await fixture.whenStable();
+      const ta = q<HTMLTextAreaElement>('ops-workflow-action-bar textarea');
+      if (!ta) throw new Error('no note field');
+      ta.value = 'Poster is low resolution';
+      ta.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      Array.from(root().querySelectorAll<HTMLButtonElement>('ops-workflow-action-bar .note button'))
+        .find((b) => b.textContent?.includes('Confirm'))
+        ?.click();
+      await fixture.whenStable();
+      expect(repo.getById(item.id)?.workflowState).toBe('DRAFT');
+      expect(root().querySelector('ops-audit-trail-timeline')?.textContent).toContain('Poster is low resolution');
+    });
+
+    it('blocks a senior editor from publishing a low-readiness item', async () => {
+      const item = find('MOVIE', 'IN_REVIEW');
+      user.setRole('ADMIN');
+      repo.update(item.id, { readinessScore: 20 });
+      await show(repo.getById(item.id) ?? item, 'SENIOR_EDITOR');
+      expect(byText('Approve')?.disabled).toBe(true);
+      expect(root().textContent).toContain('below 60');
+    });
+
+    it('surfaces a rule error from the repository', async () => {
+      const item = find('MOVIE', 'DRAFT');
+      await show(item, 'EDITOR');
+      jest.spyOn(repo, 'transition').mockImplementation(() => {
+        throw new PermissionDeniedError('Role EDITOR may not move content');
+      });
+      byText('Submit')?.click();
+      fixture.detectChanges();
+      expect(root().textContent).toContain('Role EDITOR may not move content');
+    });
+  });
 });

@@ -6,12 +6,23 @@ import {
   CurrentUserStore,
   NotFoundError,
   PermissionDeniedError,
+  WorkflowRuleError,
 } from '@ops/shared/data-access';
-import { MEDIA_TYPES, MediaItem, WORKFLOW_STATE_LABELS, canEditMedia } from '@ops/shared/domain';
+import {
+  MEDIA_TYPES,
+  MediaItem,
+  WORKFLOW_STATE_LABELS,
+  canEditMedia,
+  transitionHistory,
+  workflowActionsFor,
+} from '@ops/shared/domain';
 import {
   AGE_RATINGS,
+  UiAuditTrailTimelineComponent,
   UiConfirmDialogComponent,
   UiSlideDrawerComponent,
+  UiWorkflowActionBarComponent,
+  WorkflowActionSelection,
 } from '@ops/shared/ui';
 import {
   MIN_YEAR,
@@ -26,7 +37,14 @@ import { SeasonEpisodeManager } from './season-episode-manager';
 /** Create (item = null) or edit a media item. Opens read-only when the role may not edit the item's state. */
 @Component({
   selector: 'ops-media-editor-drawer',
-  imports: [ReactiveFormsModule, UiSlideDrawerComponent, UiConfirmDialogComponent, SeasonEpisodeManager],
+  imports: [
+    ReactiveFormsModule,
+    UiSlideDrawerComponent,
+    UiConfirmDialogComponent,
+    UiWorkflowActionBarComponent,
+    UiAuditTrailTimelineComponent,
+    SeasonEpisodeManager,
+  ],
   templateUrl: './media-editor-drawer.html',
   styleUrl: './media-editor-drawer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +62,8 @@ export class MediaEditorDrawer {
   readonly closed = output<void>();
   readonly saved = output<MediaItem>();
   readonly deleted = output<string>();
+  /** Emitted with the updated item after a workflow action, so the host can refresh `item`. */
+  readonly transitioned = output<MediaItem>();
 
   protected readonly mediaTypes = MEDIA_TYPES;
   protected readonly ageRatings = AGE_RATINGS;
@@ -66,6 +86,14 @@ export class MediaEditorDrawer {
     return it ? (this.readOnly() ? `View: ${it.title}` : `Edit: ${it.title}`) : 'New title';
   });
   protected readonly isSeries = signal(false);
+  protected readonly workflowActions = computed(() => {
+    const it = this.item();
+    return it ? workflowActionsFor(this.user.role(), it.workflowState, it.readinessScore) : [];
+  });
+  protected readonly history = computed(() => {
+    const it = this.item();
+    return it ? transitionHistory(this.repo.auditLogs(), it.id) : [];
+  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.subs.unsubscribe());
@@ -133,6 +161,21 @@ export class MediaEditorDrawer {
     }
   }
 
+  protected onWorkflowAction(selection: WorkflowActionSelection): void {
+    const current = this.item();
+    if (!current) return;
+    try {
+      const updated = this.repo.transition(current.id, selection.option.to, {
+        note: selection.note,
+        overrideGate: selection.option.overrideGate,
+      });
+      this.error.set(null);
+      this.transitioned.emit(updated);
+    } catch (e) {
+      this.error.set(this.message(e));
+    }
+  }
+
   protected requestDelete(): void {
     if (!this.readOnly() && this.isEdit()) this.confirmDelete.set(true);
   }
@@ -151,7 +194,9 @@ export class MediaEditorDrawer {
   }
 
   private message(e: unknown): string {
-    if (e instanceof PermissionDeniedError || e instanceof NotFoundError) return e.message;
+    if (e instanceof PermissionDeniedError || e instanceof NotFoundError || e instanceof WorkflowRuleError) {
+      return e.message;
+    }
     return 'Something went wrong. Please try again.';
   }
 }

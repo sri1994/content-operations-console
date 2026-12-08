@@ -78,6 +78,7 @@
   [item]="editing()"
   (closed)="closeEditor()"
   (saved)="closeEditor()"
+  (transitioned)="editing.set($event)"
   (deleted)="closeEditor()"
 />
 
