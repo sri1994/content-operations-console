@@ -4,11 +4,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import { USER_ROLES, USER_ROLE_LABELS, UserRole } from '@ops/shared/domain';
-import { Theme } from '@ops/shared/ui';
+import { AiProviderMode, USER_ROLES, USER_ROLE_LABELS, UserRole } from '@ops/shared/domain';
+import { Theme, UiAiModeBadgeComponent } from '@ops/shared/ui';
 
 @Component({
   selector: 'ops-shell-header',
+  imports: [UiAiModeBadgeComponent],
   template: `
     <header>
       <button
@@ -25,6 +26,8 @@ import { Theme } from '@ops/shared/ui';
         <span>Search content&hellip;</span>
         <kbd>Ctrl K</kbd>
       </button>
+
+      <ops-ai-mode-badge [mode]="aiMode()" (activated)="aiSettingsRequested.emit()" />
 
       <label class="role">
         <span class="visually-hidden">Active role</span>
@@ -56,11 +59,14 @@ import { Theme } from '@ops/shared/ui';
 export class ShellHeader {
   readonly role = input.required<UserRole>();
   readonly theme = input.required<Theme>();
+  /** The AI mode that is actually running. */
+  readonly aiMode = input<AiProviderMode>('mock');
 
   readonly roleChange = output<UserRole>();
   readonly themeToggle = output<void>();
   readonly navToggle = output<void>();
   readonly searchRequested = output<void>();
+  readonly aiSettingsRequested = output<void>();
 
   protected readonly roles = USER_ROLES;
   protected readonly labels = USER_ROLE_LABELS;

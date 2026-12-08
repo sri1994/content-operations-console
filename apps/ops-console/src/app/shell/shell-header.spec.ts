@@ -76,4 +76,19 @@ describe('ShellHeader', () => {
     expect(nav).toHaveBeenCalledTimes(1);
     expect(theme).toHaveBeenCalledTimes(1);
   });
+
+  it('shows the local mock AI badge by default and the live one when told', async () => {
+    const badge = (): string => el.querySelector('ops-ai-mode-badge')?.textContent?.trim() ?? '';
+    expect(badge()).toBe('AI: Local Smart Mock');
+    fixture.componentRef.setInput('aiMode', 'byok');
+    await fixture.whenStable();
+    expect(badge()).toBe('AI: Live BYOK');
+  });
+
+  it('emits aiSettingsRequested when the badge is clicked', () => {
+    const spy = jest.fn();
+    fixture.componentInstance.aiSettingsRequested.subscribe(spy);
+    (el.querySelector('ops-ai-mode-badge button') as HTMLButtonElement).click();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
 });
