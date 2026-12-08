@@ -11,8 +11,8 @@
 ## 2. SOLID & Library Layout
 - `libs/shared/domain`: domain interfaces, types and enums only. No Angular or framework imports.
 - `libs/shared/ui`: pure, presentational components. They take inputs and emit outputs, and they never inject data services.
-- `libs/shared/data-access`: services, state and the abstract `AiProvider` injection token.
-  - Features depend only on `AiProvider`.
+- `libs/shared/data-access`: services, state and the `AiOperationsPort` contract (in `libs/shared/domain`) and its `AI_OPERATIONS_PORT` injection token.
+  - Features depend only on `AI_OPERATIONS_PORT` / `AiOperationsPort`.
   - Real LLM API adapters and deterministic local-heuristic adapters are both implementations of it, bound via DI providers.
   - Swapping a provider must never require changes in feature code.
 - `libs/feature/*`: smart/container components that compose `ui` and `data-access`.
@@ -45,7 +45,7 @@
 ## 7. Testing
 - Jest only. Every service and component has a co-located `*.spec.ts`.
 - Cover happy paths and edge cases: empty/null data, errors, boundary values, permission denials and signal/computed updates.
-- Mock `AiProvider` with a test double. Tests never call real LLM APIs.
+- Mock `AiOperationsPort` with a test double (or use `MockAiOperationsProvider`). Tests never call real LLM APIs.
 - A task isn't done until its tests pass and lint is clean.
 
 ## 8. Naming & Commits
