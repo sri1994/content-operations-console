@@ -1,9 +1,14 @@
+import { AiProviderMode } from './ai-provider-config';
 import { MediaItem } from './media-item';
 import { MediaType } from './media-type';
 
 export type MetadataFieldValue = string | string[];
 
 export type IssueSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
+
+export const AI_TONES = ['neutral', 'dramatic', 'playful', 'family-friendly', 'cinematic'] as const;
+/** Voice for generated synopses. */
+export type AiTone = (typeof AI_TONES)[number];
 
 /** What the editor already knows about a title before asking for metadata. */
 export interface MetadataSeedInput {
@@ -13,6 +18,8 @@ export interface MetadataSeedInput {
   durationMinutes?: number;
   /** Free text (existing synopsis, notes) used as extra context. */
   hints?: string;
+  /** Defaults to `neutral`. */
+  tone?: AiTone;
 }
 
 /** A whole-record metadata proposal. Applying it is always the editor's decision. */
@@ -28,6 +35,8 @@ export interface AiMetadataSuggestion {
   rationale: string;
   /** 0-1. */
   confidence: number;
+  /** Which provider produced this, so the UI can tell a live result from a fallback. */
+  source?: AiProviderMode;
 }
 
 export interface QualityIssue {
