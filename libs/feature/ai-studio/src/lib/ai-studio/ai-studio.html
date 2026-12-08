@@ -1,1 +1,54 @@
-<h1>AI Studio</h1>
+<header class="head">
+  <div>
+    <h1>AI Studio</h1>
+    <p class="sub">
+      Check titles for completeness, copy quality, consistency, spoilers and duplicates.
+      @if (mode() === 'byok') { <strong>Live BYOK: each check sends one request with your key.</strong> }
+    </p>
+  </div>
+  <div class="head-actions">
+    @if (average() !== null) {
+      <span class="avg" data-testid="average">Average AI quality {{ average() }}</span>
+    }
+    <button type="button" class="btn primary" [disabled]="checkingAll() || items().length === 0" (click)="checkAll()">
+      {{ checkingAll() ? 'Checking ' + progress() + ' of ' + items().length + '…' : 'Check all titles' }}
+    </button>
+  </div>
+</header>
+
+@if (items().length === 0) {
+  <p class="empty" data-testid="empty">The catalogue is empty. Add titles to check their quality.</p>
+} @else {
+  <table class="titles">
+    <thead>
+      <tr>
+        <th scope="col">Title</th>
+        <th scope="col">Type</th>
+        <th scope="col">State</th>
+        <th scope="col">Readiness</th>
+        <th scope="col">AI quality</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr [attr.data-id]="item.id">
+          <th scope="row">{{ item.title }}</th>
+          <td>{{ item.type === 'MOVIE' ? 'Movie' : 'Series' }}</td>
+          <td><ops-badge [value]="item.workflowState" /></td>
+          <td class="num">{{ item.readinessScore }}%</td>
+          <td class="num">
+            @if (scores()[item.id] !== undefined) {
+              <ops-score-ring [score]="scores()[item.id]" [size]="36" label="AI quality" />
+            } @else {
+              <span class="empty">Not checked</span>
+            }
+          </td>
+          <td><button type="button" class="btn" [attr.aria-label]="'Open quality report for ' + item.title" (click)="open(item)">Quality report</button></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<ops-quality-report-drawer [open]="drawerOpen()" [itemId]="selectedId()" (closed)="close()" (evaluated)="onEvaluated($event)" />

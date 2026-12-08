@@ -1,0 +1,107 @@
+<ops-slide-drawer [open]="open() && item() !== null" [title]="title()" width="42rem" (closed)="closed.emit()">
+  @if (item(); as it) {
+    <p class="advisory">
+      The AI quality score is advisory. It is separate from the readiness score ({{ it.readinessScore }}%) that gates publishing.
+    </p>
+
+    @if (status() === 'loading') {
+      <div class="skeleton" data-testid="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="sr-only" role="status">Checking quality…</p>
+    } @else if (status() === 'error') {
+      <p class="error" role="alert" data-testid="error">{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Try again</button>
+    } @else if (report(); as r) {
+      <section class="summary" aria-label="Quality summary">
+        <ops-score-ring [score]="r.score" [size]="88" label="AI quality" />
+        <ul class="dimensions" aria-label="Score by dimension">
+          @for (d of r.dimensions; track d.dimension) {
+            <li [attr.data-dimension]="d.dimension">
+              <span class="dim-label">{{ dimensionLabels[d.dimension] }} <span class="hint">{{ d.weight }}%</span></span>
+              <span class="bar" role="img" [attr.aria-label]="dimensionLabels[d.dimension] + ': ' + d.score + ' out of 100'">
+                <span class="fill" [style.width.%]="d.score"></span>
+              </span>
+              <span class="dim-score">{{ d.score }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <p class="mode" data-testid="mode">
+        Checked by {{ r.source === 'byok' ? 'Live BYOK' : 'Smart Mock' }}.
+      </p>
+      @if (fellBack()) {
+        <p class="note warn" role="status" data-testid="fallback">Live BYOK was unavailable, so the local mock produced this report.</p>
+      }
+      @if (!canEdit()) {
+        <p class="note" role="status" data-testid="locked">{{ lockedReason() }} Fixes can be reviewed but not applied.</p>
+      }
+
+      @if (cards().length === 0) {
+        <p class="clean" data-testid="clean">No issues found. This title looks ready.</p>
+      }
+
+      @for (g of groups(); track g.dimension) {
+        <section class="group" [attr.aria-label]="dimensionLabels[g.dimension] + ' issues'">
+          <h3>{{ dimensionLabels[g.dimension] }} <span class="hint">{{ g.cards.length }}</span></h3>
+          @for (card of g.cards; track card.issue.id) {
+            <article class="card" [attr.data-issue]="card.issue.id">
+              <header>
+                <ops-badge [value]="card.issue.severity" />
+                <span class="field">{{ fieldLabel(card.issue.field) }}</span>
+              </header>
+              <p class="message">{{ card.issue.message }}</p>
+              <p class="why">{{ card.issue.explanation }}</p>
+
+              @if (card.patch) {
+                <button
+                  type="button"
+                  class="btn primary"
+                  [attr.aria-expanded]="reviewing() === card.issue.id"
+                  [disabled]="!canEdit()"
+                  [attr.title]="canEdit() ? null : lockedReason()"
+                  (click)="review(card)"
+                >
+                  Review &amp; Apply Recommended Fix
+                </button>
+                @if (reviewing() === card.issue.id && card.fix) {
+                  <div class="preview" data-testid="preview">
+                    <p class="action">{{ card.fix.action }}</p>
+                    <div class="before-after">
+                      <div class="side">
+                        <span class="label">Before</span>
+                        @if (isList(currentValue(card.issue.field))) {
+                          @for (v of asList(currentValue(card.issue.field)); track v) { <span class="chip">{{ v }}</span> } @empty { <span class="empty">Empty</span> }
+                        } @else {
+                          <p class="text before">{{ currentValue(card.issue.field) || 'Empty' }}</p>
+                        }
+                      </div>
+                      <div class="side after-side">
+                        <span class="label">After</span>
+                        @if (isList(card.fix.suggestedValue)) {
+                          @for (v of asList(card.fix.suggestedValue); track v) { <span class="chip">{{ v }}</span> }
+                        } @else {
+                          <p class="text after">{{ card.fix.suggestedValue }}</p>
+                        }
+                      </div>
+                    </div>
+                    <p class="hint">Only {{ fieldLabel(card.issue.field) }} changes. Readiness is recalculated from the corrected metadata.</p>
+                    <div class="preview-actions">
+                      <button type="button" class="btn primary" (click)="applyFix(card)">Apply fix</button>
+                      <button type="button" class="btn" (click)="cancelReview()">Cancel</button>
+                    </div>
+                  </div>
+                }
+              } @else if (card.fix) {
+                <p class="manual" data-testid="manual">Needs a person: {{ card.fix.action }}.</p>
+              }
+            </article>
+          }
+        </section>
+      }
+    }
+
+    @if (notice()) {
+      <p class="note" role="status" data-testid="notice">{{ notice() }}</p>
+    }
+  }
+</ops-slide-drawer>
