@@ -223,6 +223,57 @@ export function expectedMinRating(genres: readonly string[], text: string): AgeR
 
 /** Phrases that give away plot twists or endings. */
 export const SPOILER_PATTERN =
-  /\b(dies|is killed|gets killed|turns out|the twist|twist ending|killer is|culprit is|reveals? that|in the end|ending)\b/i;
+  /\b(dies at the end|dies in the end|dies|is killed|gets killed|turns out|the twist|twist ending|surprise ending|killer is|culprit is|revealed to be|(?:is|was) revealed as|final betrayal|was the killer|all along|reveals? that|in the end)\b/i;
 
 export const FAMILY_GENRES: readonly string[] = ['Animation', 'Family'];
+
+const DARK_CUES = ['murder', 'killer', 'massacre', 'torture', 'slaughter', 'gore', 'blood', 'serial', 'kidnap', 'hostage', 'haunt', 'sinister'];
+
+/** Distinct dark-thriller cues in `text`. */
+export function darkCues(text: string): string[] {
+  const tokens = tokenize(text);
+  return [...new Set(tokens.filter((t) => DARK_CUES.some((c) => t.startsWith(c))))];
+}
+
+export const splitSentences = (text: string): string[] =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s !== '');
+
+const normaliseSentence = (s: string): string => s.toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
+
+/** Removes sentences that repeat an earlier one. */
+export function dedupeSentences(text: string): string {
+  const seen = new Set<string>();
+  return splitSentences(text)
+    .filter((s) => {
+      const key = normaliseSentence(s);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .join(' ');
+}
+
+export const hasRepeatedSentence = (text: string): boolean => dedupeSentences(text) !== splitSentences(text).join(' ');
+
+/** Most-used content word and how often it appears. */
+export function mostRepeatedWord(text: string): { word: string; count: number } | null {
+  const counts = new Map<string, number>();
+  for (const t of tokenize(text)) if (t.length > 3) counts.set(t, (counts.get(t) ?? 0) + 1);
+  let best: { word: string; count: number } | null = null;
+  for (const [word, count] of counts) if (best === null || count > best.count) best = { word, count };
+  return best;
+}
+
+const WEAK_OPENER = /^(?:this|it) (?:is|was) (?:a|an|the) (?:story|film|movie|series|show|tale)\b|^(?:a|an) (?:story|film|movie|series|tale) (?:about|of)\b|^(?:follows|the story of)\b/i;
+const PASSIVE = /\b(?:is|are|was|were|been|being)\s+(?:\w+ed|taken|given|hidden|chosen|driven|forgotten|stolen|written|broken|beaten|forced|caught)\b/i;
+
+/** What makes the opening sentence a weak hook, or null when it is fine. */
+export function weakHook(text: string): 'weak-opener' | 'passive' | null {
+  const first = splitSentences(text)[0] ?? '';
+  if (WEAK_OPENER.test(first)) return 'weak-opener';
+  if (PASSIVE.test(first)) return 'passive';
+  return null;
+}

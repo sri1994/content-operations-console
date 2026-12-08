@@ -2,25 +2,34 @@ import { Injectable } from '@angular/core';
 import {
   AiMetadataSuggestion,
   AiOperationsPort,
-  AiTone,
   AiQualityReport,
+  AiTone,
   IssueSeverity,
   MediaItem,
+  MetadataFieldValue,
   MetadataSeedInput,
   QualityIssue,
   RecommendedFix,
+  qualityIssueId,
+  scoreIssues,
 } from '@ops/shared/domain';
 import {
   AGE_RATING_ORDER,
   FAMILY_GENRES,
   SPOILER_PATTERN,
+  darkCues,
+  dedupeSentences,
   detectGenres,
   expectedMinRating,
+  hasRepeatedSentence,
   hashString,
   jaccard,
+  mostRepeatedWord,
   profileOrFallback,
   ratingIndex,
+  splitSentences,
   tokenSet,
+  weakHook,
   FALLBACK_GENRE,
 } from './heuristics';
 
@@ -28,10 +37,14 @@ import {
 export const SIMILARITY_THRESHOLD = 0.6;
 /** Similarity at or above this is a HIGH severity near-duplicate. */
 export const NEAR_DUPLICATE_THRESHOLD = 0.8;
+/** Short synopses under this many characters read as stubs. */
+const MIN_SHORT_CHARS = 40;
+/** Long synopses under this many characters read as stubs. */
+const MIN_LONG_CHARS = 120;
+/** A content word used this often in the long synopsis is flagged. */
+const REPEATED_WORD_LIMIT = 4;
 /** Descriptions with fewer distinct words than this are too short to compare reliably. */
 const MIN_SIMILARITY_TOKENS = 5;
-
-const SEVERITY_WEIGHT: Readonly<Record<IssueSeverity, number>> = { HIGH: 20, MEDIUM: 10, LOW: 5 };
 
 /** Closing line per tone. `neutral` adds nothing, so untoned output is unchanged. */
 const TONE_CLOSERS: Readonly<Record<AiTone, string>> = {
@@ -41,6 +54,17 @@ const TONE_CLOSERS: Readonly<Record<AiTone, string>> = {
   'family-friendly': 'A good pick for watching together.',
   cinematic: 'Rich in atmosphere, it is made to be seen on the biggest screen available.',
 };
+
+type DraftField = 'shortSynopsis' | 'longSynopsis' | 'genres' | 'tags' | 'keywords' | 'highlights' | 'ageRating';
+interface Fix {
+  action: string;
+  /** Computed only when the report is built. Absent or undefined means manual review. */
+  value?: () => MetadataFieldValue | undefined;
+}
+interface Finding {
+  issue: Omit<QualityIssue, 'id'>;
+  fix: Fix;
+}
 
 const blank = (v: unknown): boolean => typeof v !== 'string' || v.trim() === '';
 const emptyList = (v: unknown): boolean => !Array.isArray(v) || v.length === 0;
@@ -58,20 +82,24 @@ export class MockAiOperationsProvider implements AiOperationsPort {
   }
 
   evaluateQuality(item: MediaItem, corpus: MediaItem[]): Promise<AiQualityReport> {
-    const issues: QualityIssue[] = [
-      ...this.missingFields(item),
-      ...this.genreMismatch(item),
-      ...this.ratingMismatch(item),
+    const findings: Finding[] = [
+      ...this.completeness(item),
+      ...this.copy(item),
+      ...this.consistency(item),
       ...this.spoilers(item),
       ...this.similarity(item, corpus),
     ];
-    const penalty = issues.reduce((sum, i) => sum + SEVERITY_WEIGHT[i.severity], 0);
-    return Promise.resolve({
-      mediaId: item.id,
-      score: Math.max(0, 100 - penalty),
-      issues,
-      recommendedFixes: this.fixes(item, issues),
+    const issues: QualityIssue[] = findings.map((f, i) => ({ ...f.issue, id: qualityIssueId(f.issue.dimension, f.issue.field, i) }));
+    const fixes: RecommendedFix[] = findings.map((f, i) => {
+      const value = f.fix.value?.();
+      return {
+        issueId: issues[i].id,
+        field: f.issue.field,
+        action: f.fix.action,
+        ...(value === undefined ? {} : { suggestedValue: value }),
+      };
     });
+    return Promise.resolve({ mediaId: item.id, ...scoreIssues(issues), issues, recommendedFixes: fixes, source: 'mock' });
   }
 
   private build(input: MetadataSeedInput): AiMetadataSuggestion {
@@ -126,69 +154,222 @@ export class MockAiOperationsProvider implements AiOperationsPort {
     };
   }
 
-  private missingFields(item: MediaItem): QualityIssue[] {
-    const issues: QualityIssue[] = [];
-    const add = (field: keyof MediaItem, severity: IssueSeverity, message: string): void => {
-      issues.push({ field, severity, message });
+  /** What a whole-record rewrite of this item would look like. Used to fill gaps. */
+  private draftFor(item: MediaItem, withHints = true): AiMetadataSuggestion {
+    return this.build({
+      title: item.title,
+      type: item.type,
+      releaseYear: item.releaseYear,
+      durationMinutes: item.durationMinutes,
+      hints: withHints ? [item.shortSynopsis, item.longSynopsis].filter((x) => !blank(x)).join(' ') : '',
+    });
+  }
+
+  private completeness(item: MediaItem): Finding[] {
+    const out: Finding[] = [];
+    const add = (
+      field: keyof MediaItem,
+      severity: IssueSeverity,
+      message: string,
+      explanation: string,
+      fix: Fix,
+    ): void => {
+      out.push({ issue: { dimension: 'COMPLETENESS', field, severity, message, explanation }, fix });
     };
-    if (blank(item.shortSynopsis)) add('shortSynopsis', 'HIGH', 'Short synopsis is missing.');
-    if (blank(item.longSynopsis)) add('longSynopsis', 'MEDIUM', 'Long synopsis is missing.');
-    if (emptyList(item.genres)) add('genres', 'HIGH', 'No genres are assigned.');
-    if (blank(item.ageRating)) add('ageRating', 'HIGH', 'Age rating is missing.');
-    else if (ratingIndex(item.ageRating) < 0) add('ageRating', 'MEDIUM', `"${item.ageRating}" is not a recognised age rating.`);
-    if (emptyList(item.tags)) add('tags', 'LOW', 'No tags are set.');
-    if (emptyList(item.keywords)) add('keywords', 'MEDIUM', 'No search keywords are set.');
-    if (emptyList(item.highlights)) add('highlights', 'LOW', 'No highlights are set.');
-    if (blank(item.posterUrl)) add('posterUrl', 'MEDIUM', 'Poster image is missing.');
-    if (blank(item.backdropUrl)) add('backdropUrl', 'LOW', 'Backdrop image is missing.');
-    if (item.type === 'SERIES' && emptyList(item.seasons)) add('seasons', 'HIGH', 'A series needs at least one season.');
-    if (item.type === 'MOVIE' && !(item.durationMinutes > 0)) add('durationMinutes', 'MEDIUM', 'Movie duration is missing.');
-    return issues;
+    const generate = (key: DraftField, label: string): Fix => ({
+      action: `Fill in ${label} from the title and notes`,
+      value: () => this.draftFor(item)[key],
+    });
+    const manual = (action: string): Fix => ({ action });
+
+    if (blank(item.shortSynopsis)) {
+      add('shortSynopsis', 'HIGH', 'Short synopsis is missing.', 'Listings, search results and cards show the short synopsis. Without it the title looks unfinished.', generate('shortSynopsis', 'a short synopsis'));
+    }
+    if (blank(item.longSynopsis)) {
+      add('longSynopsis', 'MEDIUM', 'Long synopsis is missing.', 'The detail page has no description to tell viewers what the title is about.', generate('longSynopsis', 'a long synopsis'));
+    }
+    if (emptyList(item.genres)) {
+      add('genres', 'HIGH', 'No genres are assigned.', 'Genres drive browsing rows and recommendations. A title with none is hard to find.', generate('genres', 'genres'));
+    }
+    if (blank(item.ageRating)) {
+      add('ageRating', 'HIGH', 'Age rating is missing.', 'Every title needs an age rating before it can be shown to viewers.', generate('ageRating', 'an age rating'));
+    } else if (ratingIndex(item.ageRating) < 0) {
+      add('ageRating', 'MEDIUM', `"${item.ageRating}" is not a recognised age rating.`, 'Parental controls only understand the standard ratings, so this value may be ignored.', generate('ageRating', 'a standard age rating'));
+    }
+    if (emptyList(item.tags)) add('tags', 'LOW', 'No tags are set.', 'Tags help editors group and filter titles.', generate('tags', 'tags'));
+    if (emptyList(item.keywords)) add('keywords', 'MEDIUM', 'No search keywords are set.', 'Search relies on keywords, so viewers may not find this title by theme.', generate('keywords', 'keywords'));
+    if (emptyList(item.highlights)) add('highlights', 'LOW', 'No highlights are set.', 'Highlights give viewers a quick reason to press play.', generate('highlights', 'highlights'));
+    if (blank(item.posterUrl)) add('posterUrl', 'MEDIUM', 'Poster image is missing.', 'Cards and rows need a poster. A placeholder is shown instead.', manual('Upload a poster image'));
+    if (blank(item.backdropUrl)) add('backdropUrl', 'LOW', 'Backdrop image is missing.', 'The detail page hero uses the backdrop.', manual('Upload a backdrop image'));
+    if (item.type === 'SERIES') {
+      const seasons = Array.isArray(item.seasons) ? item.seasons : [];
+      if (seasons.length === 0) {
+        add('seasons', 'HIGH', 'A series needs at least one season.', 'With no seasons there is nothing to play.', manual('Add a season with its episodes'));
+      } else {
+        const empty = seasons.filter((s) => !Array.isArray(s.episodes) || s.episodes.length === 0);
+        if (empty.length > 0) {
+          add('seasons', 'MEDIUM', `${empty.length} season(s) have no episodes.`, `Season ${empty.map((s) => s.seasonNumber).join(', ')} would open empty for viewers.`, manual('Add the missing episodes'));
+        }
+        const bare = seasons.flatMap((s) => (Array.isArray(s.episodes) ? s.episodes : [])).filter((e) => blank(e.synopsis)).length;
+        if (bare > 0) {
+          add('seasons', 'LOW', `${bare} episode(s) have no synopsis.`, 'Episode lists look sparse without a short description for each episode.', manual('Write episode synopses'));
+        }
+      }
+    }
+    if (item.type === 'MOVIE' && !(item.durationMinutes > 0)) {
+      add('durationMinutes', 'MEDIUM', 'Movie duration is missing.', 'Duration is shown on the detail page and used for scheduling.', manual('Enter the running time'));
+    }
+    return out;
   }
 
-  private genreMismatch(item: MediaItem): QualityIssue[] {
-    if (emptyList(item.genres)) return [];
-    const detected = detectGenres(`${item.shortSynopsis ?? ''} ${item.longSynopsis ?? ''}`);
-    if (detected.length === 0) return [];
-    const assigned = new Set(item.genres.map((g) => g.trim().toLowerCase()));
-    if (detected.some((d) => assigned.has(d.genre.toLowerCase()))) return [];
-    return [
-      {
-        field: 'genres',
-        severity: 'MEDIUM',
-        message: `Synopsis reads as ${detected[0].genre}, but the genres are ${item.genres.join(', ')}.`,
-      },
-    ];
+  private copy(item: MediaItem): Finding[] {
+    const out: Finding[] = [];
+    const short = typeof item.shortSynopsis === 'string' ? item.shortSynopsis.trim() : '';
+    const long = typeof item.longSynopsis === 'string' ? item.longSynopsis.trim() : '';
+    const add = (field: 'shortSynopsis' | 'longSynopsis', severity: IssueSeverity, message: string, explanation: string, fix: Fix): void => {
+      out.push({ issue: { dimension: 'COPY', field, severity, message, explanation }, fix });
+    };
+
+    if (short !== '' && short.length < MIN_SHORT_CHARS) {
+      add('shortSynopsis', 'MEDIUM', `Short synopsis is only ${short.length} characters.`, 'A one-line description this brief does not tell viewers enough to choose the title.', {
+        action: 'Replace with a fuller short synopsis',
+        value: () => this.draftFor(item).shortSynopsis,
+      });
+    }
+    if (long !== '' && long.length < MIN_LONG_CHARS) {
+      add('longSynopsis', 'LOW', `Long synopsis is only ${long.length} characters.`, 'The detail page description reads as a stub.', {
+        action: 'Replace with a fuller long synopsis',
+        value: () => this.draftFor(item).longSynopsis,
+      });
+    }
+    for (const [field, text] of [['shortSynopsis', short], ['longSynopsis', long]] as const) {
+      if (text !== '' && hasRepeatedSentence(text)) {
+        add(field, 'MEDIUM', 'A sentence is repeated.', 'The same sentence appears more than once, which reads as a copy-and-paste slip.', {
+          action: 'Remove the repeated sentence',
+          value: () => dedupeSentences(text),
+        });
+      }
+    }
+    const repeated = mostRepeatedWord(long);
+    if (long !== '' && repeated && repeated.count >= REPEATED_WORD_LIMIT) {
+      add('longSynopsis', 'LOW', `"${repeated.word}" is used ${repeated.count} times.`, 'Leaning on the same word makes the description feel repetitive. Vary the wording.', { action: 'Reword to vary the language' });
+    }
+    const hook = weakHook(short);
+    if (hook === 'weak-opener') {
+      add('shortSynopsis', 'LOW', 'The synopsis opens with a weak hook.', 'Openers like "This is a story about…" waste the first words. Start with the character, conflict or stakes.', { action: 'Rewrite the opening line' });
+    } else if (hook === 'passive') {
+      add('shortSynopsis', 'LOW', 'The opening line is passive.', 'Passive phrasing ("was taken", "is hidden") is less gripping than naming who does what.', { action: 'Rewrite the opening line in the active voice' });
+    }
+    return out;
   }
 
-  private ratingMismatch(item: MediaItem): QualityIssue[] {
-    const current = ratingIndex(item.ageRating ?? '');
-    if (current < 0) return [];
+  private consistency(item: MediaItem): Finding[] {
     const text = `${item.shortSynopsis ?? ''} ${item.longSynopsis ?? ''}`;
-    const genres = emptyList(item.genres) ? detectGenres(text).map((d) => d.genre) : item.genres;
-    const expected = expectedMinRating(genres, text);
-    if (current < AGE_RATING_ORDER.indexOf(expected)) {
-      return [
-        { field: 'ageRating', severity: 'HIGH', message: `Rated ${item.ageRating}, but the content suggests at least ${expected}.` },
-      ];
+    const genres = Array.isArray(item.genres) ? item.genres : [];
+    const out: Finding[] = [];
+    const detected = detectGenres(text);
+    const detectedGenres = (): MetadataFieldValue | undefined =>
+      detected.length > 0 ? detected.slice(0, 2).map((d) => d.genre) : undefined;
+
+    // Comedy label on a dark synopsis is reported on its own, instead of as a generic genre mismatch.
+    const dark = darkCues(text);
+    const isComedy = genres.some((g) => g.trim().toLowerCase() === 'comedy');
+    const hasComedyCues = detected.some((d) => d.genre === 'Comedy');
+    let genreFlagged = false;
+    if (isComedy && dark.length >= 2 && !hasComedyCues) {
+      genreFlagged = true;
+      out.push({
+        issue: {
+          dimension: 'CONSISTENCY',
+          field: 'genres',
+          severity: 'MEDIUM',
+          message: `Labelled Comedy, but the synopsis reads as dark (${dark.slice(0, 3).join(', ')}).`,
+          explanation: 'Viewers browsing Comedy expect something light. A dark synopsis under that genre sets the wrong expectation.',
+        },
+        fix: { action: 'Replace Comedy with the genre the synopsis describes', value: detectedGenres },
+      });
     }
-    const familyOnly = genres.length > 0 && genres.every((g) => FAMILY_GENRES.includes(g));
-    if (familyOnly && current >= AGE_RATING_ORDER.indexOf('R')) {
-      return [{ field: 'ageRating', severity: 'MEDIUM', message: `Rated ${item.ageRating}, which is unusual for ${genres.join(' / ')} content.` }];
+    if (!genreFlagged && genres.length > 0 && detected.length > 0) {
+      const assigned = new Set(genres.map((g) => g.trim().toLowerCase()));
+      if (!detected.some((d) => assigned.has(d.genre.toLowerCase()))) {
+        out.push({
+          issue: {
+            dimension: 'CONSISTENCY',
+            field: 'genres',
+            severity: 'MEDIUM',
+            message: `Synopsis reads as ${detected[0].genre}, but the genres are ${genres.join(', ')}.`,
+            explanation: 'The genre labels and the description disagree, so the title may be recommended to the wrong audience.',
+          },
+          fix: { action: `Use the genre the synopsis describes (${detected[0].genre})`, value: detectedGenres },
+        });
+      }
     }
-    return [];
+
+    const current = ratingIndex(item.ageRating ?? '');
+    if (current >= 0) {
+      const ratingGenres = genres.length > 0 ? genres : detected.map((d) => d.genre);
+      const expected = expectedMinRating(ratingGenres, text);
+      if (current < AGE_RATING_ORDER.indexOf(expected)) {
+        const violent = darkCues(text);
+        out.push({
+          issue: {
+            dimension: 'CONSISTENCY',
+            field: 'ageRating',
+            severity: 'HIGH',
+            message: `Rated ${item.ageRating}, but the content suggests at least ${expected}.`,
+            explanation:
+              violent.length > 0
+                ? `The synopsis mentions ${violent.slice(0, 3).join(', ')}, which does not fit a ${item.ageRating} rating. Under-rating can expose younger viewers to unsuitable content.`
+                : `The genres (${ratingGenres.join(', ')}) usually carry at least ${expected}. Under-rating can expose younger viewers to unsuitable content.`,
+          },
+          fix: { action: `Raise the age rating to ${expected}`, value: () => expected },
+        });
+      } else {
+        const familyOnly = ratingGenres.length > 0 && ratingGenres.every((g) => FAMILY_GENRES.includes(g));
+        if (familyOnly && current >= AGE_RATING_ORDER.indexOf('R')) {
+          out.push({
+            issue: {
+              dimension: 'CONSISTENCY',
+              field: 'ageRating',
+              severity: 'MEDIUM',
+              message: `Rated ${item.ageRating}, which is unusual for ${ratingGenres.join(' / ')} content.`,
+              explanation: 'A mature rating on family content hides it from the audience it was made for. Check whether the rating or the genre is wrong.',
+            },
+            fix: { action: 'Confirm the rating or the genre with the editor' },
+          });
+        }
+      }
+    }
+    return out;
   }
 
-  private spoilers(item: MediaItem): QualityIssue[] {
-    const issues: QualityIssue[] = [];
+  private spoilers(item: MediaItem): Finding[] {
+    const out: Finding[] = [];
     for (const field of ['shortSynopsis', 'longSynopsis'] as const) {
-      const match = SPOILER_PATTERN.exec(item[field] ?? '');
-      if (match) issues.push({ field, severity: 'MEDIUM', message: `Possible spoiler: "${match[0]}".` });
+      const text = typeof item[field] === 'string' ? item[field] : '';
+      const match = SPOILER_PATTERN.exec(text);
+      if (!match) continue;
+      out.push({
+        issue: {
+          dimension: 'SPOILER',
+          field,
+          severity: 'MEDIUM',
+          message: `Possible spoiler: "${match[0]}".`,
+          explanation: 'Synopses are read before watching. Giving away a twist or an ending spoils the story for new viewers.',
+        },
+        fix: {
+          action: 'Remove the sentence that gives away the plot',
+          value: () => {
+            const kept = splitSentences(text).filter((s) => !SPOILER_PATTERN.test(s)).join(' ');
+            return kept === '' ? undefined : kept;
+          },
+        },
+      });
     }
-    return issues;
+    return out;
   }
 
-  private similarity(item: MediaItem, corpus: readonly MediaItem[]): QualityIssue[] {
+  private similarity(item: MediaItem, corpus: readonly MediaItem[]): Finding[] {
     const mine = tokenSet(`${item.shortSynopsis ?? ''} ${item.longSynopsis ?? ''}`);
     if (mine.size < MIN_SIMILARITY_TOKENS) return [];
     let best: { title: string; score: number } | null = null;
@@ -200,46 +381,18 @@ export class MockAiOperationsProvider implements AiOperationsPort {
       if (best === null || score > best.score) best = { title: other.title, score };
     }
     if (best === null || best.score < SIMILARITY_THRESHOLD) return [];
+    const pct = Math.round(best.score * 100);
     return [
       {
-        field: 'longSynopsis',
-        severity: best.score >= NEAR_DUPLICATE_THRESHOLD ? 'HIGH' : 'MEDIUM',
-        message: `Description is ${Math.round(best.score * 100)}% similar to "${best.title}".`,
+        issue: {
+          dimension: 'SIMILARITY',
+          field: 'longSynopsis',
+          severity: best.score >= NEAR_DUPLICATE_THRESHOLD ? 'HIGH' : 'MEDIUM',
+          message: `Description is ${pct}% similar to "${best.title}".`,
+          explanation: `Nearly the same wording as "${best.title}" makes the two titles hard to tell apart and can look like copied content.`,
+        },
+        fix: { action: 'Rewrite the long synopsis so it is specific to this title', value: () => this.draftFor(item, false).longSynopsis },
       },
     ];
-  }
-
-  private fixes(item: MediaItem, issues: readonly QualityIssue[]): RecommendedFix[] {
-    if (issues.length === 0) return [];
-    const suggestion = this.build({
-      title: item.title,
-      type: item.type,
-      releaseYear: item.releaseYear,
-      durationMinutes: item.durationMinutes,
-      hints: [item.shortSynopsis, item.longSynopsis].filter((s) => !blank(s)).join(' '),
-    });
-    const suggested: Partial<Record<keyof MediaItem, string | string[]>> = {
-      shortSynopsis: suggestion.shortSynopsis,
-      longSynopsis: suggestion.longSynopsis,
-      genres: suggestion.genres,
-      tags: suggestion.tags,
-      keywords: suggestion.keywords,
-      highlights: suggestion.highlights,
-      ageRating: suggestion.ageRating,
-    };
-    const seen = new Set<string>();
-    const fixes: RecommendedFix[] = [];
-    for (const issue of issues) {
-      const key = `${issue.field}:${issue.message}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const value = suggested[issue.field];
-      fixes.push({
-        field: issue.field,
-        action: value === undefined ? `Review ${issue.field}` : `Update ${issue.field}`,
-        ...(value === undefined ? {} : { suggestedValue: value }),
-      });
-    }
-    return fixes;
   }
 }
