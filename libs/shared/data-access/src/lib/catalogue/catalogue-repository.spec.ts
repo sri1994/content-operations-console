@@ -218,6 +218,21 @@ describe('CatalogueRepositoryService', () => {
       expect(() => boot('EDITOR').transition('m-006', 'DRAFT', { note: 'x' })).toThrow(PermissionDeniedError);
     });
 
+    it('tags permission errors with the denial reason', () => {
+      for (const [role, id, to, denial] of [
+        ['EDITOR', 'm-006', 'PUBLISHED', 'ROLE_NOT_ALLOWED'],
+        ['ADMIN', 'm-009', 'PUBLISHED', 'INVALID_TRANSITION'],
+      ] as const) {
+        try {
+          boot(role).transition(id, to, { note: 'n' });
+          throw new Error('expected a denial');
+        } catch (e) {
+          expect(e).toBeInstanceOf(PermissionDeniedError);
+          expect((e as PermissionDeniedError).denial).toBe(denial);
+        }
+      }
+    });
+
     it('blocks a senior editor publishing below 60', () => {
       const repo = lowScoreInReview('SENIOR_EDITOR', 59);
       expect(() => repo.transition('m-006', 'PUBLISHED')).toThrow(WorkflowRuleError);

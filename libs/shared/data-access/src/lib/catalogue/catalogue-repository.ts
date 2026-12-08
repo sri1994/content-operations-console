@@ -29,7 +29,11 @@ export const STORAGE_KEYS = {
 export const AUDIT_LOG_LIMIT = 200;
 
 export class PermissionDeniedError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    /** Set for workflow transitions: why the move was refused. */
+    readonly denial?: TransitionDenial,
+  ) {
     super(message);
     this.name = 'PermissionDeniedError';
   }
@@ -260,7 +264,10 @@ export class CatalogueRepositoryService {
           `Readiness ${Math.round(score)} is below ${READINESS_THRESHOLD}; only an admin can override the quality gate`,
         );
       default:
-        throw new PermissionDeniedError(`Role ${this.user.role()} may not move content from ${from} to ${to}`);
+        throw new PermissionDeniedError(
+          `Role ${this.user.role()} may not move content from ${from} to ${to}`,
+          denial,
+        );
     }
   }
 
