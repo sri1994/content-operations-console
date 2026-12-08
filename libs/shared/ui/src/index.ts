@@ -11,3 +11,4 @@ export * from './lib/audit-trail-timeline/audit-trail-timeline';
 export * from './lib/ai-mode-badge/ai-mode-badge';
 export * from './lib/toast-host/toast-host';
 export * from './lib/ai-settings-modal/ai-settings-modal';
+export * from './lib/ai-metadata-panel/ai-metadata-panel';

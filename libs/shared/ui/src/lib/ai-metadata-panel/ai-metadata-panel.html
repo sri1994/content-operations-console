@@ -1,0 +1,122 @@
+<section class="panel" [attr.aria-busy]="loading()" aria-label="AI metadata generation">
+  <header class="head">
+    <h3>AI metadata</h3>
+    <span class="mode" [class.live]="mode() === 'byok'" data-testid="mode">{{ modeLabel() }}</span>
+  </header>
+
+  <div class="seed">
+    <div class="field">
+      <span class="label">Title</span>
+      <span class="title" data-testid="title">{{ title() || 'Untitled' }}</span>
+    </div>
+    <label class="field">
+      Seed notes <span class="hint">optional</span>
+      <textarea rows="2" [value]="notes()" [disabled]="disabled()" (input)="onNotes($event)" placeholder="Plot beats, setting, audience…"></textarea>
+    </label>
+    <div class="seed-actions">
+      <label class="field tone">
+        Tone
+        <select [value]="tone()" [disabled]="disabled()" (change)="onTone($event)">
+          @for (t of tones; track t) {
+            <option [value]="t" [selected]="t === tone()">{{ t }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn primary" [disabled]="disabled() || loading()" (click)="onGenerate()">
+        {{ loading() ? 'Generating…' : suggestion() ? 'Regenerate' : 'Generate suggestions' }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="skeleton" data-testid="skeleton" aria-hidden="true">
+      @for (r of skeletonRows; track r) {
+        <div class="skeleton-row"><span></span><span></span></div>
+      }
+    </div>
+    <p class="sr-only" role="status">Generating suggestions…</p>
+  } @else if (status() === 'error') {
+    <p class="error" role="alert" data-testid="error">{{ errorMessage() || 'AI suggestions are unavailable right now. Your draft was not changed.' }}</p>
+  } @else if (suggestion(); as s) {
+    @if (fellBack()) {
+      <p class="note warn" role="status" data-testid="fallback">
+        Live BYOK was unavailable, so the local mock produced these suggestions.
+      </p>
+    }
+
+    <div class="diff-head">
+      <span class="count">{{ changedCount() }} field(s) differ</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" [disabled]="disabled() || changedCount() === 0" (click)="acceptAllChanged()">Accept all changed</button>
+      <button type="button" class="btn ghost" [disabled]="selectedCount() === 0 && !editing()" (click)="reset()">Reset</button>
+    </div>
+
+    <table class="diff">
+      <thead>
+        <tr><th scope="col">Field</th><th scope="col">Current</th><th scope="col">AI suggested</th><th scope="col">Decision</th></tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.diff.key) {
+          <tr [attr.data-field]="row.diff.key" [attr.data-status]="row.diff.changed ? row.status : 'unchanged'">
+            <th scope="row">{{ row.diff.label }}</th>
+            <td class="cell">
+              @if (row.diff.kind === 'list') {
+                @for (v of asList(row.diff.current); track v) { <span class="chip">{{ v }}</span> } @empty { <span class="empty">Empty</span> }
+              } @else {
+                {{ asText(row.diff.current) || '' }}
+                @if (asText(row.diff.current) === '') { <span class="empty">Empty</span> }
+              }
+            </td>
+            <td class="cell suggested">
+              @if (!row.diff.changed) {
+                <span class="empty">No change</span>
+              } @else if (editing()?.key === row.diff.key) {
+                @if (row.diff.kind === 'rating') {
+                  <select [attr.aria-label]="'Edit ' + row.diff.label" [value]="editing()?.text ?? ''" (change)="onEditInput($event)">
+                    <option value="" disabled>Select…</option>
+                    @for (o of ratingOptions(); track o) { <option [value]="o" [selected]="o === editing()?.text">{{ o }}</option> }
+                  </select>
+                } @else {
+                  <textarea
+                    [attr.aria-label]="'Edit ' + row.diff.label"
+                    [rows]="row.diff.kind === 'list' ? 3 : 4"
+                    [value]="editing()?.text ?? ''"
+                    (input)="onEditInput($event)"
+                  ></textarea>
+                  @if (row.diff.kind === 'list') { <span class="hint">One item per line</span> }
+                }
+                <span class="edit-actions">
+                  <button type="button" class="btn primary sm" (click)="saveEdit(row)">Save edit</button>
+                  <button type="button" class="btn ghost sm" (click)="cancelEdit()">Cancel</button>
+                </span>
+              } @else if (row.diff.kind === 'list') {
+                @for (v of asList(row.shown); track v) { <span class="chip">{{ v }}</span> } @empty { <span class="empty">Empty</span> }
+              } @else {
+                {{ asText(row.shown) }}
+              }
+            </td>
+            <td class="decision">
+              @if (row.diff.changed) {
+                <span class="state" [class]="'state ' + row.status">{{ statusLabel(row.status) }}</span>
+                <span class="row-actions">
+                  <button type="button" class="btn sm" [attr.aria-pressed]="row.status === 'accepted'" [attr.aria-label]="'Accept ' + row.diff.label" [disabled]="disabled()" (click)="toggle(row, 'accepted')">Accept</button>
+                  <button type="button" class="btn sm" [attr.aria-label]="'Edit ' + row.diff.label" [disabled]="disabled()" (click)="startEdit(row)">Edit</button>
+                  <button type="button" class="btn sm" [attr.aria-pressed]="row.status === 'rejected'" [attr.aria-label]="'Reject ' + row.diff.label" [disabled]="disabled()" (click)="toggle(row, 'rejected')">Reject</button>
+                </span>
+              } @else {
+                <span class="state">Same</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <footer class="foot">
+      <p class="rationale">{{ s.rationale }} <span class="hint">Confidence {{ confidencePct() }}%</span></p>
+      <button type="button" class="btn primary" [disabled]="disabled() || selectedCount() === 0" (click)="apply()">
+        Apply selected to draft ({{ selectedCount() }})
+      </button>
+    </footer>
+  }
+</section>
