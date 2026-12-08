@@ -7,6 +7,7 @@ export * from './lib/media-item';
 export * from './lib/home-section';
 export * from './lib/ai';
 export * from './lib/ai-metadata-diff';
+export * from './lib/quality-rubric';
 export * from './lib/workflow-permissions';
 export * from './lib/audit-log';
 export * from './lib/workflow-rules';

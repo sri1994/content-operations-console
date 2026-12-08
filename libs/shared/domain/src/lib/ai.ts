@@ -39,24 +39,47 @@ export interface AiMetadataSuggestion {
   source?: AiProviderMode;
 }
 
+export const QUALITY_DIMENSIONS = ['COMPLETENESS', 'COPY', 'CONSISTENCY', 'SPOILER', 'SIMILARITY'] as const;
+export type QualityDimension = (typeof QUALITY_DIMENSIONS)[number];
+
 export interface QualityIssue {
+  /** Unique within a report; recommended fixes point back to it. */
+  id: string;
+  dimension: QualityDimension;
   field: keyof MediaItem;
   severity: IssueSeverity;
+  /** Short label. */
   message: string;
+  /** Plain English: what is wrong and why it matters. */
+  explanation: string;
 }
 
 export interface RecommendedFix {
+  issueId: string;
   field: keyof MediaItem;
   action: string;
+  /** Absent means the fix needs a human (manual review only). */
   suggestedValue?: MetadataFieldValue;
 }
 
-export interface AiQualityReport {
-  mediaId: string;
+export interface DimensionScore {
+  dimension: QualityDimension;
   /** 0-100. */
   score: number;
+  /** Share of the overall score, in percent. */
+  weight: number;
+}
+
+/** Advisory only: separate from the stored `readinessScore` that gates the workflow. */
+export interface AiQualityReport {
+  mediaId: string;
+  /** 0-100, the weighted average of `dimensions`. */
+  score: number;
+  dimensions: DimensionScore[];
   issues: QualityIssue[];
   recommendedFixes: RecommendedFix[];
+  /** Which provider produced this, so the UI can tell a live result from a fallback. */
+  source?: AiProviderMode;
 }
 
 /**
