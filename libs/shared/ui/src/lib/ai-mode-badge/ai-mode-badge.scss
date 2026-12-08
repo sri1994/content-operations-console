@@ -1,0 +1,40 @@
+:host {
+  display: inline-flex;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus);
+    outline-offset: 2px;
+  }
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.mode-mock {
+  background: var(--bs-badge-info-bg);
+  color: var(--bs-badge-info-fg);
+}
+
+.mode-byok {
+  background: var(--bs-badge-published-bg);
+  color: var(--bs-badge-published-fg);
+}

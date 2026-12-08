@@ -1,0 +1,76 @@
+<dialog #dialog [attr.aria-labelledby]="uid + '-title'" (cancel)="onNativeCancel($event)">
+  <form class="content" (submit)="onSubmit($event)">
+    <h2 [id]="uid + '-title'">AI provider settings</h2>
+
+    <fieldset class="modes">
+      <legend>Mode</legend>
+      <label>
+        <input type="radio" [name]="uid + '-mode'" value="mock" [checked]="mode() === 'mock'" (change)="onMode('mock')" />
+        Local Smart Mock <span class="hint">deterministic, works offline, nothing leaves the browser</span>
+      </label>
+      <label>
+        <input
+          type="radio"
+          [name]="uid + '-mode'"
+          value="byok"
+          [checked]="mode() === 'byok'"
+          [disabled]="!hasKey()"
+          (change)="onMode('byok')"
+        />
+        Live BYOK <span class="hint">{{ hasKey() ? 'uses your key' : 'save a key to enable' }}</span>
+      </label>
+    </fieldset>
+
+    <label class="field">
+      Provider
+      <select [value]="draftProvider()" (change)="onProvider($event)">
+        @for (v of vendors; track v) {
+          <option [value]="v" [selected]="v === draftProvider()">{{ vendorLabels[v] }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      Model <span class="hint">optional</span>
+      <input type="text" autocomplete="off" spellcheck="false" [placeholder]="modelPlaceholder()" [value]="draftModel()" (input)="onModel($event)" />
+    </label>
+
+    <div class="field">
+      <label [for]="uid + '-key'">API key</label>
+      <div class="key-row">
+        <input
+          [id]="uid + '-key'"
+          [type]="reveal() ? 'text' : 'password'"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          [placeholder]="hasKey() ? 'Key saved: ' + maskedKey() + ' (type to replace)' : 'Paste your key'"
+          [value]="draftKey()"
+          (input)="onKey($event)"
+        />
+        <button type="button" class="ghost" [attr.aria-pressed]="reveal()" (click)="toggleReveal()">
+          {{ reveal() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (hasKey()) {
+        <span class="hint" role="status">A key is stored for this session: {{ maskedKey() }}</span>
+      }
+    </div>
+
+    <p class="warning" role="note">
+      Your key is kept in this tab's <strong>sessionStorage</strong> only and is erased when the tab closes. It is never
+      written to localStorage, cookies or URLs. Requests go straight from your browser to the provider, so any script
+      running on this page could read the key: use a restricted, revocable key.
+      @if (isAnthropic()) {
+        Anthropic calls use its explicit direct-browser-access opt-in header.
+      }
+    </p>
+
+    <div class="actions">
+      <button type="button" class="danger" [disabled]="!hasKey()" (click)="clearKey()">Clear key</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" (click)="close()">Close</button>
+      <button type="submit" class="primary" [disabled]="!canSave()">Save</button>
+    </div>
+  </form>
+</dialog>

@@ -8,3 +8,6 @@ export * from './lib/catalogue-filters/catalogue-filters';
 export * from './lib/poster-grid/poster-grid';
 export * from './lib/workflow-action-bar/workflow-action-bar';
 export * from './lib/audit-trail-timeline/audit-trail-timeline';
+export * from './lib/ai-mode-badge/ai-mode-badge';
+export * from './lib/toast-host/toast-host';
+export * from './lib/ai-settings-modal/ai-settings-modal';

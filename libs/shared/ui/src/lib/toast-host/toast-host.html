@@ -1,0 +1,8 @@
+<div class="host" role="region" aria-label="Notifications" aria-live="polite">
+  @for (t of toasts(); track t.id) {
+    <div [class]="'toast kind-' + t.kind">
+      <span class="message">{{ t.message }}</span>
+      <button type="button" class="close" aria-label="Dismiss notification" (click)="dismissed.emit(t.id)">×</button>
+    </div>
+  }
+</div>

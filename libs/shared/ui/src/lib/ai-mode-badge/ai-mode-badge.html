@@ -1,0 +1,10 @@
+<button
+  type="button"
+  [class]="'badge mode-' + mode()"
+  aria-haspopup="dialog"
+  aria-label="AI provider settings"
+  (click)="activated.emit()"
+>
+  <span class="dot" aria-hidden="true"></span>
+  {{ text() }}
+</button>
