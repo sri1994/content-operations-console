@@ -8,3 +8,4 @@ export * from './lib/home-section';
 export * from './lib/ai';
 export * from './lib/workflow-permissions';
 export * from './lib/audit-log';
+export * from './lib/workflow-rules';

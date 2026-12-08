@@ -1,4 +1,5 @@
 import { UserRole } from './user-role';
+import { WorkflowState } from './workflow-state';
 
 export const AUDIT_ACTIONS = [
   'CREATE',
@@ -19,4 +20,11 @@ export interface AuditLogEntry {
   action: AuditAction;
   mediaId?: string;
   summary: string;
+  /** TRANSITION entries: the states moved between. */
+  from?: WorkflowState;
+  to?: WorkflowState;
+  /** Reviewer note (rejections, quality-gate overrides). */
+  note?: string;
+  /** True when an ADMIN published below the readiness threshold. */
+  overrodeGate?: boolean;
 }
