@@ -8,6 +8,7 @@ import {
   NotFoundError,
   PermissionDeniedError,
   STORAGE_KEYS,
+  WorkflowRuleError,
 } from './catalogue-repository';
 import { createSeedAuditLogs, createSeedHomeSections, createSeedMedia } from './seed-catalogue';
 
@@ -176,6 +177,89 @@ describe('CatalogueRepositoryService', () => {
     it('denies transitions that are not in the table, even for admins', () => {
       expect(() => boot('ADMIN').transition('m-009', 'PUBLISHED')).toThrow(PermissionDeniedError);
       expect(() => boot('ADMIN').transition('m-009', 'DRAFT')).toThrow(PermissionDeniedError);
+    });
+  });
+
+  describe('workflow rules', () => {
+    /** An IN_REVIEW item whose readiness score is `score`. */
+    function lowScoreInReview(role: UserRole, score: number): CatalogueRepositoryService {
+      const repo = boot('ADMIN');
+      repo.update('m-006', { readinessScore: score });
+      TestBed.inject(CurrentUserStore).setRole(role);
+      return repo;
+    }
+
+    it('requires a note to reject and leaves state untouched without one', () => {
+      const repo = boot('SENIOR_EDITOR');
+      const logs = repo.auditLogs().length;
+      expect(() => repo.transition('m-006', 'DRAFT')).toThrow(WorkflowRuleError);
+      expect(() => repo.transition('m-006', 'DRAFT', { note: '   ' })).toThrow(WorkflowRuleError);
+      expect(repo.getById('m-006')?.workflowState).toBe('IN_REVIEW');
+      expect(repo.auditLogs()).toHaveLength(logs);
+    });
+
+    it('persists the reviewer note, from and to on the audit entry', () => {
+      const repo = boot('SENIOR_EDITOR');
+      repo.transition('m-006', 'DRAFT', { note: '  Synopsis too short  ' });
+      expect(repo.auditLogs()[0]).toMatchObject({
+        action: 'TRANSITION',
+        mediaId: 'm-006',
+        actor: 'SENIOR_EDITOR',
+        from: 'IN_REVIEW',
+        to: 'DRAFT',
+        note: 'Synopsis too short',
+      });
+      expect(repo.auditLogs()[0].overrodeGate).toBeUndefined();
+      const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.audit) ?? '[]');
+      expect(stored).toEqual(expect.arrayContaining([expect.objectContaining({ note: 'Synopsis too short' })]));
+    });
+
+    it('denies a reject for an editor with a permission error, not a rule error', () => {
+      expect(() => boot('EDITOR').transition('m-006', 'DRAFT', { note: 'x' })).toThrow(PermissionDeniedError);
+    });
+
+    it('blocks a senior editor publishing below 60', () => {
+      const repo = lowScoreInReview('SENIOR_EDITOR', 59);
+      expect(() => repo.transition('m-006', 'PUBLISHED')).toThrow(WorkflowRuleError);
+      expect(() => repo.transition('m-006', 'PUBLISHED', { overrideGate: true, note: 'n' })).toThrow(
+        WorkflowRuleError,
+      );
+      expect(repo.getById('m-006')?.workflowState).toBe('IN_REVIEW');
+    });
+
+    it('lets a senior editor publish at exactly 60', () => {
+      expect(lowScoreInReview('SENIOR_EDITOR', 60).transition('m-006', 'PUBLISHED').workflowState).toBe('PUBLISHED');
+    });
+
+    it('blocks an admin below 60 without override, and without a note', () => {
+      const repo = lowScoreInReview('ADMIN', 10);
+      expect(() => repo.transition('m-006', 'PUBLISHED')).toThrow(WorkflowRuleError);
+      expect(() => repo.transition('m-006', 'PUBLISHED', { overrideGate: true, note: ' ' })).toThrow(
+        WorkflowRuleError,
+      );
+    });
+
+    it('lets an admin override the gate, recording the note and overrodeGate', () => {
+      const repo = lowScoreInReview('ADMIN', 10);
+      repo.transition('m-006', 'PUBLISHED', { overrideGate: true, note: 'Contractual deadline' });
+      expect(repo.getById('m-006')?.workflowState).toBe('PUBLISHED');
+      expect(repo.auditLogs()[0]).toMatchObject({
+        from: 'IN_REVIEW',
+        to: 'PUBLISHED',
+        note: 'Contractual deadline',
+        overrodeGate: true,
+      });
+    });
+
+    it('carries the denial code on rule errors', () => {
+      const repo = lowScoreInReview('SENIOR_EDITOR', 30);
+      try {
+        repo.transition('m-006', 'PUBLISHED');
+        throw new Error('expected a denial');
+      } catch (e) {
+        expect(e).toBeInstanceOf(WorkflowRuleError);
+        expect((e as WorkflowRuleError).denial).toBe('READINESS_TOO_LOW');
+      }
     });
   });
 

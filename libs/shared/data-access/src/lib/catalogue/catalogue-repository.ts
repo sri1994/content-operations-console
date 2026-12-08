@@ -6,6 +6,7 @@ import {
   HOME_SECTION_TYPES,
   HomeSection,
   MEDIA_TYPES,
+  READINESS_THRESHOLD,
   MediaItem,
   USER_ROLES,
   WORKFLOW_STATES,
@@ -13,7 +14,8 @@ import {
   canEditMedia,
   canManageHomeLayout,
   canResetDemoData,
-  canTransition,
+  TransitionDenial,
+  evaluateTransition,
 } from '@ops/shared/domain';
 import { CurrentUserStore } from '../current-user.store';
 import { createSeedAuditLogs, createSeedHomeSections, createSeedMedia } from './seed-catalogue';
@@ -31,6 +33,24 @@ export class PermissionDeniedError extends Error {
     super(message);
     this.name = 'PermissionDeniedError';
   }
+}
+
+/** A transition was refused by a workflow rule other than role/permission (missing note, quality gate). */
+export class WorkflowRuleError extends Error {
+  constructor(
+    readonly denial: TransitionDenial,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'WorkflowRuleError';
+  }
+}
+
+export interface TransitionOptions {
+  /** Mandatory for rejections and quality-gate overrides. */
+  note?: string;
+  /** ADMIN only: publish below the readiness threshold. */
+  overrideGate?: boolean;
 }
 
 export class NotFoundError extends Error {
@@ -170,18 +190,31 @@ export class CatalogueRepositoryService {
     );
   }
 
-  transition(id: string, to: WorkflowState): MediaItem {
+  transition(id: string, to: WorkflowState, options: TransitionOptions = {}): MediaItem {
     const current = this.mustGet(id);
-    this.require(
-      canTransition(this.user.role(), current.workflowState, to),
-      `move content from ${current.workflowState} to ${to}`,
-    );
+    const from = current.workflowState;
+    const result = evaluateTransition({
+      role: this.user.role(),
+      from,
+      to,
+      readinessScore: current.readinessScore,
+      note: options.note,
+      overrideGate: options.overrideGate,
+    });
+    if (!result.ok) this.deny(result.denial, from, to, current.readinessScore);
+    const note = options.note?.trim();
     const updated: MediaItem = { ...current, workflowState: to, updatedAt: new Date().toISOString() };
     this.apply(
       { media: this._media().map((m) => (m.id === id ? updated : m)) },
       'TRANSITION',
-      `Moved "${current.title}" ${current.workflowState} → ${to}`,
+      `Moved "${current.title}" ${from} → ${to}${result.overrodeGate ? ' (quality gate overridden)' : ''}`,
       id,
+      {
+        from,
+        to,
+        ...(note ? { note } : {}),
+        ...(result.overrodeGate ? { overrodeGate: true } : {}),
+      },
     );
     return updated;
   }
@@ -217,6 +250,20 @@ export class CatalogueRepositoryService {
     return item;
   }
 
+  private deny(denial: TransitionDenial, from: WorkflowState, to: WorkflowState, score: number): never {
+    switch (denial) {
+      case 'NOTE_REQUIRED':
+        throw new WorkflowRuleError(denial, 'A note is required for this action');
+      case 'READINESS_TOO_LOW':
+        throw new WorkflowRuleError(
+          denial,
+          `Readiness ${Math.round(score)} is below ${READINESS_THRESHOLD}; only an admin can override the quality gate`,
+        );
+      default:
+        throw new PermissionDeniedError(`Role ${this.user.role()} may not move content from ${from} to ${to}`);
+    }
+  }
+
   private require(allowed: boolean, what: string): void {
     if (!allowed) throw new PermissionDeniedError(`Role ${this.user.role()} may not ${what}`);
   }
@@ -227,6 +274,7 @@ export class CatalogueRepositoryService {
     action: AuditAction,
     summary: string,
     mediaId?: string,
+    extra: Pick<AuditLogEntry, 'from' | 'to' | 'note' | 'overrodeGate'> = {},
   ): void {
     if (changes.media) this._media.set(changes.media);
     if (changes.home) this._home.set(changes.home);
@@ -238,6 +286,7 @@ export class CatalogueRepositoryService {
       action,
       summary,
       ...(mediaId ? { mediaId } : {}),
+      ...extra,
     };
     this._audit.set([entry, ...base].slice(0, AUDIT_LOG_LIMIT));
     this.persist();
