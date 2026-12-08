@@ -6,3 +6,5 @@ export * from './lib/ai/heuristics';
 export * from './lib/ai/mock-ai-operations.provider';
 export * from './lib/ai/ai-config.store';
 export * from './lib/toast/toast.store';
+export * from './lib/ai/byok-ai-operations.provider';
+export * from './lib/ai/ai-operations.token';

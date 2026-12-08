@@ -121,6 +121,12 @@ describe('MockAiOperationsProvider', () => {
       await expect(ai.evaluateQuality(corrupt, [])).resolves.toMatchObject({ mediaId: 'x1' });
     });
 
+    it('tolerates a stripped-down item with no title', async () => {
+      const r = await ai.evaluateQuality({ id: 'bare' } as MediaItem, []);
+      expect(r.mediaId).toBe('bare');
+      expect(r.score).toBeLessThan(100);
+    });
+
     it('requires a season for a series', async () => {
       expect(fields(await ai.evaluateQuality(base({ type: 'SERIES', seasons: [] }), []))).toContain('seasons');
     });

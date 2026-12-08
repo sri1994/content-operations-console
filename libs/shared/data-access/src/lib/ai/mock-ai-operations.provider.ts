@@ -65,7 +65,7 @@ export class MockAiOperationsProvider implements AiOperationsPort {
   }
 
   private build(input: MetadataSeedInput): AiMetadataSuggestion {
-    const title = input.title.trim() || 'Untitled';
+    const title = (typeof input.title === 'string' ? input.title.trim() : '') || 'Untitled';
     const hints = input.hints?.trim() ?? '';
     const matches = detectGenres(`${title} ${hints}`);
     const genres = matches.length > 0 ? matches.slice(0, 2).map((m) => m.genre) : [FALLBACK_GENRE];
