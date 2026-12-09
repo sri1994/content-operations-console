@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { CatalogueRepositoryService, CurrentUserStore } from '@ops/shared/data-access';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { CatalogueRepositoryService, CurrentUserStore, ToastStore } from '@ops/shared/data-access';
 import { EMPTY_CATALOGUE_FILTERS } from '@ops/shared/ui';
 import { UserRole } from '@ops/shared/domain';
 import { CatalogueListPage } from './catalogue-list-page';
@@ -38,6 +38,7 @@ describe('CatalogueListPage', () => {
     proto.close = function (this: HTMLDialogElement) {
       this.removeAttribute('open');
     };
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(CatalogueListPage);
     page = fixture.componentInstance;
     repo = TestBed.inject(CatalogueRepositoryService);
@@ -259,6 +260,59 @@ describe('CatalogueListPage', () => {
       fixture.detectChanges();
       page['featureOn']('hs-horror');
       expect(page['notice']()).toContain('may not');
+    });
+  });
+
+  describe('?item deep link', () => {
+    const go = async (queryParams: Record<string, string | null>): Promise<void> => {
+      await TestBed.inject(Router).navigate([], { queryParams });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const drawerTitle = (): string => root().querySelector('ops-media-editor-drawer h2')?.textContent ?? '';
+
+    it('opens the editor for ?item=<id>', async () => {
+      await render();
+      await go({ item: 'm-001' });
+      expect(drawerTitle()).toContain(repo.getById('m-001')?.title);
+      expect(page['editing']()?.id).toBe('m-001');
+    });
+
+    it('reacts to the param changing to another title', async () => {
+      await render();
+      await go({ item: 'm-001' });
+      await go({ item: 'm-002' });
+      expect(page['editing']()?.id).toBe('m-002');
+      expect(drawerTitle()).toContain(repo.getById('m-002')?.title);
+    });
+
+    it('clears the param when the editor closes, so the title can be reopened', async () => {
+      await render();
+      await go({ item: 'm-001' });
+      root().querySelector<HTMLButtonElement>('ops-media-editor-drawer .close')?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(TestBed.inject(ActivatedRoute).snapshot.queryParamMap.has('item')).toBe(false);
+      expect(root().querySelector('ops-media-editor-drawer [role=dialog]')).toBeNull();
+      await go({ item: 'm-001' });
+      expect(page['editing']()?.id).toBe('m-001');
+      expect(root().querySelector('ops-media-editor-drawer [role=dialog]')).not.toBeNull();
+    });
+
+    it('warns and clears the param for an unknown title', async () => {
+      await render();
+      await go({ item: 'nope' });
+      expect(root().querySelector('ops-media-editor-drawer [role=dialog]')).toBeNull();
+      expect(TestBed.inject(ToastStore).toasts()).toHaveLength(1);
+      expect(TestBed.inject(ActivatedRoute).snapshot.queryParamMap.has('item')).toBe(false);
+    });
+
+    it('does nothing without the param', async () => {
+      await render();
+      await go({ other: 'x' });
+      expect(page['editing']()).toBeNull();
+      expect(TestBed.inject(ToastStore).toasts()).toEqual([]);
     });
   });
 });

@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   CatalogueRepositoryService,
   CurrentUserStore,
   HomeLayoutStore,
   PermissionDeniedError,
   RailAssignmentError,
+  ToastStore,
 } from '@ops/shared/data-access';
 import { MediaItem, canEditMedia, canManageHomeLayout } from '@ops/shared/domain';
 import {
@@ -51,6 +53,9 @@ export class CatalogueListPage {
   private readonly repo = inject(CatalogueRepositoryService);
   private readonly user = inject(CurrentUserStore);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastStore);
+  private readonly params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   private readonly layout = inject(HomeLayoutStore);
 
   // ---- state ----
@@ -98,6 +103,23 @@ export class CatalogueListPage {
   ];
   protected readonly rowKey = (m: MediaItem): string => m.id;
 
+  constructor() {
+    // Deep link: ?item=<id> opens that title's editor. Other features (e.g. quick search) use it.
+    effect(() => {
+      const id = this.params().get('item');
+      if (id === null) return;
+      untracked(() => {
+        const item = this.repo.getById(id);
+        if (item) {
+          this.openEdit(item);
+        } else {
+          this.toast.show('That title no longer exists, so no editor was opened.', 'warning');
+          this.clearItemParam();
+        }
+      });
+    });
+  }
+
   // ---- handlers ----
   protected onSearch(event: Event): void {
     if (event.target instanceof HTMLInputElement) this.query.set(event.target.value);
@@ -115,6 +137,18 @@ export class CatalogueListPage {
 
   protected closeEditor(): void {
     this.editorOpen.set(false);
+    this.clearItemParam();
+  }
+
+  /** Drops `?item=` so the same title can be opened again from a link. */
+  private clearItemParam(): void {
+    if (this.params().get('item') === null) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { item: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   /** Row actions must not also trigger the row's own click (open editor). */
