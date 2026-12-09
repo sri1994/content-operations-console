@@ -16,3 +16,4 @@ export * from './lib/device-preview-frame/device-preview-frame';
 export * from './lib/home-preview/home-preview';
 export * from './lib/kpi-tile/kpi-tile';
 export * from './lib/rail-picker/rail-picker';
+export * from './lib/command-palette-modal/command-palette-modal';

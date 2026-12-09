@@ -1,0 +1,53 @@
+<dialog #dialog aria-label="Quick search" (cancel)="onNativeCancel($event)">
+  <div class="box">
+    <input
+      #field
+      type="search"
+      role="combobox"
+      autocomplete="off"
+      placeholder="Search titles, tags, genres or jump to a page…"
+      aria-label="Search content"
+      aria-expanded="true"
+      [attr.aria-controls]="listId"
+      [attr.aria-activedescendant]="results().length > 0 ? optionId(activeIndex()) : null"
+      [value]="query()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+    />
+    @if (results().length === 0) {
+      <p class="empty" role="status">No matches for “{{ query().trim() }}”.</p>
+    }
+    <ul [id]="listId" role="listbox" aria-label="Results" [hidden]="results().length === 0">
+      @for (result of results(); track $index) {
+        <li role="presentation" class="row" [class.active]="$index === activeIndex()">
+          <div
+            role="option"
+            tabindex="-1"
+            class="option"
+            [id]="optionId($index)"
+            [attr.aria-selected]="$index === activeIndex()"
+            (click)="selectResult.emit(result)"
+            (keydown.enter)="selectResult.emit(result)"
+          >
+            @if (result.kind === 'media') {
+              <span class="title">{{ result.item.title }}</span>
+              <span class="type">{{ result.item.type === 'MOVIE' ? 'Movie' : 'Series' }}</span>
+              <ops-badge [value]="result.item.workflowState" />
+              <ops-score-ring [score]="result.item.readinessScore" [size]="24" />
+            } @else {
+              <span class="title">{{ result.label }}</span>
+              <span class="type">Page</span>
+            }
+          </div>
+          @if (result.kind === 'media') {
+            <span class="quick">
+              <button type="button" [attr.aria-label]="'Open AI quality for ' + result.item.title" (click)="quick($event, result, 'quality')">Quality</button>
+              <button type="button" [attr.aria-label]="'AI enhance ' + result.item.title" (click)="quick($event, result, 'enhance')">Enhance</button>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+    <p class="hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
+  </div>
+</dialog>
