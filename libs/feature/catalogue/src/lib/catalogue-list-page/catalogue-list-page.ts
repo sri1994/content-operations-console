@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { CatalogueRepositoryService, CurrentUserStore } from '@ops/shared/data-access';
-import { MediaItem, canEditMedia } from '@ops/shared/domain';
+import { Router } from '@angular/router';
+import {
+  CatalogueRepositoryService,
+  CurrentUserStore,
+  HomeLayoutStore,
+  PermissionDeniedError,
+  RailAssignmentError,
+} from '@ops/shared/data-access';
+import { MediaItem, canEditMedia, canManageHomeLayout } from '@ops/shared/domain';
 import {
   CatalogueFilterState,
   EMPTY_CATALOGUE_FILTERS,
@@ -12,6 +19,8 @@ import {
   UiConfirmDialogComponent,
   UiDataTableComponent,
   UiPosterGridComponent,
+  RailOption,
+  UiRailPickerComponent,
   UiScoreRingComponent,
 } from '@ops/shared/ui';
 import { ImportModal } from '../import/import-modal';
@@ -32,6 +41,7 @@ export type CatalogueView = 'table' | 'grid';
     UiConfirmDialogComponent,
     MediaEditorDrawer,
     ImportModal,
+    UiRailPickerComponent,
   ],
   templateUrl: './catalogue-list-page.html',
   styleUrl: './catalogue-list-page.scss',
@@ -40,6 +50,8 @@ export type CatalogueView = 'table' | 'grid';
 export class CatalogueListPage {
   private readonly repo = inject(CatalogueRepositoryService);
   private readonly user = inject(CurrentUserStore);
+  private readonly router = inject(Router);
+  private readonly layout = inject(HomeLayoutStore);
 
   // ---- state ----
   readonly query = signal('');
@@ -53,12 +65,21 @@ export class CatalogueListPage {
   protected readonly importOpen = signal(false);
   protected readonly confirmBulkDelete = signal(false);
   protected readonly notice = signal<string | null>(null);
+  /** The published title being featured, while the rail picker is open. */
+  protected readonly featuring = signal<MediaItem | null>(null);
 
   // ---- derived ----
   readonly items = this.repo.mediaItems;
   readonly options = computed(() => facetOptions(this.items()));
   readonly filtered = computed(() => filterCatalogue(this.items(), this.query(), this.filters()));
   readonly canCreate = computed(() => canEditMedia(this.user.role(), 'DRAFT'));
+  protected readonly canFeature = computed(() => canManageHomeLayout(this.user.role()));
+  protected readonly railOptions = computed<RailOption[]>(() =>
+    this.repo
+      .homeSections()
+      .filter((s) => s.type === 'CONTENT_RAIL')
+      .map((s) => ({ id: s.id, title: s.title, count: s.mediaIds.length })),
+  );
   /** Selection only counts rows still visible, so filtering never leaves hidden rows selected for deletion. */
   protected readonly selectedVisible = computed(() => {
     const visible = new Set(this.filtered().map((m) => m.id));
@@ -73,6 +94,7 @@ export class CatalogueListPage {
     { key: 'workflowState', header: 'State', sortable: true, width: '8rem' },
     { key: 'readinessScore', header: 'Readiness', sortable: true, width: '6rem' },
     { key: 'releaseYear', header: 'Year', sortable: true, width: '5rem' },
+    { key: 'actions', header: 'Actions', value: () => '' },
   ];
   protected readonly rowKey = (m: MediaItem): string => m.id;
 
@@ -93,6 +115,38 @@ export class CatalogueListPage {
 
   protected closeEditor(): void {
     this.editorOpen.set(false);
+  }
+
+  /** Table cell contexts are untyped, so narrow the row before use. */
+  protected asItem(row: unknown): MediaItem | null {
+    return typeof row === 'object' && row !== null && 'workflowState' in row && 'id' in row ? (row as MediaItem) : null;
+  }
+
+  /** Opens the AI Studio drawer for this title: the quality report, or the metadata enhancer. */
+  protected openInAiStudio(item: MediaItem, drawer: 'quality' | 'enhance'): void {
+    void this.router.navigate(['/ai-studio'], { queryParams: { item: item.id, drawer } });
+  }
+
+  protected openFeature(item: MediaItem): void {
+    this.featuring.set(item);
+  }
+
+  protected featureOn(railId: string): void {
+    const item = this.featuring();
+    if (!item) return;
+    try {
+      this.layout.addTitleToRail(railId, item.id);
+      const rail = this.railOptions().find((r) => r.id === railId);
+      this.notice.set(`Featured "${item.title}" on ${rail?.title ?? 'the rail'}.`);
+      this.featuring.set(null);
+    } catch (e) {
+      // Guard failures carry safe, fixed messages; anything else gets a generic one.
+      this.notice.set(
+        e instanceof RailAssignmentError || e instanceof PermissionDeniedError
+          ? e.message
+          : 'Could not feature this title. Please try again.',
+      );
+    }
   }
 
   protected onImported(count: number): void {

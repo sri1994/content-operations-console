@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { CatalogueRepositoryService, CurrentUserStore } from '@ops/shared/data-access';
 import { EMPTY_CATALOGUE_FILTERS } from '@ops/shared/ui';
 import { UserRole } from '@ops/shared/domain';
@@ -188,6 +189,76 @@ describe('CatalogueListPage', () => {
       page.view.set('grid');
       fixture.detectChanges();
       expect(root().querySelector('.btn.danger')).toBeNull();
+    });
+  });
+
+  describe('cross-feature actions', () => {
+    const rowFor = (id: string): HTMLElement => {
+      const title = repo.getById(id)?.title ?? '';
+      const row = Array.from(root().querySelectorAll<HTMLElement>('ops-data-table tbody tr')).find((r) =>
+        (r.textContent ?? '').includes(title),
+      );
+      if (!row) throw new Error(`no row for ${id}`);
+      return row;
+    };
+    const action = (id: string, label: string): HTMLButtonElement | undefined =>
+      Array.from(rowFor(id).querySelectorAll<HTMLButtonElement>('.row-actions button')).find(
+        (b) => b.textContent?.trim() === label,
+      );
+
+    it('Inspect Quality and AI Enhance navigate to the matching AI Studio drawer without opening the editor', async () => {
+      const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await render();
+      action('m-001', 'Inspect Quality')?.click();
+      action('m-001', 'AI Enhance')?.click();
+      expect(navigate).toHaveBeenNthCalledWith(1, ['/ai-studio'], { queryParams: { item: 'm-001', drawer: 'quality' } });
+      expect(navigate).toHaveBeenNthCalledWith(2, ['/ai-studio'], { queryParams: { item: 'm-001', drawer: 'enhance' } });
+      expect(page['editing']()).toBeNull();
+    });
+
+    it('offers Feature on Home Screen only for published titles', async () => {
+      await render();
+      expect(action('m-001', 'Feature on Home Screen')).toBeDefined();
+      expect(action('m-005', 'Feature on Home Screen')).toBeUndefined();
+      expect(action('m-006', 'Feature on Home Screen')).toBeUndefined();
+    });
+
+    it('hides Feature on Home Screen from editors', async () => {
+      await render('EDITOR');
+      expect(action('m-007', 'Feature on Home Screen')).toBeUndefined();
+      expect(action('m-007', 'Inspect Quality')).toBeDefined();
+    });
+
+    it('features a published title on the picked rail and reports it', async () => {
+      await render('SENIOR_EDITOR');
+      action('m-007', 'Feature on Home Screen')?.click();
+      fixture.detectChanges();
+      const options = Array.from(root().querySelectorAll<HTMLButtonElement>('ops-rail-picker li button'));
+      expect(options.length).toBe(1);
+      options[0].click();
+      fixture.detectChanges();
+      expect(repo.homeSections().find((s) => s.id === 'hs-horror')?.mediaIds).toContain('m-007');
+      expect(root().querySelector('.notice')?.textContent).toContain('Featured');
+      expect(root().querySelector('ops-rail-picker li')).toBeNull();
+    });
+
+    it('reports a duplicate and keeps the picker open', async () => {
+      await render();
+      action('m-001', 'Feature on Home Screen')?.click();
+      fixture.detectChanges();
+      root().querySelector<HTMLButtonElement>('ops-rail-picker li button')?.click();
+      fixture.detectChanges();
+      expect(root().querySelector('.notice')?.textContent).toContain('already on that rail');
+      expect(root().querySelector('ops-rail-picker li')).not.toBeNull();
+    });
+
+    it('reports a denied role instead of silently failing', async () => {
+      await render();
+      action('m-007', 'Feature on Home Screen')?.click();
+      user.setRole('EDITOR');
+      fixture.detectChanges();
+      page['featureOn']('hs-horror');
+      expect(page['notice']()).toContain('may not');
     });
   });
 });

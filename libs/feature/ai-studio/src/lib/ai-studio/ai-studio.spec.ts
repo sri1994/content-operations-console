@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import {
   AI_OPERATIONS_PORT,
   AiConfigStore,
   CatalogueRepositoryService,
   CurrentUserStore,
   MockAiOperationsProvider,
+  ToastStore,
 } from '@ops/shared/data-access';
 import { AiOperationsPort, AiQualityReport } from '@ops/shared/domain';
 import { AiStudio } from './ai-studio';
@@ -46,7 +48,7 @@ describe('AiStudio', () => {
     };
     await TestBed.configureTestingModule({
       imports: [AiStudio],
-      providers: [{ provide: AI_OPERATIONS_PORT, useValue: ai }],
+      providers: [provideRouter([]), { provide: AI_OPERATIONS_PORT, useValue: ai }],
     }).compileComponents();
     repo = TestBed.inject(CatalogueRepositoryService);
     TestBed.inject(CurrentUserStore).setRole('ADMIN');
@@ -153,6 +155,50 @@ describe('AiStudio', () => {
       await open(1);
       expect(q('aside')?.textContent).toContain(repo.mediaItems()[1].title);
       expect(ai.evaluateQuality).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('deep links', () => {
+    const go = async (queryParams: Record<string, string>): Promise<void> => {
+      await TestBed.inject(Router).navigate([], { queryParams });
+      await flush();
+    };
+
+    it('opens the quality drawer for ?drawer=quality', async () => {
+      await go({ item: 'm-001', drawer: 'quality' });
+      expect(q('aside')?.textContent).toContain(repo.getById('m-001')?.title);
+      expect(q('aside')?.textContent).toContain('Quality');
+      expect(ai.evaluateQuality).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens the enhance drawer for ?drawer=enhance without evaluating quality', async () => {
+      await go({ item: 'm-001', drawer: 'enhance' });
+      expect(q('aside h2')?.textContent).toBe(`AI Enhance: ${repo.getById('m-001')?.title}`);
+      expect(q('ops-ai-metadata-panel')).not.toBeNull();
+      expect(ai.evaluateQuality).not.toHaveBeenCalled();
+    });
+
+    it('defaults an unknown drawer value to quality', async () => {
+      await go({ item: 'm-001', drawer: 'bogus' });
+      expect(q('aside h2')?.textContent).toContain('Quality:');
+    });
+
+    it('warns and opens nothing for an unknown title', async () => {
+      await go({ item: 'nope', drawer: 'quality' });
+      expect(q('aside')).toBeNull();
+      expect(TestBed.inject(ToastStore).toasts().length).toBe(1);
+    });
+
+    it('does nothing without an item param', async () => {
+      await go({ drawer: 'enhance' });
+      expect(q('aside')).toBeNull();
+      expect(TestBed.inject(ToastStore).toasts()).toEqual([]);
+    });
+
+    it('opens the enhance drawer from a row button', async () => {
+      q<HTMLButtonElement>('tbody button[aria-label^="AI enhance"]')?.click();
+      await flush();
+      expect(q('aside h2')?.textContent).toContain('AI Enhance:');
     });
   });
 });

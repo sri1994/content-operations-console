@@ -58,6 +58,18 @@
       <ng-template opsCell="readinessScore" let-value="value">
         <ops-score-ring [score]="+value" [size]="28" />
       </ng-template>
+      <ng-template opsCell="actions" let-row="row">
+        @let item = asItem(row);
+        @if (item) {
+          <span class="row-actions" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+            <button type="button" class="link" [attr.aria-label]="'Inspect quality of ' + item.title" (click)="openInAiStudio(item, 'quality')">Inspect Quality</button>
+            <button type="button" class="link" [attr.aria-label]="'AI enhance ' + item.title" (click)="openInAiStudio(item, 'enhance')">AI Enhance</button>
+            @if (item.workflowState === 'PUBLISHED' && canFeature()) {
+              <button type="button" class="link" [attr.aria-label]="'Feature ' + item.title + ' on Home Screen'" (click)="openFeature(item)">Feature on Home Screen</button>
+            }
+          </span>
+        }
+      </ng-template>
       <span opsEmpty>
         No titles match.
         <button type="button" class="link" (click)="resetAll()">Reset search and filters</button>
@@ -92,4 +104,12 @@
   variant="destructive"
   (confirmed)="bulkDelete()"
   (cancelled)="confirmBulkDelete.set(false)"
+/>
+
+<ops-rail-picker
+  [open]="featuring() !== null"
+  [itemTitle]="featuring()?.title ?? ''"
+  [rails]="railOptions()"
+  (picked)="featureOn($event)"
+  (closed)="featuring.set(null)"
 />

@@ -44,11 +44,15 @@
               <span class="empty">Not checked</span>
             }
           </td>
-          <td><button type="button" class="btn" [attr.aria-label]="'Open quality report for ' + item.title" (click)="open(item)">Quality report</button></td>
+          <td>
+            <button type="button" class="btn" [attr.aria-label]="'Open quality report for ' + item.title" (click)="open(item, 'quality')">Quality report</button>
+            <button type="button" class="btn" [attr.aria-label]="'AI enhance ' + item.title" (click)="open(item, 'enhance')">AI Enhance</button>
+          </td>
         </tr>
       }
     </tbody>
   </table>
 }
 
-<ops-quality-report-drawer [open]="drawerOpen()" [itemId]="selectedId()" (closed)="close()" (evaluated)="onEvaluated($event)" />
+<ops-quality-report-drawer [open]="drawerOpen() && drawer() === 'quality'" [itemId]="selectedId()" (closed)="close()" (evaluated)="onEvaluated($event)" />
+<ops-enhance-drawer [open]="drawerOpen() && drawer() === 'enhance'" [itemId]="selectedId()" (closed)="close()" />
