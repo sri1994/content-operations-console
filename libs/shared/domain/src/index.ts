@@ -5,6 +5,7 @@ export * from './lib/episode';
 export * from './lib/season';
 export * from './lib/media-item';
 export * from './lib/home-section';
+export * from './lib/home-layout';
 export * from './lib/ai';
 export * from './lib/ai-metadata-diff';
 export * from './lib/quality-rubric';

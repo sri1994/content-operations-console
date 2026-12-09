@@ -47,8 +47,9 @@ export function canEditMedia(role: UserRole, state: WorkflowState): boolean {
   return EDITABLE_STATES[role].includes(state);
 }
 
+/** Who may save (set live) the home screen layout. */
 export function canManageHomeLayout(role: UserRole): boolean {
-  return role === 'ADMIN';
+  return role === 'SENIOR_EDITOR' || role === 'ADMIN';
 }
 
 export function canResetDemoData(role: UserRole): boolean {

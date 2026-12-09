@@ -10,6 +10,7 @@ export type HomeSectionType = (typeof HOME_SECTION_TYPES)[number];
 export interface HeroBannerConfig {
   autoplay: boolean;
   rotationSeconds: number;
+  ctaLabel: string;
 }
 
 export interface ContentRailConfig {
@@ -32,6 +33,8 @@ interface HomeSectionBase {
   title: string;
   /** Zero-based position on the home screen. */
   order: number;
+  /** Hidden sections are kept in the layout but not rendered on the home screen. */
+  visible: boolean;
   mediaIds: string[];
 }
 

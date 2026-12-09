@@ -103,6 +103,7 @@ function isHomeSection(v: unknown): v is HomeSection {
     typeof v['id'] === 'string' &&
     includes(HOME_SECTION_TYPES, v['type']) &&
     typeof v['order'] === 'number' &&
+    typeof v['visible'] === 'boolean' &&
     isStringArray(v['mediaIds']) &&
     isRecord(v['config'])
   );

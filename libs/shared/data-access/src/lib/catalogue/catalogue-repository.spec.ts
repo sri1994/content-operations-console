@@ -313,9 +313,9 @@ describe('CatalogueRepositoryService', () => {
       expect(boot('ADMIN').update('m-001', { title: 'Nosferatu (restored)' }).title).toBe('Nosferatu (restored)');
     });
 
-    it('allows only admins to save the home layout', () => {
+    it('allows only senior editors and admins to save the home layout', () => {
       const sections = createSeedHomeSections();
-      expect(() => boot('SENIOR_EDITOR').saveHomeSections(sections)).toThrow(PermissionDeniedError);
+      expect(() => boot('EDITOR').saveHomeSections(sections)).toThrow(PermissionDeniedError);
       const repo = boot('ADMIN');
       repo.saveHomeSections(sections.slice(0, 2));
       expect(boot('ADMIN').homeSections()).toHaveLength(2);

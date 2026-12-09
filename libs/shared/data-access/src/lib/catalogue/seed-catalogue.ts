@@ -38,12 +38,6 @@ interface SeedSpec {
   seasons?: { startYear: number; episodes: string[] }[];
 }
 
-const slug = (title: string): string =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-
 function buildSeasons(id: string, series: string, specs: NonNullable<SeedSpec['seasons']>): Season[] {
   return specs.map((s, si) => {
     const seasonNumber = si + 1;
@@ -85,6 +79,12 @@ function build(spec: SeedSpec): MediaItem {
   item.readinessScore = readinessScoreOf(item);
   return item;
 }
+
+const slug = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
 
 const SPECS: SeedSpec[] = [
   {
@@ -268,22 +268,22 @@ export function createSeedMedia(): MediaItem[] {
 export function createSeedHomeSections(): HomeSection[] {
   return [
     {
-      id: 'hs-hero', type: 'HERO_BANNER', title: 'Featured', order: 0,
+      id: 'hs-hero', type: 'HERO_BANNER', title: 'Featured', order: 0, visible: true,
       mediaIds: ['m-002', 'm-001', 'm-003'],
-      config: { autoplay: true, rotationSeconds: 8 },
+      config: { autoplay: true, rotationSeconds: 8, ctaLabel: 'Play now' },
     },
     {
-      id: 'hs-horror', type: 'CONTENT_RAIL', title: 'Classic Horror', order: 1,
+      id: 'hs-horror', type: 'CONTENT_RAIL', title: 'Classic Horror', order: 1, visible: true,
       mediaIds: ['m-001', 'm-008', 'm-012', 'm-005'],
       config: { cardSize: 'MEDIUM', showProgress: false },
     },
     {
-      id: 'hs-westerns', type: 'GRID', title: 'Westerns', order: 2,
+      id: 'hs-westerns', type: 'GRID', title: 'Westerns', order: 2, visible: true,
       mediaIds: ['m-016', 'm-018'],
       config: { columns: 4 },
     },
     {
-      id: 'hs-promo', type: 'PROMO_BANNER', title: 'Silent Cinema Season', order: 3,
+      id: 'hs-promo', type: 'PROMO_BANNER', title: 'Silent Cinema Season', order: 3, visible: true,
       mediaIds: ['m-004'],
       config: {
         imageUrl: '/assets/promo/silent-cinema.jpg',

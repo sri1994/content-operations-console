@@ -104,9 +104,9 @@ describe('workflow-permissions', () => {
   });
 
   describe('canManageHomeLayout', () => {
-    it('is admin only', () => {
+    it('is limited to senior editors and admins', () => {
       expect(canManageHomeLayout('EDITOR')).toBe(false);
-      expect(canManageHomeLayout('SENIOR_EDITOR')).toBe(false);
+      expect(canManageHomeLayout('SENIOR_EDITOR')).toBe(true);
       expect(canManageHomeLayout('ADMIN')).toBe(true);
     });
   });
