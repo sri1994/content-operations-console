@@ -18,8 +18,8 @@
         @case ('HERO_BANNER') {
           <section class="hero" [attr.aria-label]="row.section.title">
             @if (row.items[0]; as hero) {
-              @if (hero.backdropUrl) {
-                <img class="backdrop" [src]="hero.backdropUrl" alt="" />
+              @if (artFor(hero.backdropUrl); as art) {
+                <img class="backdrop art" [src]="art" alt="" (error)="onImageError(art)" />
               }
               <div class="hero-copy">
                 <h2>{{ hero.title }}</h2>
@@ -36,8 +36,8 @@
         }
         @case ('PROMO_BANNER') {
           <section class="promo" [attr.aria-label]="row.section.title">
-            @if (row.section.config.imageUrl) {
-              <img class="backdrop" [src]="row.section.config.imageUrl" alt="" />
+            @if (artFor(row.section.config.imageUrl); as art) {
+              <img class="backdrop art" [src]="art" alt="" (error)="onImageError(art)" />
             }
             <div class="promo-copy">
               <h2>{{ row.section.title }}</h2>
@@ -52,8 +52,8 @@
               @for (item of row.items; track item.id) {
                 <li class="card">
                   <span class="poster">
-                    @if (item.posterUrl) {
-                      <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+                    @if (artFor(item.posterUrl); as art) {
+                      <img class="art" [src]="art" [alt]="item.title" loading="lazy" (error)="onImageError(art)" />
                     } @else {
                       <span class="initial" aria-hidden="true">{{ item.title.charAt(0) }}</span>
                     }
@@ -76,8 +76,8 @@
               @for (item of row.items; track item.id) {
                 <li class="card">
                   <span class="poster">
-                    @if (item.posterUrl) {
-                      <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+                    @if (artFor(item.posterUrl); as art) {
+                      <img class="art" [src]="art" [alt]="item.title" loading="lazy" (error)="onImageError(art)" />
                     } @else {
                       <span class="initial" aria-hidden="true">{{ item.title.charAt(0) }}</span>
                     }

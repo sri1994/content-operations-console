@@ -76,7 +76,8 @@ section {
   margin: 0 0 0.5em;
   padding: 0;
   overflow: hidden;
-  background: var(--bs-ott-surface);
+  // Fallback tile when there is no artwork (or it failed to load); the image covers it otherwise.
+  background: linear-gradient(135deg, var(--bs-ott-surface), var(--bs-ott-bg));
 }
 
 .promo {

@@ -75,6 +75,47 @@ describe('UiHomePreviewComponent', () => {
     expect(el().querySelector('.ott')?.getAttribute('data-device')).toBe(device);
   });
 
+  describe('artwork', () => {
+    const withArt = (id: string): MediaItem => ({ ...media(id), posterUrl: `/p-${id}.jpg`, backdropUrl: `/b-${id}.jpg` });
+    const imgs = (sel: string) => Array.from(el().querySelectorAll<HTMLImageElement>(sel));
+    const grid = { ...SECTIONS[2], mediaIds: ['a', 'b'] } as HomeSection;
+
+    it('renders cover images for hero, rail, grid and promo when URLs are present', () => {
+      render([...SECTIONS.slice(0, 2), grid, SECTIONS[3]], 'WEB_DESKTOP', [withArt('a'), withArt('b')]);
+      expect(imgs('.hero img.art')[0].getAttribute('src')).toBe('/b-a.jpg');
+      expect(imgs('.rail img.art').map((i) => i.getAttribute('src'))).toEqual(['/p-a.jpg', '/p-b.jpg']);
+      expect(imgs('.grid-section img.art')).toHaveLength(2);
+      expect(imgs('.promo img.art')[0].getAttribute('src')).toBe('/p.jpg');
+    });
+
+    it('shows token-styled fallback tiles when artwork is absent', () => {
+      const noArt = (id: string) => ({ ...media(id), posterUrl: '', backdropUrl: '' });
+      const promo = { ...SECTIONS[3], config: { imageUrl: '', ctaLabel: 'Go', ctaUrl: '' } } as HomeSection;
+      render([SECTIONS[0], SECTIONS[1], promo], 'SMART_TV', [noArt('a'), noArt('b')]);
+      expect(el().querySelectorAll('img')).toHaveLength(0);
+      expect(el().querySelectorAll('.rail .initial')).toHaveLength(2);
+      expect(el().querySelector('.hero h2')?.textContent).toBe('Title a');
+      expect(el().querySelector('.promo .cta')?.textContent).toBe('Go');
+    });
+
+    it('swaps to the fallback when an image fails to load', () => {
+      render([SECTIONS[1]], 'MOBILE_APP', [withArt('a'), withArt('b')]);
+      const first = imgs('.rail img.art')[0];
+      first.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(imgs('.rail img.art').map((i) => i.getAttribute('src'))).toEqual(['/p-b.jpg']);
+      expect(el().querySelectorAll('.rail .initial')).toHaveLength(1);
+    });
+
+    it('falls back for a broken hero backdrop and promo image', () => {
+      render([SECTIONS[0], SECTIONS[3]], 'SMART_TV', [withArt('a')]);
+      for (const img of imgs('img.backdrop')) img.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(imgs('img.backdrop')).toHaveLength(0);
+      expect(el().querySelector('.hero .cta')).not.toBeNull();
+    });
+  });
+
   it('caps grid columns at 2 on mobile', () => {
     const grid = [{ ...SECTIONS[2], mediaIds: ['a'] } as HomeSection];
     render(grid, 'WEB_DESKTOP');

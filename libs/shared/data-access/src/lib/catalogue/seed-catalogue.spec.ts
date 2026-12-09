@@ -2,6 +2,7 @@ import {
   FLAWED_SEED_IDS,
   SEED_AUDIT_LOGS,
   SEED_HOME_SECTIONS,
+  artDataUri,
   SEED_MEDIA,
   createSeedMedia,
 } from './seed-catalogue';
@@ -69,6 +70,29 @@ describe('seed catalogue', () => {
     for (const section of SEED_HOME_SECTIONS) {
       for (const id of section.mediaIds) expect(ids.has(id)).toBe(true);
     }
+  });
+
+  it('uses inline SVG artwork (no 404-prone file paths), empty only for items without art', () => {
+    const isArt = (u: string) => u.startsWith('data:image/svg+xml');
+    for (const m of SEED_MEDIA) {
+      if (m.posterUrl === '') expect(m.backdropUrl).toBe('');
+      else {
+        expect(isArt(m.posterUrl)).toBe(true);
+        expect(isArt(m.backdropUrl)).toBe(true);
+      }
+    }
+    expect(SEED_MEDIA.some((m) => m.posterUrl === '')).toBe(true);
+    for (const s of SEED_HOME_SECTIONS) {
+      if (s.type === 'PROMO_BANNER') expect(isArt(s.config.imageUrl)).toBe(true);
+    }
+  });
+
+  it('generates distinct, escaped, deterministic artwork', () => {
+    const a = artDataUri('A & <B>', 'poster');
+    expect(a).toBe(artDataUri('A & <B>', 'poster'));
+    expect(decodeURIComponent(a)).toContain('A &amp; &lt;B&gt;');
+    expect(a).not.toBe(artDataUri('Other', 'poster'));
+    expect(decodeURIComponent(artDataUri('X', 'backdrop'))).toContain('width="1280"');
   });
 
   it('has audit entries referencing existing media', () => {

@@ -53,6 +53,33 @@ function buildSeasons(id: string, series: string, specs: NonNullable<SeedSpec['s
   });
 }
 
+export type ArtKind = 'poster' | 'backdrop' | 'promo';
+
+const ART_SIZES: Readonly<Record<ArtKind, readonly [number, number]>> = {
+  poster: [400, 600],
+  backdrop: [1280, 720],
+  promo: [1280, 360],
+};
+
+const escapeXml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Deterministic placeholder artwork as an inline SVG data URI: never 404s, no binary assets needed. */
+export function artDataUri(title: string, kind: ArtKind): string {
+  const [w, h] = ART_SIZES[kind];
+  let hash = 0;
+  for (const ch of title) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+  const size = Math.round(Math.min(w, h) / 9);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="hsl(${hash} 55% 32%)"/><stop offset="1" stop-color="hsl(${(hash + 50) % 360} 60% 14%)"/>` +
+    `</linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>` +
+    `<text x="50%" y="50%" fill="#f1f5f9" font-family="Arial, sans-serif" font-size="${size}" font-weight="700" ` +
+    `text-anchor="middle" dominant-baseline="middle">${escapeXml(title)}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 function build(spec: SeedSpec): MediaItem {
   const id = `m-${String(spec.n).padStart(3, '0')}`;
   const item: MediaItem = {
@@ -69,8 +96,8 @@ function build(spec: SeedSpec): MediaItem {
     ageRating: spec.rating,
     releaseYear: spec.year,
     durationMinutes: spec.minutes,
-    posterUrl: spec.noArt ? '' : `/assets/posters/${slug(spec.title)}.jpg`,
-    backdropUrl: spec.noArt ? '' : `/assets/backdrops/${slug(spec.title)}.jpg`,
+    posterUrl: spec.noArt ? '' : artDataUri(spec.title, 'poster'),
+    backdropUrl: spec.noArt ? '' : artDataUri(spec.title, 'backdrop'),
     workflowState: spec.state,
     readinessScore: 0,
     updatedAt: `2026-0${(spec.n % 9) + 1}-1${spec.n % 9}T09:30:00.000Z`,
@@ -79,12 +106,6 @@ function build(spec: SeedSpec): MediaItem {
   item.readinessScore = readinessScoreOf(item);
   return item;
 }
-
-const slug = (title: string): string =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
 
 const SPECS: SeedSpec[] = [
   {
@@ -286,7 +307,7 @@ export function createSeedHomeSections(): HomeSection[] {
       id: 'hs-promo', type: 'PROMO_BANNER', title: 'Silent Cinema Season', order: 3, visible: true,
       mediaIds: ['m-004'],
       config: {
-        imageUrl: '/assets/promo/silent-cinema.jpg',
+        imageUrl: artDataUri('Silent Cinema Season', 'promo'),
         ctaLabel: 'Watch now',
         ctaUrl: '/browse/silent',
       },

@@ -5,7 +5,7 @@ import { UiDevicePreviewFrameComponent, computeFrameScale } from './device-previ
 
 @Component({
   imports: [UiDevicePreviewFrameComponent],
-  template: `<ops-device-preview-frame [device]="device()"><p>content</p></ops-device-preview-frame>`,
+  template: `<ops-device-preview-frame [device]="device()"><p>content</p><img class="probe" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></ops-device-preview-frame>`,
 })
 class HostComponent {
   readonly device = signal<PreviewDevice>('SMART_TV');
@@ -92,6 +92,13 @@ describe('UiDevicePreviewFrameComponent', () => {
     fixture.componentInstance.device.set('MOBILE_APP');
     await resize(1200);
     expect(viewport().style.transform).toBe('scale(1)');
+  });
+
+  it('keeps projected images at full logical size inside the scaled, unclipped viewport', async () => {
+    await resize(960);
+    const probe = viewport().querySelector('.probe');
+    expect(probe).not.toBeNull();
+    expect(viewport().style.width).toBe('1920px'); // content lays out at 1920 and is only transformed down
   });
 
   it('disconnects the observer on destroy', () => {

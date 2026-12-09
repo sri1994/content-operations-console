@@ -22,9 +22,9 @@ import { CurrentUserStore } from '../current-user.store';
 import { createSeedAuditLogs, createSeedHomeSections, createSeedMedia } from './seed-catalogue';
 
 export const STORAGE_KEYS = {
-  media: 'ops.catalogue.v1.media',
-  home: 'ops.catalogue.v1.home',
-  audit: 'ops.catalogue.v1.audit',
+  media: 'ops.catalogue.v2.media',
+  home: 'ops.catalogue.v2.home',
+  audit: 'ops.catalogue.v2.audit',
 } as const;
 
 export const AUDIT_LOG_LIMIT = 200;

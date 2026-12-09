@@ -62,7 +62,7 @@ describe('WorkflowQueuePage', () => {
   });
 
   it('shows an empty message when the catalogue is empty', async () => {
-    localStorage.setItem('ops.catalogue.v1.media', '[]');
+    localStorage.setItem('ops.catalogue.v2.media', '[]');
     TestBed.resetTestingModule();
     user = TestBed.inject(CurrentUserStore);
     await create('EDITOR');
