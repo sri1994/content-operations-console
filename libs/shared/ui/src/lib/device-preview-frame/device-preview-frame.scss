@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.stage {
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--bs-border);
+  border-radius: 8px;
+  background: var(--bs-ott-bg);
+}
+
+.viewport {
+  transform-origin: top left;
+  overflow: hidden;
+}

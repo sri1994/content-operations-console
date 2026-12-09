@@ -1,0 +1,107 @@
+<div class="ott" [attr.data-device]="device()">
+  @if (device() !== 'MOBILE_APP') {
+    <nav class="topbar" aria-label="Preview navigation">
+      <span class="brand">OTT</span>
+      <span class="tab active">Home</span>
+      <span class="tab">Movies</span>
+      <span class="tab">Series</span>
+    </nav>
+  }
+
+  <div class="feed">
+    @if (rows().length === 0) {
+      <p class="empty" role="status">No visible sections. Add or show a section to preview it.</p>
+    }
+
+    @for (row of rows(); track row.section.id) {
+      @switch (row.section.type) {
+        @case ('HERO_BANNER') {
+          <section class="hero" [attr.aria-label]="row.section.title">
+            @if (row.items[0]; as hero) {
+              @if (hero.backdropUrl) {
+                <img class="backdrop" [src]="hero.backdropUrl" alt="" />
+              }
+              <div class="hero-copy">
+                <h2>{{ hero.title }}</h2>
+                <p>{{ hero.shortSynopsis }}</p>
+                <span class="cta">{{ row.section.config.ctaLabel }}</span>
+                @if (hero.workflowState !== 'PUBLISHED') {
+                  <ops-badge [value]="hero.workflowState" />
+                }
+              </div>
+            } @else {
+              <p class="empty">{{ row.section.title }}: no title assigned</p>
+            }
+          </section>
+        }
+        @case ('PROMO_BANNER') {
+          <section class="promo" [attr.aria-label]="row.section.title">
+            @if (row.section.config.imageUrl) {
+              <img class="backdrop" [src]="row.section.config.imageUrl" alt="" />
+            }
+            <div class="promo-copy">
+              <h2>{{ row.section.title }}</h2>
+              <span class="cta">{{ row.section.config.ctaLabel }}</span>
+            </div>
+          </section>
+        }
+        @case ('CONTENT_RAIL') {
+          <section class="rail" [attr.aria-label]="row.section.title">
+            <h2>{{ row.section.title }}</h2>
+            <ul class="cards" [attr.data-size]="row.section.config.cardSize">
+              @for (item of row.items; track item.id) {
+                <li class="card">
+                  <span class="poster">
+                    @if (item.posterUrl) {
+                      <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+                    } @else {
+                      <span class="initial" aria-hidden="true">{{ item.title.charAt(0) }}</span>
+                    }
+                    @if (item.workflowState !== 'PUBLISHED') {
+                      <span class="flag"><ops-badge [value]="item.workflowState" /></span>
+                    }
+                  </span>
+                  <span class="name">{{ item.title }}</span>
+                </li>
+              } @empty {
+                <li class="empty">No titles assigned</li>
+              }
+            </ul>
+          </section>
+        }
+        @case ('GRID') {
+          <section class="grid-section" [attr.aria-label]="row.section.title">
+            <h2>{{ row.section.title }}</h2>
+            <ul class="grid" [style.grid-template-columns]="'repeat(' + gridColumns(row.section.config.columns) + ', minmax(0, 1fr))'">
+              @for (item of row.items; track item.id) {
+                <li class="card">
+                  <span class="poster">
+                    @if (item.posterUrl) {
+                      <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+                    } @else {
+                      <span class="initial" aria-hidden="true">{{ item.title.charAt(0) }}</span>
+                    }
+                    @if (item.workflowState !== 'PUBLISHED') {
+                      <span class="flag"><ops-badge [value]="item.workflowState" /></span>
+                    }
+                  </span>
+                  <span class="name">{{ item.title }}</span>
+                </li>
+              } @empty {
+                <li class="empty">No titles assigned</li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  </div>
+
+  @if (device() === 'MOBILE_APP') {
+    <nav class="tabbar" aria-label="Preview navigation">
+      <span class="tab active">Home</span>
+      <span class="tab">Browse</span>
+      <span class="tab">Profile</span>
+    </nav>
+  }
+</div>

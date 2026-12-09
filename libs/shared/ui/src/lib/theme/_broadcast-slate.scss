@@ -30,6 +30,17 @@
   --bs-danger: #f87171;
   --bs-danger-contrast: #2a0a0a;
   --bs-overlay: rgb(2 6 23 / 65%);
+
+  // OTT preview canvas: always dark, whichever theme the console uses.
+  --bs-ott-bg: #0a0d14;
+  --bs-ott-surface: #151a26;
+  --bs-ott-text: #f1f5f9;
+  --bs-ott-text-muted: #a8b3c7;
+  --bs-ott-accent: #22d3ee;
+  --bs-ott-accent-contrast: #04222a;
+  --bs-ott-scrim: linear-gradient(to top, rgb(10 13 20 / 95%), rgb(10 13 20 / 0%));
+  --bs-ott-warning-bg: #78350f;
+  --bs-ott-warning-fg: #fde68a;
 }
 
 :root[data-theme='light'] {
@@ -62,4 +73,15 @@
   --bs-danger: #b91c1c;
   --bs-danger-contrast: #ffffff;
   --bs-overlay: rgb(15 23 42 / 45%);
+
+  // OTT preview canvas: always dark, whichever theme the console uses.
+  --bs-ott-bg: #0a0d14;
+  --bs-ott-surface: #151a26;
+  --bs-ott-text: #f1f5f9;
+  --bs-ott-text-muted: #a8b3c7;
+  --bs-ott-accent: #22d3ee;
+  --bs-ott-accent-contrast: #04222a;
+  --bs-ott-scrim: linear-gradient(to top, rgb(10 13 20 / 95%), rgb(10 13 20 / 0%));
+  --bs-ott-warning-bg: #78350f;
+  --bs-ott-warning-fg: #fde68a;
 }

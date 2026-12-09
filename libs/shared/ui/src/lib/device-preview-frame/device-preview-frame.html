@@ -1,0 +1,13 @@
+<div class="stage" [style.width.px]="scaledWidth()" [style.height.px]="scaledHeight()">
+  <div
+    class="viewport"
+    role="group"
+    [attr.aria-label]="frame().label + ' preview, ' + frame().width + ' by ' + frame().height"
+    [attr.data-device]="device()"
+    [style.width.px]="frame().width"
+    [style.height.px]="frame().height"
+    [style.transform]="'scale(' + scale() + ')'"
+  >
+    <ng-content />
+  </div>
+</div>
