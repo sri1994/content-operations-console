@@ -1,0 +1,90 @@
+@if (section(); as s) {
+  <h2>Configure: {{ s.title }}</h2>
+
+  <label class="field">
+    <span>{{ s.type === 'PROMO_BANNER' ? 'Headline' : 'Title' }}</span>
+    <input type="text" [value]="s.title" (input)="store.setTitle(s.id, text($event))" />
+  </label>
+
+  @switch (s.type) {
+    @case ('HERO_BANNER') {
+      <label class="field">
+        <span>CTA text</span>
+        <input type="text" [value]="s.config.ctaLabel" (input)="store.patchConfig(s.id, { ctaLabel: text($event) })" />
+      </label>
+      <label class="check">
+        <input type="checkbox" [checked]="s.config.autoplay" (change)="store.patchConfig(s.id, { autoplay: !s.config.autoplay })" />
+        Autoplay rotation
+      </label>
+      <label class="field">
+        <span>Rotation (seconds)</span>
+        <input type="number" min="2" max="60" [value]="s.config.rotationSeconds" (change)="setNumber(s.id, 'rotationSeconds', $event, 2, 60)" />
+      </label>
+    }
+    @case ('CONTENT_RAIL') {
+      <label class="field">
+        <span>Card size</span>
+        <select [value]="s.config.cardSize" (change)="setCardSize(s.id, $event)">
+          <option value="SMALL">Small</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LARGE">Large</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" [checked]="s.config.showProgress" (change)="store.patchConfig(s.id, { showProgress: !s.config.showProgress })" />
+        Show progress bars
+      </label>
+    }
+    @case ('GRID') {
+      <label class="field">
+        <span>Columns</span>
+        <input type="number" min="2" max="8" [value]="s.config.columns" (change)="setNumber(s.id, 'columns', $event, 2, 8)" />
+      </label>
+    }
+    @case ('PROMO_BANNER') {
+      <label class="field">
+        <span>Image URL</span>
+        <input type="text" [value]="s.config.imageUrl" (input)="store.patchConfig(s.id, { imageUrl: text($event) })" />
+      </label>
+      <label class="field">
+        <span>CTA text</span>
+        <input type="text" [value]="s.config.ctaLabel" (input)="store.patchConfig(s.id, { ctaLabel: text($event) })" />
+      </label>
+      <label class="field">
+        <span>CTA link</span>
+        <input type="text" [value]="s.config.ctaUrl" (input)="store.patchConfig(s.id, { ctaUrl: text($event) })" />
+      </label>
+    }
+  }
+
+  <h3>Content ({{ assigned().length }})</h3>
+  <ul class="media" aria-label="Assigned content">
+    @for (item of assigned(); track item.id) {
+      <li>
+        <span class="name">{{ item.title }}</span>
+        <ops-badge [value]="item.workflowState" />
+        <button type="button" [attr.aria-label]="'Remove ' + item.title" (click)="store.unassignMedia(s.id, item.id)">Remove</button>
+      </li>
+    } @empty {
+      <li class="empty">Nothing assigned yet.</li>
+    }
+  </ul>
+
+  <label class="field">
+    <span>Add content</span>
+    <input type="search" placeholder="Search titles" [value]="search()" (input)="search.set(text($event))" />
+  </label>
+  <ul class="media picker" aria-label="Available content">
+    @for (item of candidates(); track item.id) {
+      <li>
+        <span class="name">{{ item.title }}</span>
+        <ops-badge [value]="item.workflowState" />
+        <button type="button" [attr.aria-label]="'Add ' + item.title" (click)="store.assignMedia(s.id, item.id)">Add</button>
+      </li>
+    } @empty {
+      <li class="empty">No matching titles.</li>
+    }
+  </ul>
+} @else {
+  <p class="empty">Select a section to configure it.</p>
+}

@@ -1,0 +1,43 @@
+<div class="head">
+  <h2>Sections</h2>
+  <label class="add">
+    <span class="visually-hidden">Add section</span>
+    <select (change)="add($event)">
+      <option value="" selected>+ Add section</option>
+      @for (type of types; track type) {
+        <option [value]="type">{{ typeLabels[type] }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<div class="visually-hidden" aria-live="polite" role="status">{{ announcement() }}</div>
+
+@if (store.sections().length === 0) {
+  <p class="empty">No sections yet. Add one to start building the home screen.</p>
+} @else {
+  <ul class="list" cdkDropList (cdkDropListDropped)="onDrop($event)" aria-label="Home screen sections, in order">
+    @for (section of store.sections(); track section.id; let first = $first; let last = $last) {
+      <li
+        class="row"
+        cdkDrag
+        cdkDragPreviewContainer="parent"
+        [cdkDragData]="section"
+        [class.selected]="store.selectedSection()?.id === section.id"
+        [class.hidden-section]="!section.visible"
+      >
+        <span class="grip" cdkDragHandle aria-hidden="true" title="Drag to reorder">⋮⋮</span>
+        <button type="button" class="select" [attr.aria-pressed]="store.selectedSection()?.id === section.id" (click)="store.select(section.id)">
+          <span class="title">{{ section.title }}</span>
+          <span class="kind">{{ typeLabels[section.type] }}{{ section.visible ? '' : ' · hidden' }}</span>
+        </button>
+        <span class="actions">
+          <button type="button" [attr.data-move]="'up-' + section.id" [disabled]="first" [attr.aria-label]="'Move ' + section.title + ' up'" (click)="move(section, 'up')">↑</button>
+          <button type="button" [attr.data-move]="'down-' + section.id" [disabled]="last" [attr.aria-label]="'Move ' + section.title + ' down'" (click)="move(section, 'down')">↓</button>
+          <button type="button" [attr.aria-label]="(section.visible ? 'Hide ' : 'Show ') + section.title" [attr.aria-pressed]="!section.visible" (click)="store.toggleVisibility(section.id)">{{ section.visible ? '👁' : '🚫' }}</button>
+          <button type="button" class="danger" [attr.aria-label]="'Delete ' + section.title" (click)="store.removeSection(section.id)">✕</button>
+        </span>
+      </li>
+    }
+  </ul>
+}

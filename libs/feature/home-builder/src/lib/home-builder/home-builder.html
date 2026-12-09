@@ -1,1 +1,63 @@
-<h1>Home Builder</h1>
+<div class="workspace">
+  <aside class="sidebar" aria-label="Section configuration">
+    <ops-section-sidebar />
+    <ops-section-config-panel />
+  </aside>
+
+  <main class="canvas">
+    <header class="toolbar">
+      <div class="devices" role="radiogroup" aria-label="Preview device">
+        @for (device of devices; track device) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="store.device() === device"
+            [class.active]="store.device() === device"
+            (click)="setDevice(device)"
+          >
+            {{ frames[device].label }}
+          </button>
+        }
+      </div>
+
+      <div class="publish">
+        @if (store.dirty()) {
+          <button type="button" (click)="store.discardChanges()">Discard changes</button>
+        }
+        <button type="button" class="primary" [disabled]="!store.canSetLive()" (click)="setLive()">Set live</button>
+      </div>
+    </header>
+
+    @if (!store.canManage()) {
+      <p class="banner info" role="status">Your role can preview the layout but cannot set it live.</p>
+    }
+
+    @if (store.warnings().length > 0) {
+      <section class="banner warn" role="alert" aria-label="Publishing warnings">
+        <strong>{{ store.warnings().length }} item(s) are not published but sit on visible sections:</strong>
+        <ul>
+          @for (w of store.warnings(); track w.sectionId + w.mediaId) {
+            <li>
+              {{ w.mediaTitle ?? w.mediaId }} in "{{ w.sectionTitle }}"
+              ({{ w.reason === 'MISSING' ? 'missing' : w.state === 'IN_REVIEW' ? 'in review' : 'draft' }})
+            </li>
+          }
+        </ul>
+        <label class="ack">
+          <input type="checkbox" [checked]="store.warningsAcknowledged()" [disabled]="store.warningsAcknowledged()" (change)="acknowledge()" />
+          I understand this will show unpublished content on the live home screen
+        </label>
+      </section>
+    }
+
+    @if (notice(); as n) {
+      <p class="banner" [class.ok]="n.kind === 'ok'" [class.err]="n.kind === 'error'" role="status">{{ n.text }}</p>
+    }
+
+    <div class="stage">
+      <ops-device-preview-frame [device]="store.device()">
+        <ops-home-preview [sections]="store.visibleSections()" [media]="store.media()" [device]="store.device()" />
+      </ops-device-preview-frame>
+    </div>
+  </main>
+</div>
