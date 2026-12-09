@@ -14,3 +14,5 @@ export * from './lib/ai-settings-modal/ai-settings-modal';
 export * from './lib/ai-metadata-panel/ai-metadata-panel';
 export * from './lib/device-preview-frame/device-preview-frame';
 export * from './lib/home-preview/home-preview';
+export * from './lib/kpi-tile/kpi-tile';
+export * from './lib/rail-picker/rail-picker';

@@ -1,0 +1,42 @@
+.intro,
+.empty {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--bs-text-muted);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.375rem;
+  background: var(--bs-surface-raised);
+  color: var(--bs-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--bs-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus);
+    outline-offset: 2px;
+  }
+}
+
+.count {
+  color: var(--bs-text-muted);
+  font-size: 0.75rem;
+}
