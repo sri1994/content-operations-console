@@ -8,3 +8,4 @@ export * from './lib/ai/ai-config.store';
 export * from './lib/toast/toast.store';
 export * from './lib/ai/byok-ai-operations.provider';
 export * from './lib/ai/ai-operations.token';
+export * from './lib/home/home-layout.store';
