@@ -61,11 +61,11 @@
       <ng-template opsCell="actions" let-row="row">
         @let item = asItem(row);
         @if (item) {
-          <span class="row-actions" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
-            <button type="button" class="link" [attr.aria-label]="'Inspect quality of ' + item.title" (click)="openInAiStudio(item, 'quality')">Inspect Quality</button>
-            <button type="button" class="link" [attr.aria-label]="'AI enhance ' + item.title" (click)="openInAiStudio(item, 'enhance')">AI Enhance</button>
+          <span class="row-actions">
+            <button type="button" class="link" [attr.aria-label]="'Inspect quality of ' + item.title" (click)="stop($event); openInAiStudio(item, 'quality')" (keydown.enter)="$event.stopPropagation()">Inspect Quality</button>
+            <button type="button" class="link" [attr.aria-label]="'AI enhance ' + item.title" (click)="stop($event); openInAiStudio(item, 'enhance')" (keydown.enter)="$event.stopPropagation()">AI Enhance</button>
             @if (item.workflowState === 'PUBLISHED' && canFeature()) {
-              <button type="button" class="link" [attr.aria-label]="'Feature ' + item.title + ' on Home Screen'" (click)="openFeature(item)">Feature on Home Screen</button>
+              <button type="button" class="link" [attr.aria-label]="'Feature ' + item.title + ' on Home Screen'" (click)="stop($event); openFeature(item)" (keydown.enter)="$event.stopPropagation()">Feature on Home Screen</button>
             }
           </span>
         }

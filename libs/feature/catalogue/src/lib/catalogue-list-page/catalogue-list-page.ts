@@ -117,6 +117,11 @@ export class CatalogueListPage {
     this.editorOpen.set(false);
   }
 
+  /** Row actions must not also trigger the row's own click (open editor). */
+  protected stop(event: Event): void {
+    event.stopPropagation();
+  }
+
   /** Table cell contexts are untyped, so narrow the row before use. */
   protected asItem(row: unknown): MediaItem | null {
     return typeof row === 'object' && row !== null && 'workflowState' in row && 'id' in row ? (row as MediaItem) : null;
