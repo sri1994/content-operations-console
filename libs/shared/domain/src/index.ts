@@ -14,3 +14,4 @@ export * from './lib/audit-log';
 export * from './lib/workflow-rules';
 export * from './lib/ai-provider-config';
 export * from './lib/toast';
+export * from './lib/dashboard-kpis';
