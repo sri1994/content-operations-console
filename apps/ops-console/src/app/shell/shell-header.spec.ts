@@ -48,9 +48,9 @@ describe('ShellHeader', () => {
     expect(spy).not.toHaveBeenCalledWith('GUEST');
   });
 
-  it('emits searchRequested on click and on Ctrl+K', () => {
+  it('emits searchOpen on click and on Ctrl+K', () => {
     const spy = jest.fn();
-    fixture.componentInstance.searchRequested.subscribe(spy);
+    fixture.componentInstance.searchOpen.subscribe(spy);
     (el.querySelector('.search') as HTMLButtonElement).click();
     document.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }),
@@ -60,7 +60,7 @@ describe('ShellHeader', () => {
 
   it('ignores plain "k" without a modifier', () => {
     const spy = jest.fn();
-    fixture.componentInstance.searchRequested.subscribe(spy);
+    fixture.componentInstance.searchOpen.subscribe(spy);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k' }));
     expect(spy).not.toHaveBeenCalled();
   });

@@ -22,9 +22,9 @@ import { Theme, UiAiModeBadgeComponent } from '@ops/shared/ui';
       </button>
       <span class="brand">Content Ops</span>
 
-      <button type="button" class="search" (click)="searchRequested.emit()">
+      <button type="button" class="search" (click)="searchOpen.emit()">
         <span>Search content&hellip;</span>
-        <kbd>Ctrl K</kbd>
+        <kbd>{{ shortcutHint }}</kbd>
       </button>
 
       <ops-ai-mode-badge [mode]="aiMode()" (activated)="aiSettingsRequested.emit()" />
@@ -65,9 +65,11 @@ export class ShellHeader {
   readonly roleChange = output<UserRole>();
   readonly themeToggle = output<void>();
   readonly navToggle = output<void>();
-  readonly searchRequested = output<void>();
+  readonly searchOpen = output<void>();
   readonly aiSettingsRequested = output<void>();
 
+  /** `⌘K` on Apple platforms, `Ctrl K` elsewhere. */
+  protected readonly shortcutHint = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘K' : 'Ctrl K';
   protected readonly roles = USER_ROLES;
   protected readonly labels = USER_ROLE_LABELS;
 
@@ -82,7 +84,7 @@ export class ShellHeader {
   protected onKeydown(event: KeyboardEvent): void {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      this.searchRequested.emit();
+      this.searchOpen.emit();
     }
   }
 }
