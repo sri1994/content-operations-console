@@ -12,13 +12,28 @@ import {
   reorderSections,
   validateHomeLayout,
 } from '@ops/shared/domain';
-import { CatalogueRepositoryService, PermissionDeniedError, generateId } from '../catalogue/catalogue-repository';
+import { CatalogueRepositoryService, NotFoundError, PermissionDeniedError, generateId } from '../catalogue/catalogue-repository';
 import { CurrentUserStore } from '../current-user.store';
 
 export class WarningsNotAcknowledgedError extends Error {
   constructor() {
     super('Acknowledge the publishing warnings before setting the layout live');
     this.name = 'WarningsNotAcknowledgedError';
+  }
+}
+
+export type RailRejection = 'NOT_A_RAIL' | 'NOT_PUBLISHED' | 'DUPLICATE';
+
+const RAIL_REJECTION_MESSAGES: Readonly<Record<RailRejection, string>> = {
+  NOT_A_RAIL: 'Titles can only be featured on a content rail',
+  NOT_PUBLISHED: 'Only published titles can be featured on the home screen',
+  DUPLICATE: 'This title is already on that rail',
+};
+
+export class RailAssignmentError extends Error {
+  constructor(readonly reason: RailRejection) {
+    super(RAIL_REJECTION_MESSAGES[reason]);
+    this.name = 'RailAssignmentError';
   }
 }
 
@@ -138,6 +153,28 @@ export class HomeLayoutStore {
 
   assignMedia(id: string, mediaId: string): void {
     this.mutate(id, (s) => (s.mediaIds.includes(mediaId) ? s : { ...s, mediaIds: [...s.mediaIds, mediaId] }));
+  }
+
+  /**
+   * Features a published title on a content rail and saves it straight away. Only that one change is
+   * persisted, so unrelated unsaved edits in the working copy are never set live by accident.
+   */
+  addTitleToRail(sectionId: string, mediaId: string): void {
+    if (!this.canManage()) {
+      throw new PermissionDeniedError(`Role ${this.user.role()} may not change the home layout`);
+    }
+    const live = this.repo.homeSections();
+    const section = live.find((s) => s.id === sectionId);
+    if (!section) throw new NotFoundError(`Home section not found: ${sectionId}`);
+    const item = this.repo.getById(mediaId);
+    if (!item) throw new NotFoundError(`Media item not found: ${mediaId}`);
+    if (section.type !== 'CONTENT_RAIL') throw new RailAssignmentError('NOT_A_RAIL');
+    if (item.workflowState !== 'PUBLISHED') throw new RailAssignmentError('NOT_PUBLISHED');
+    if (section.mediaIds.includes(mediaId)) throw new RailAssignmentError('DUPLICATE');
+    this.repo.saveHomeSections(
+      live.map((s) => (s.id === sectionId ? { ...s, mediaIds: [...s.mediaIds, mediaId] } : s)),
+    );
+    this.assignMedia(sectionId, mediaId);
   }
 
   unassignMedia(id: string, mediaId: string): void {

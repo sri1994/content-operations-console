@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { UserRole } from '@ops/shared/domain';
-import { CatalogueRepositoryService, PermissionDeniedError } from '../catalogue/catalogue-repository';
+import { CatalogueRepositoryService, NotFoundError, PermissionDeniedError } from '../catalogue/catalogue-repository';
 import { CurrentUserStore } from '../current-user.store';
-import { HomeLayoutStore, WarningsNotAcknowledgedError } from './home-layout.store';
+import { HomeLayoutStore, RailAssignmentError, WarningsNotAcknowledgedError } from './home-layout.store';
 
 function boot(role: UserRole): { store: HomeLayoutStore; repo: CatalogueRepositoryService } {
   localStorage.clear();
@@ -191,6 +191,51 @@ describe('HomeLayoutStore', () => {
 
     it.each(['SENIOR_EDITOR', 'ADMIN'] as const)('allows %s to manage', (role) => {
       expect(boot(role).store.canManage()).toBe(true);
+    });
+  });
+
+  describe('addTitleToRail', () => {
+    const railMedia = (repo: CatalogueRepositoryService) =>
+      repo.homeSections().find((s) => s.id === 'hs-horror')?.mediaIds;
+
+    it('adds a published title to a rail and saves it', () => {
+      const { store, repo } = boot('SENIOR_EDITOR');
+      store.addTitleToRail('hs-horror', 'm-007');
+      expect(railMedia(repo)).toContain('m-007');
+      expect(store.sections().find((s) => s.id === 'hs-horror')?.mediaIds).toContain('m-007');
+      expect(store.dirty()).toBe(false);
+    });
+
+    it('does not save unrelated unsaved edits', () => {
+      const { store, repo } = boot('ADMIN');
+      store.setTitle('hs-horror', 'Renamed');
+      store.addTitleToRail('hs-horror', 'm-007');
+      expect(repo.homeSections().find((s) => s.id === 'hs-horror')?.title).toBe('Classic Horror');
+      expect(store.dirty()).toBe(true);
+    });
+
+    it('denies an editor and leaves the layout untouched', () => {
+      const { store, repo } = boot('EDITOR');
+      expect(() => store.addTitleToRail('hs-horror', 'm-007')).toThrow(PermissionDeniedError);
+      expect(railMedia(repo)).not.toContain('m-007');
+    });
+
+    it('rejects draft and in-review titles', () => {
+      const { store } = boot('ADMIN');
+      expect(() => store.addTitleToRail('hs-horror', 'm-009')).toThrow(RailAssignmentError);
+      expect(() => store.addTitleToRail('hs-horror', 'm-006')).toThrow(RailAssignmentError);
+    });
+
+    it('rejects duplicates and non-rail sections with a reason', () => {
+      const { store } = boot('ADMIN');
+      expect(() => store.addTitleToRail('hs-horror', 'm-001')).toThrow(expect.objectContaining({ reason: 'DUPLICATE' }));
+      expect(() => store.addTitleToRail('hs-westerns', 'm-007')).toThrow(expect.objectContaining({ reason: 'NOT_A_RAIL' }));
+    });
+
+    it('rejects unknown sections and titles', () => {
+      const { store } = boot('ADMIN');
+      expect(() => store.addTitleToRail('nope', 'm-007')).toThrow(NotFoundError);
+      expect(() => store.addTitleToRail('hs-horror', 'nope')).toThrow(NotFoundError);
     });
   });
 });
