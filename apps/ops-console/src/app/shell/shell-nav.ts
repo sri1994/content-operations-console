@@ -7,6 +7,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  { label: 'Dashboard', path: '/' },
   { label: 'Catalogue', path: '/catalogue' },
   { label: 'Workflow', path: '/workflow' },
   { label: 'AI Studio', path: '/ai-studio' },
@@ -24,6 +25,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
             <a
               [routerLink]="item.path"
               routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
               [attr.title]="collapsed() ? item.label : null"
               [attr.aria-label]="item.label"
             >

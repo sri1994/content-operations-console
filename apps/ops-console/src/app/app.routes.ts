@@ -1,7 +1,13 @@
 import { Route } from '@angular/router';
 
 export const appRoutes: Route[] = [
-  { path: '', pathMatch: 'full', redirectTo: 'catalogue' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Dashboard',
+    loadComponent: () =>
+      import('@ops/feature/dashboard').then((m) => m.Dashboard),
+  },
   {
     path: 'catalogue',
     title: 'Catalogue',
@@ -26,5 +32,5 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('@ops/feature/home-builder').then((m) => m.HomeBuilder),
   },
-  { path: '**', redirectTo: 'catalogue' },
+  { path: '**', redirectTo: '' },
 ];

@@ -18,8 +18,14 @@ describe('App', () => {
     ).not.toBeNull();
   });
 
-  it('redirects unknown paths to the catalogue', () => {
+  it('redirects unknown paths to the dashboard', () => {
     const wildcard = appRoutes.find((r) => r.path === '**');
-    expect(wildcard?.redirectTo).toBe('catalogue');
+    expect(wildcard?.redirectTo).toBe('');
+  });
+
+  it('serves the dashboard on the landing route', () => {
+    const landing = appRoutes.find((r) => r.path === '' && r.pathMatch === 'full');
+    expect(landing?.title).toBe('Dashboard');
+    expect(landing?.loadComponent).toBeDefined();
   });
 });

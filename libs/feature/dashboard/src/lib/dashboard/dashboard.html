@@ -1,0 +1,25 @@
+<header class="head">
+  <h1>Dashboard</h1>
+  <p class="sub">Live overview of the catalogue, home screen and AI provider.</p>
+</header>
+
+<section class="strip" aria-label="Key performance indicators">
+  <ops-kpi-tile label="Total Titles" [value]="kpis().totalTitles" />
+  <ops-kpi-tile label="Draft" tone="draft" [value]="kpis().byState.DRAFT" />
+  <ops-kpi-tile label="In Review" tone="review" [value]="kpis().byState.IN_REVIEW" />
+  <ops-kpi-tile label="Published" tone="published" [value]="kpis().byState.PUBLISHED" />
+  <ops-kpi-tile
+    label="Avg Readiness"
+    [value]="averageLabel()"
+    [hint]="kpis().averageReadiness === null ? 'No titles yet' : 'Across all titles'"
+  />
+  <ops-kpi-tile label="Active Home Rails" [value]="kpis().activeRails" hint="Visible content rails" />
+  <ops-kpi-tile label="AI Provider" [value]="aiModeLabel()" [hint]="aiModeHint()" />
+</section>
+
+<nav class="jump" aria-label="Jump to">
+  <a routerLink="/catalogue">Catalogue</a>
+  <a routerLink="/workflow">Workflow queue</a>
+  <a routerLink="/ai-studio">AI Studio</a>
+  <a routerLink="/home-builder">Home Builder</a>
+</nav>

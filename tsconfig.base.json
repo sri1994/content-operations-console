@@ -21,7 +21,8 @@
       "@ops/feature/catalogue": ["./libs/feature/catalogue/src/index.ts"],
       "@ops/feature/workflow": ["./libs/feature/workflow/src/index.ts"],
       "@ops/feature/ai-studio": ["./libs/feature/ai-studio/src/index.ts"],
-      "@ops/feature/home-builder": ["./libs/feature/home-builder/src/index.ts"]
+      "@ops/feature/home-builder": ["./libs/feature/home-builder/src/index.ts"],
+      "@ops/feature/dashboard": ["./libs/feature/dashboard/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

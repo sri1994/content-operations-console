@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  padding: 1rem 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.sub {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--bs-text-muted);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+
+  a {
+    color: var(--bs-primary);
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-focus);
+      outline-offset: 2px;
+    }
+  }
+}
