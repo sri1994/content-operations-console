@@ -66,9 +66,9 @@ A task isn't done until its tests pass and lint is clean.
 
 **Questions before I save:**
 
-* **Test runner:** the file says "Jest or Jasmine". Should I pin it to one?
+- **Test runner:** the file says "Jest or Jasmine". Should I pin it to one?
 
-* **Extra sections:** do you want sections for naming conventions or commit style, or is the file complete as written?
+- **Extra sections:** do you want sections for naming conventions or commit style, or is the file complete as written?
 
 ### Updated Prompt
 
@@ -88,17 +88,16 @@ Save `CLAUDE.md` with these updates and confirm once saved.
 
 I saved `CLAUDE.md` at the repository root (`D:\CONTENT-OPERATIONS-CONSOLE\content-operations-console\CLAUDE.md`). It includes all four of your adjustments:
 
-* **Testing:** Jest only, with co-located `*.spec.ts` files.
+- **Testing:** Jest only, with co-located `*.spec.ts` files.
 
-* **Naming and commits:** a short section with kebab-case filenames, PascalCase components, interfaces and enums, and conventional commits (`feat:`, `fix:`, `test:`, `chore:`).
+- **Naming and commits:** a short section with kebab-case filenames, PascalCase components, interfaces and enums, and conventional commits (`feat:`, `fix:`, `test:`, `chore:`).
 
-* **Security and BYOK:** new section. Secrets and API keys are never hardcoded or committed, and browser BYOK keys stay in `sessionStorage` only.
+- **Security and BYOK:** new section. Secrets and API keys are never hardcoded or committed, and browser BYOK keys stay in `sessionStorage` only.
 
-* **Workflow and scope:**
+- **Workflow and scope:**
+  - A new Workflow States & Roles section fixes the states at `Draft → Review → Published`. Transitions and role permissions are defined once in `libs/shared/domain`.
 
-  * A new Workflow States & Roles section fixes the states at `Draft → Review → Published`. Transitions and role permissions are defined once in `libs/shared/domain`.
-
-  * The SOLID section now says not to add wrapper abstractions just to split files.
+  - The SOLID section now says not to add wrapper abstractions just to split files.
 
 I added two details you didn't specify. Permissions are enforced in the service layer, not only by hiding UI controls. BYOK keys are never logged or put in URLs. Tell me if you'd rather drop either one.
 
@@ -110,15 +109,15 @@ I haven't committed the file.
 
 Using `CLAUDE.md` rules, scaffold the Nx workspace structure (`apps/ops-console` and library skeletons `libs/shared/domain`, `libs/shared/ui`, `libs/shared/data-access`, `libs/feature/catalogue`, `libs/feature/workflow`, `libs/feature/ai-studio`, `libs/feature/home-builder`). In `libs/shared/domain`, define strict TypeScript interfaces and enums for:
 
-* `MediaType` (`'MOVIE' | 'SERIES'`), `WorkflowState` (`'DRAFT' | 'IN_REVIEW' | 'PUBLISHED'`), `UserRole` (`'EDITOR' | 'SENIOR_EDITOR' | 'ADMIN'`).
+- `MediaType` (`'MOVIE' | 'SERIES'`), `WorkflowState` (`'DRAFT' | 'IN_REVIEW' | 'PUBLISHED'`), `UserRole` (`'EDITOR' | 'SENIOR_EDITOR' | 'ADMIN'`).
 
-* `MediaItem` (`id`, `type`, `title`, `shortSynopsis`, `longSynopsis`, `genres`, `subgenres`, `tags`, `keywords`, `highlights`, `ageRating`, `releaseYear`, `durationMinutes`, `posterUrl`, `backdropUrl`, `workflowState`, `readinessScore`, `updatedAt`, `seasons?: Season[]`).
+- `MediaItem` (`id`, `type`, `title`, `shortSynopsis`, `longSynopsis`, `genres`, `subgenres`, `tags`, `keywords`, `highlights`, `ageRating`, `releaseYear`, `durationMinutes`, `posterUrl`, `backdropUrl`, `workflowState`, `readinessScore`, `updatedAt`, `seasons?: Season[]`).
 
-* `Season` (`id`, `seasonNumber`, `title`, `episodes: Episode[]`) and `Episode` (`id`, `episodeNumber`, `title`, `synopsis`, `durationMinutes`, `airDate`).
+- `Season` (`id`, `seasonNumber`, `title`, `episodes: Episode[]`) and `Episode` (`id`, `episodeNumber`, `title`, `synopsis`, `durationMinutes`, `airDate`).
 
-* `HomeSection` (`id`, `type: 'HERO_BANNER' | 'CONTENT_RAIL' | 'GRID' | 'PROMO_BANNER'`, `title`, `order`, `mediaIds`, `config`).
+- `HomeSection` (`id`, `type: 'HERO_BANNER' | 'CONTENT_RAIL' | 'GRID' | 'PROMO_BANNER'`, `title`, `order`, `mediaIds`, `config`).
 
-* `AiMetadataSuggestion` and `AiQualityReport` (`score: 0-100`, `issues: QualityIssue[]`, `recommendedFixes: RecommendedFix[]`).
+- `AiMetadataSuggestion` and `AiQualityReport` (`score: 0-100`, `issues: QualityIssue[]`, `recommendedFixes: RecommendedFix[]`).
 
 In `apps/ops-console`, build the responsive OTT Admin Shell (collapsible left navigation, top header with global search trigger, active User Role switcher dropdown, and route outlet). STOP and present your file tree and interface plan for approval before generating files
 
@@ -128,57 +127,53 @@ Nothing has been generated. This is the plan for approval.
 
 #### File tree
 
-* `CLAUDE.md` (edit: 2 small fixes, see "Conflicts")
+- `CLAUDE.md` (edit: 2 small fixes, see "Conflicts")
 
-* `nx.json`, `package.json`, `tsconfig.base.json`, `jest.config.ts`, eslint config (Nx generated)
+- `nx.json`, `package.json`, `tsconfig.base.json`, `jest.config.ts`, eslint config (Nx generated)
 
-* `apps/ops-console/`
+- `apps/ops-console/`
+  - `src/main.ts`, `index.html`, `styles.scss` (imports theme tokens)
 
-  * `src/main.ts`, `index.html`, `styles.scss` (imports theme tokens)
+  - `src/app/`
+    - `app.config.ts` (providers, router, `AiProvider` binding)
 
-  * `src/app/`
+    - `app.routes.ts` (lazy routes to the 4 feature libs)
 
-    * `app.config.ts` (providers, router, `AiProvider` binding)
+    - `app.component.ts|html|scss|spec.ts` (just `<app-shell/>`)
 
-    * `app.routes.ts` (lazy routes to the 4 feature libs)
+    - `shell/`
+      - `app-shell.component.ts|html|scss|spec.ts` (layout, nav collapse, outlet)
 
-    * `app.component.ts|html|scss|spec.ts` (just `<app-shell/>`)
+      - `shell-header.component.ts|spec.ts` (search trigger + role switcher)
 
-    * `shell/`
+      - `shell-nav.component.ts|spec.ts` (nav items, collapsed state)
 
-      * `app-shell.component.ts|html|scss|spec.ts` (layout, nav collapse, outlet)
+- `libs/shared/domain/src/`
+  - `index.ts`
 
-      * `shell-header.component.ts|spec.ts` (search trigger + role switcher)
+  - `lib/media-type.ts`, `workflow-state.ts`, `user-role.ts`
 
-      * `shell-nav.component.ts|spec.ts` (nav items, collapsed state)
+  - `lib/media-item.ts`, `season.ts`, `episode.ts`
 
-* `libs/shared/domain/src/`
+  - `lib/home-section.ts`
 
-  * `index.ts`
+  - `lib/ai.ts` (`AiMetadataSuggestion`, `AiQualityReport`, `QualityIssue`, `RecommendedFix`)
 
-  * `lib/media-type.ts`, `workflow-state.ts`, `user-role.ts`
+  - `lib/workflow-permissions.ts` (transition and role matrix)
 
-  * `lib/media-item.ts`, `season.ts`, `episode.ts`
+  - `lib/workflow-permissions.spec.ts`
 
-  * `lib/home-section.ts`
+- `libs/shared/ui/src/` (skeleton: `index.ts`, theme tokens `.scss`, README stub)
 
-  * `lib/ai.ts` (`AiMetadataSuggestion`, `AiQualityReport`, `QualityIssue`, `RecommendedFix`)
+- `libs/shared/data-access/src/` (skeleton: `index.ts`, `AiProvider` abstract token, `CurrentUserStore` signal store + spec)
 
-  * `lib/workflow-permissions.ts` (transition and role matrix)
+- `libs/feature/catalogue/src/` (skeleton: `index.ts`, routes stub + placeholder component + spec)
 
-  * `lib/workflow-permissions.spec.ts`
+- `libs/feature/workflow/src/` (same)
 
-* `libs/shared/ui/src/` (skeleton: `index.ts`, theme tokens `.scss`, README stub)
+- `libs/feature/ai-studio/src/` (same)
 
-* `libs/shared/data-access/src/` (skeleton: `index.ts`, `AiProvider` abstract token, `CurrentUserStore` signal store + spec)
-
-* `libs/feature/catalogue/src/` (skeleton: `index.ts`, routes stub + placeholder component + spec)
-
-* `libs/feature/workflow/src/` (same)
-
-* `libs/feature/ai-studio/src/` (same)
-
-* `libs/feature/home-builder/src/` (same)
+- `libs/feature/home-builder/src/` (same)
 
 Path aliases: `@ops/shared/domain`, `@ops/shared/ui`, `@ops/shared/data-access`, `@ops/feature/*`. Module-boundary lint tags enforce the dependency direction from `CLAUDE.md`.
 
@@ -186,61 +181,61 @@ Path aliases: `@ops/shared/domain`, `@ops/shared/ui`, `@ops/shared/data-access`,
 
 Enums are string-literal unions with a const array for runtime use, so values stay strictly typed.
 
-* `MediaType = 'MOVIE' | 'SERIES'`
+- `MediaType = 'MOVIE' | 'SERIES'`
 
-* `WorkflowState = 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED'`
+- `WorkflowState = 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED'`
 
-* `UserRole = 'EDITOR' | 'SENIOR_EDITOR' | 'ADMIN'`
+- `UserRole = 'EDITOR' | 'SENIOR_EDITOR' | 'ADMIN'`
 
-* `MediaItem`: all the fields you listed, with `readinessScore: number` (0-100) and `updatedAt: string` (ISO). `seasons?: Season[]` is meaningful only when `type === 'SERIES'`.
+- `MediaItem`: all the fields you listed, with `readinessScore: number` (0-100) and `updatedAt: string` (ISO). `seasons?: Season[]` is meaningful only when `type === 'SERIES'`.
 
-* `Season { id, seasonNumber, title, episodes: Episode[] }`
+- `Season { id, seasonNumber, title, episodes: Episode[] }`
 
-* `Episode { id, episodeNumber, title, synopsis, durationMinutes, airDate }`
+- `Episode { id, episodeNumber, title, synopsis, durationMinutes, airDate }`
 
-* `HomeSectionType = 'HERO_BANNER' | 'CONTENT_RAIL' | 'GRID' | 'PROMO_BANNER'`
+- `HomeSectionType = 'HERO_BANNER' | 'CONTENT_RAIL' | 'GRID' | 'PROMO_BANNER'`
 
-* `HomeSection { id, type, title, order, mediaIds: string[], config: HomeSectionConfig }`
+- `HomeSection { id, type, title, order, mediaIds: string[], config: HomeSectionConfig }`
 
-* `HomeSectionConfig` is a discriminated union keyed on `type`, not `Record<string, any>`. Each variant has a small typed shape, such as autoplay for the hero banner or columns for the grid.
+- `HomeSectionConfig` is a discriminated union keyed on `type`, not `Record<string, any>`. Each variant has a small typed shape, such as autoplay for the hero banner or columns for the grid.
 
-* `AiMetadataSuggestion { mediaId, field, currentValue, suggestedValue, rationale, confidence }`
+- `AiMetadataSuggestion { mediaId, field, currentValue, suggestedValue, rationale, confidence }`
 
-* `QualityIssue { field, severity: 'LOW'|'MEDIUM'|'HIGH', message }`
+- `QualityIssue { field, severity: 'LOW'|'MEDIUM'|'HIGH', message }`
 
-* `RecommendedFix { field, action, suggestedValue? }`
+- `RecommendedFix { field, action, suggestedValue? }`
 
-* `AiQualityReport { mediaId, score: number /* 0-100 */, issues: QualityIssue[], recommendedFixes: RecommendedFix[] }`
+- `AiQualityReport { mediaId, score: number /* 0-100 */, issues: QualityIssue[], recommendedFixes: RecommendedFix[] }`
 
-* `AiProvider` (abstract class and injection token, in `data-access`): `suggestMetadata(item)` and `assessQuality(item)`, both returning `Observable`. No adapters are built yet.
+- `AiProvider` (abstract class and injection token, in `data-access`): `suggestMetadata(item)` and `assessQuality(item)`, both returning `Observable`. No adapters are built yet.
 
 #### Shell (`apps/ops-console`)
 
-* Collapsible left nav, driven by a collapsed signal. It auto-collapses below a breakpoint and has links to Catalogue, Workflow, AI Studio and Home Builder.
+- Collapsible left nav, driven by a collapsed signal. It auto-collapses below a breakpoint and has links to Catalogue, Workflow, AI Studio and Home Builder.
 
-* Top header with the global search trigger (button plus `Ctrl+K` hint). It emits an event only, and the search overlay comes later.
+- Top header with the global search trigger (button plus `Ctrl+K` hint). It emits an event only, and the search overlay comes later.
 
-* Role switcher dropdown bound to `CurrentUserStore.role` (signal, defaulting to `EDITOR`). Nav and permissions will read it later.
+- Role switcher dropdown bound to `CurrentUserStore.role` (signal, defaulting to `EDITOR`). Nav and permissions will read it later.
 
-* `<router-outlet>` content area, with all components `OnPush` and standalone.
+- `<router-outlet>` content area, with all components `OnPush` and standalone.
 
-* Broadcast Slate tokens (dark/light via a `data-theme` attribute and CSS variables, cyan primary). There is a theme toggle in the header.
+- Broadcast Slate tokens (dark/light via a `data-theme` attribute and CSS variables, cyan primary). There is a theme toggle in the header.
 
 #### Conflicts to resolve
 
-* **Workflow state naming:** `CLAUDE.md` says `Draft → Review → Published`, but your spec says `DRAFT | IN_REVIEW | PUBLISHED`. I'd follow the spec and update `CLAUDE.md` to match.
+- **Workflow state naming:** `CLAUDE.md` says `Draft → Review → Published`, but your spec says `DRAFT | IN_REVIEW | PUBLISHED`. I'd follow the spec and update `CLAUDE.md` to match.
 
-* **Folder name:** `CLAUDE.md` says `libs/features/*`, but your spec says `libs/feature/*`. I'd follow the spec and fix `CLAUDE.md`.
+- **Folder name:** `CLAUDE.md` says `libs/features/*`, but your spec says `libs/feature/*`. I'd follow the spec and fix `CLAUDE.md`.
 
-* **Roles:** `CLAUDE.md` doesn't name them. I'd add `EDITOR`, `SENIOR_EDITOR` and `ADMIN` to it.
+- **Roles:** `CLAUDE.md` doesn't name them. I'd add `EDITOR`, `SENIOR_EDITOR` and `ADMIN` to it.
 
 #### Assumptions (tell me if wrong)
 
-* No Nx workspace exists yet, since the repo only holds `CLAUDE.md`. I'd run `create-nx-workspace` in place, using latest Angular, Jest, SCSS and npm. The existing git history stays.
+- No Nx workspace exists yet, since the repo only holds `CLAUDE.md`. I'd run `create-nx-workspace` in place, using latest Angular, Jest, SCSS and npm. The existing git history stays.
 
-* The role-permission matrix is my default: `EDITOR` edits Draft and submits for review, `SENIOR_EDITOR` approves, publishes or reverts, and `ADMIN` can do everything and manage the Home Builder. I'd define it in `workflow-permissions.ts` with tests.
+- The role-permission matrix is my default: `EDITOR` edits Draft and submits for review, `SENIOR_EDITOR` approves, publishes or reverts, and `ADMIN` can do everything and manage the Home Builder. I'd define it in `workflow-permissions.ts` with tests.
 
-* Feature libs hold placeholder components only. No real feature logic is built in this step.
+- Feature libs hold placeholder components only. No real feature logic is built in this step.
 
 Approve to proceed?
 
@@ -248,51 +243,49 @@ Approve to proceed?
 
 Approved. Proceed with the plan as proposed, including the three `CLAUDE.md` updates and the `workflow-permissions.ts` unit tests. Keep feature library placeholders minimal for now.
 
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ### Claude Code Response
 
 #### What's in place
 
-* **Workspace:** an Nx workspace with Angular 22.1 and Jest. It lives in the repo root alongside `CLAUDE.md`, and root `tsconfig.base.json` now has `strict: true`.
+- **Workspace:** an Nx workspace with Angular 22.1 and Jest. It lives in the repo root alongside `CLAUDE.md`, and root `tsconfig.base.json` now has `strict: true`.
 
-* **`libs/shared/domain`:**
+- **`libs/shared/domain`:**
+  - It has all the enums and interfaces you listed. Enums are const arrays plus string unions, and they also have label maps.
 
-  * It has all the enums and interfaces you listed. Enums are const arrays plus string unions, and they also have label maps.
+  - `HomeSection` is a discriminated union on `type`, so each section's config is typed for that section.
 
-  * `HomeSection` is a discriminated union on `type`, so each section's config is typed for that section.
+  - `workflow-permissions.ts` has `canTransition`, `allowedTransitions`, `canEditMedia` and `canManageHomeLayout`. Its spec has 18 tests.
 
-  * `workflow-permissions.ts` has `canTransition`, `allowedTransitions`, `canEditMedia` and `canManageHomeLayout`. Its spec has 18 tests.
+- **`libs/shared/data-access`:** the abstract `AiProvider` and a signal-based `CurrentUserStore` that defaults to `EDITOR`. Both have specs.
 
-* **`libs/shared/data-access`:** the abstract `AiProvider` and a signal-based `CurrentUserStore` that defaults to `EDITOR`. Both have specs.
+- **`libs/shared/ui`:** the Broadcast Slate dark and light theme tokens, plus a small `toggleTheme` helper with a spec. The generated sample component is gone.
 
-* **`libs/shared/ui`:** the Broadcast Slate dark and light theme tokens, plus a small `toggleTheme` helper with a spec. The generated sample component is gone.
+- **Four feature libs:** each is a minimal `OnPush` placeholder with a heading and a spec.
 
-* **Four feature libs:** each is a minimal `OnPush` placeholder with a heading and a spec.
+- **`apps/ops-console` shell:**
+  - It has a collapsible left nav and a header with a search trigger (click or `Ctrl+K`). The header also has the role switcher and a theme toggle.
 
-* **`apps/ops-console` shell:**
+  - It uses lazy routes to the four features. The search trigger only emits an event for now.
 
-  * It has a collapsible left nav and a header with a search trigger (click or `Ctrl+K`). The header also has the role switcher and a theme toggle.
+  - The nav collapses to icons below 900px.
 
-  * It uses lazy routes to the four features. The search trigger only emits an event for now.
+- **Module boundaries:** lint rules enforce the dependency direction from `CLAUDE.md`, using tags on each lib and the app.
 
-  * The nav collapses to icons below 900px.
-
-* **Module boundaries:** lint rules enforce the dependency direction from `CLAUDE.md`, using tags on each lib and the app.
-
-* **`CLAUDE.md`:** it now says `libs/feature/*`, the `DRAFT / IN_REVIEW / PUBLISHED` states, and the three role names.
+- **`CLAUDE.md`:** it now says `libs/feature/*`, the `DRAFT / IN_REVIEW / PUBLISHED` states, and the three role names.
 
 #### Differences from the plan
 
-* **Angular version:** the newest Nx and Angular (22.2) need Node 24.15 or later, and this machine has 24.14. I used Nx 23.3.3 with Angular 22.1, which works. Upgrading Node would let you move to the latest later.
+- **Angular version:** the newest Nx and Angular (22.2) need Node 24.15 or later, and this machine has 24.14. I used Nx 23.3.3 with Angular 22.1, which works. Upgrading Node would let you move to the latest later.
 
-* **File names:** components use the generator's naming (`app-shell.ts`, not `app-shell.component.ts`). I didn't add a routes stub per feature, because `loadComponent` is enough for now.
+- **File names:** components use the generator's naming (`app-shell.ts`, not `app-shell.component.ts`). I didn't add a routes stub per feature, because `loadComponent` is enough for now.
 
-* **Package name:** the workspace package is named `@ops/source`.
+- **Package name:** the workspace package is named `@ops/source`.
 
-* **`.gitignore`:** I added `.env` and `.env.*` to support the secrets rule.
+- **`.gitignore`:** I added `.env` and `.env.*` to support the secrets rule.
 
-* **Jest deprecation:** the `@nx/jest:jest` executor is deprecated and prints a warning on each test run. It works now, but Nx will remove it later.
+- **Jest deprecation:** the `@nx/jest:jest` executor is deprecated and prints a warning on each test run. It works now, but Nx will remove it later.
 
 Want me to commit this?
 
@@ -300,7 +293,7 @@ Want me to commit this?
 
 Yes, please commit this with a clean conventional commit message (e.g., `chore: scaffold nx workspace, shell, and domain contracts`). Also note in `CLAUDE.md` that component files follow Angular 22's default naming (`*.ts`, `*.html`, `*.scss`, `*.spec.ts`) so naming stays consistent across all upcoming features.
 
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ## Prompt 02 — Reusable Presentational Component Kit & Unit Tests
 
@@ -326,17 +319,17 @@ Include `.spec.ts` unit tests for all 5 components testing inputs, outputs, and 
 
 Files, all under `libs/shared/ui/src/lib/`:
 
-* `badge/badge.ts|html|scss|spec.ts`
+- `badge/badge.ts|html|scss|spec.ts`
 
-* `score-ring/score-ring.ts|html|scss|spec.ts`
+- `score-ring/score-ring.ts|html|scss|spec.ts`
 
-* `data-table/data-table.ts|html|scss|spec.ts`
+- `data-table/data-table.ts|html|scss|spec.ts`
 
-* `slide-drawer/slide-drawer.ts|html|scss|spec.ts`
+- `slide-drawer/slide-drawer.ts|html|scss|spec.ts`
 
-* `confirm-dialog/confirm-dialog.ts|html|scss|spec.ts`
+- `confirm-dialog/confirm-dialog.ts|html|scss|spec.ts`
 
-* Edit `libs/shared/ui/src/index.ts` to export all five.
+- Edit `libs/shared/ui/src/index.ts` to export all five.
 
 All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come only from CSS tokens, such as `--badge-draft-bg`.
 
@@ -348,11 +341,11 @@ All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come onl
    type BadgeKind = 'workflow' | 'rating' | 'severity';
    type SeverityLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
    type AgeRating = 'G' | 'PG-13' | 'TV-MA';
-   
+
    value = input.required<WorkflowState | AgeRating | SeverityLevel>();
    label = input<string>(); // overrides the default text
    tone = computed(...) // maps value to a token class
-   
+
    ```
 
    Unknown values fall back to a neutral tone.
@@ -365,7 +358,7 @@ All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come onl
    label = input<string>('Readiness'); // used for aria-label
    level = computed<'low'|'mid'|'high'>(); // <50 red, 50–79 amber, ≥80 emerald
    dashOffset = computed<number>(); // SVG stroke-dashoffset
-   
+
    ```
 
    It renders with `role="img"` and an `aria-label`.
@@ -380,7 +373,7 @@ All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come onl
      value?: (row: T) => string | number;
      width?: string;
    }
-   
+
    columns = input.required<readonly TableColumn<T>[]>();
    rows = input.required<readonly T[]>();
    rowKey = input.required<(row: T) => string>();
@@ -390,19 +383,19 @@ All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come onl
    sortChange = output<{ key: string; dir: 'asc'|'desc' } | null>();
    selectionChange = output<string[]>();
    rowClick = output<T>();
-   
+
    // Projection: <ng-template uiCell="colKey" let-row> for custom cells,
    // and <ng-content select="[uiEmpty]"> for the empty state.
-   
+
    ```
 
-   * The table sorts the rows itself, so the parent only needs to pass in the data.
+   - The table sorts the rows itself, so the parent only needs to pass in the data.
 
-   * Sorting cycles `asc → desc → none`.
+   - Sorting cycles `asc → desc → none`.
 
-   * It has a select-all checkbox with an indeterminate state.
+   - It has a select-all checkbox with an indeterminate state.
 
-   * Headers carry `aria-sort`.
+   - Headers carry `aria-sort`.
 
 4. **`UiSlideDrawerComponent` (`ui-slide-drawer`)**
 
@@ -412,18 +405,18 @@ All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come onl
    side = input<'right'|'left'>('right');
    width = input<string>('28rem');
    closed = output<void>(); // Esc, backdrop click, or close button
-   
+
    // Slots: default content, [uiDrawerFooter]
-   
+
    ```
 
-   * It uses `role="dialog"` with `aria-labelledby`.
+   - It uses `role="dialog"` with `aria-labelledby`.
 
-   * Focus moves into the panel on open and returns to the trigger on close.
+   - Focus moves into the panel on open and returns to the trigger on close.
 
-   * `Esc` closes it.
+   - `Esc` closes it.
 
-   * It is non-modal, so the page behind stays visible.
+   - It is non-modal, so the page behind stays visible.
 
 5. **`UiConfirmDialogComponent` (`ui-confirm-dialog`)**
 
@@ -437,22 +430,22 @@ All five are standalone, `OnPush`, and use `input()`/`output()`. Colors come onl
    busy = input(false); // disables buttons while an action is in flight
    confirmed = output<void>();
    cancelled = output<void>(); // Esc, backdrop, or Cancel
-   
+
    ```
 
-   * It uses native `<dialog>` with `role="alertdialog"`.
+   - It uses native `<dialog>` with `role="alertdialog"`.
 
-   * Focus lands on Cancel for the destructive variant.
+   - Focus lands on Cancel for the destructive variant.
 
 #### Open items
 
-* `AgeRating` and `SeverityLevel` don't exist in `libs/shared/domain`. I suggest defining them locally in `ui/badge`, since you scoped this to `ui` only. The alternative is to add them to the domain lib.
+- `AgeRating` and `SeverityLevel` don't exist in `libs/shared/domain`. I suggest defining them locally in `ui/badge`, since you scoped this to `ui` only. The alternative is to add them to the domain lib.
 
-* Badge `WorkflowState` imports from `@…/shared/domain`, which is the allowed inward dependency.
+- Badge `WorkflowState` imports from `@…/shared/domain`, which is the allowed inward dependency.
 
-* Specs cover inputs, outputs and edge cases. Edge cases include empty rows, an unknown badge value, a score of -10, 150 or NaN, the threshold boundaries 49, 50, 79 and 80, Esc and backdrop close, and busy blocking confirm.
+- Specs cover inputs, outputs and edge cases. Edge cases include empty rows, an unknown badge value, a score of -10, 150 or NaN, the threshold boundaries 49, 50, 79 and 80, Esc and backdrop close, and busy blocking confirm.
 
-* I'll split the work into small conventional commits, one per component.
+- I'll split the work into small conventional commits, one per component.
 
 ### Updated Prompt
 
@@ -468,27 +461,27 @@ All five components are built in `libs/shared/ui`, each with its own `.spec.ts` 
 
 #### Your two notes
 
-* `AgeRating` is `'G' | 'PG' | 'PG-13' | 'R' | 'TV-MA'`, and it and `SeverityLevel` are exported from `index.ts`. Unknown badge values fall back to the neutral tone.
+- `AgeRating` is `'G' | 'PG' | 'PG-13' | 'R' | 'TV-MA'`, and it and `SeverityLevel` are exported from `index.ts`. Unknown badge values fall back to the neutral tone.
 
-* `UiConfirmDialogComponent` blocks `Esc` and backdrop dismissal while `busy`, and `confirmed` and `cancelled` don't emit.
+- `UiConfirmDialogComponent` blocks `Esc` and backdrop dismissal while `busy`, and `confirmed` and `cancelled` don't emit.
 
-* `Esc` always has its native close prevented, so the parent's `open` input stays in control.
+- `Esc` always has its native close prevented, so the parent's `open` input stays in control.
 
-* The spec installs and restores `showModal`/`close` on `HTMLDialogElement.prototype` in `beforeAll`/`afterAll`, with no global setup changes.
+- The spec installs and restores `showModal`/`close` on `HTMLDialogElement.prototype` in `beforeAll`/`afterAll`, with no global setup changes.
 
 #### Changes from the approved plan
 
-* **Selector prefix:** selectors use `ops-` (`ops-badge`, `ops-data-table` and so on) because the lib's lint rule enforces that prefix. Class names are as you specified (`UiBadgeComponent` etc.).
+- **Selector prefix:** selectors use `ops-` (`ops-badge`, `ops-data-table` and so on) because the lib's lint rule enforces that prefix. Class names are as you specified (`UiBadgeComponent` etc.).
 
-* **New tokens:** I added tokens to `_broadcast-slate.scss` for both themes: info, danger and critical badges, score low/mid/high, danger button colors, and `--bs-overlay`.
+- **New tokens:** I added tokens to `_broadcast-slate.scss` for both themes: info, danger and critical badges, score low/mid/high, danger button colors, and `--bs-overlay`.
 
-* **Extra table inputs and directive:** the table has a `clickableRows` input, which gates row `tabindex` and `Enter` so rows aren't tabbable unless they're clickable. The `opsCell="key"` template directive is exported as `UiCellDirective`. It lives in the same file as the table.
+- **Extra table inputs and directive:** the table has a `clickableRows` input, which gates row `tabindex` and `Enter` so rows aren't tabbable unless they're clickable. The `opsCell="key"` template directive is exported as `UiCellDirective`. It lives in the same file as the table.
 
-* **Sort behavior:** the table sorts rows itself and keeps its own sort state, and the `sort` input only seeds it. Empty values always sort last, whichever the direction.
+- **Sort behavior:** the table sorts rows itself and keeps its own sort state, and the `sort` input only seeds it. Empty values always sort last, whichever the direction.
 
-* **Drawer:** the drawer is non-modal, and the parent owns `open`. `Esc` and the close button only emit `closed`.
+- **Drawer:** the drawer is non-modal, and the parent owns `open`. `Esc` and the close button only emit `closed`.
 
-* **Backdrop listener:** the dialog's backdrop-click listener is on the host element rather than the `<dialog>`. Putting it on the `<dialog>` failed the a11y lint rule `click-events-have-key-events`.
+- **Backdrop listener:** the dialog's backdrop-click listener is on the host element rather than the `<dialog>`. Putting it on the `<dialog>` failed the a11y lint rule `click-events-have-key-events`.
 
 I haven't tested the components in a browser, so none of the layout or styling has been checked visually.
 
@@ -514,15 +507,15 @@ Present the service method signatures and seed data summary for approval.
 
 #### Files to create
 
-* `src/lib/catalogue/seed-catalogue.ts` holds `SEED_MEDIA`, `SEED_HOME_SECTIONS` and `SEED_AUDIT_LOGS`, exported as factory functions that return fresh deep copies so a reset can't be corrupted by mutation.
+- `src/lib/catalogue/seed-catalogue.ts` holds `SEED_MEDIA`, `SEED_HOME_SECTIONS` and `SEED_AUDIT_LOGS`, exported as factory functions that return fresh deep copies so a reset can't be corrupted by mutation.
 
-* `src/lib/catalogue/catalogue-repository.ts` + `.spec.ts`
+- `src/lib/catalogue/catalogue-repository.ts` + `.spec.ts`
 
-* `src/lib/catalogue/bulk-import.ts` + `.spec.ts`
+- `src/lib/catalogue/bulk-import.ts` + `.spec.ts`
 
-* `src/lib/catalogue/seed-catalogue.spec.ts` checks the counts, the flaws and that ids are unique.
+- `src/lib/catalogue/seed-catalogue.spec.ts` checks the counts, the flaws and that ids are unique.
 
-* Edit `src/index.ts` to export the new files.
+- Edit `src/index.ts` to export the new files.
 
 #### Decision for you: audit log type
 
@@ -562,21 +555,19 @@ resetDemoData(): void; // restores seed, clears storage, logs RESET
 
 ```
 
-* **Permissions:** the service reads the role from the existing `CurrentUserStore` and throws `PermissionDeniedError` using the domain's `canEditMedia`, `canTransition` and `canManageHomeLayout`.
+- **Permissions:** the service reads the role from the existing `CurrentUserStore` and throws `PermissionDeniedError` using the domain's `canEditMedia`, `canTransition` and `canManageHomeLayout`.
+  - `create` requires the `DRAFT`-edit right.
 
-  * `create` requires the `DRAFT`-edit right.
+  - `remove` requires edit rights on the item's current state.
 
-  * `remove` requires edit rights on the item's current state.
+  - `resetDemoData` is `ADMIN`-only. Say if you'd rather it be open to all roles for the demo.
 
-  * `resetDemoData` is `ADMIN`-only. Say if you'd rather it be open to all roles for the demo.
+- **Persistence:** it uses the `localStorage` keys `ops.catalogue.v1.{media,home,audit}`.
+  - It writes through an `effect` and hydrates on construct.
 
-* **Persistence:** it uses the `localStorage` keys `ops.catalogue.v1.{media,home,audit}`.
+  - Corrupt or invalid stored JSON falls back to the seed instead of throwing.
 
-  * It writes through an `effect` and hydrates on construct.
-
-  * Corrupt or invalid stored JSON falls back to the seed instead of throwing.
-
-  * Seed data is not secret, so `localStorage` is fine here. The BYOK rule applies only to API keys.
+  - Seed data is not secret, so `localStorage` is fine here. The BYOK rule applies only to API keys.
 
 #### `BulkImportService` (`providedIn: 'root'`)
 
@@ -590,78 +581,76 @@ interface ImportResult { valid: MediaItem[]; errors: ImportRowError[]; totalRows
 
 ```
 
-* **JSON:** it takes an array of media objects.
+- **JSON:** it takes an array of media objects.
 
-* **CSV:** it uses a small RFC-4180 parser with quoted fields and embedded commas and newlines. List fields are `|`-separated, and an unterminated quote is rejected as `MALFORMED_INPUT`.
+- **CSV:** it uses a small RFC-4180 parser with quoted fields and embedded commas and newlines. List fields are `|`-separated, and an unterminated quote is rejected as `MALFORMED_INPUT`.
 
-* **Validation:** it uses narrowing from `unknown`, so there's no `any`. Validated fields are:
+- **Validation:** it uses narrowing from `unknown`, so there's no `any`. Validated fields are:
+  - `type` against `MEDIA_TYPES`
 
-  * `type` against `MEDIA_TYPES`
+  - `releaseYear` in 1888 up to the current year plus 5
 
-  * `releaseYear` in 1888 up to the current year plus 5
+  - `durationMinutes` ≥ 0
 
-  * `durationMinutes` ≥ 0
+  - required `title` and `shortSynopsis`
 
-  * required `title` and `shortSynopsis`
+  - `ageRating` within the known set
 
-  * `ageRating` within the known set
+- **Duplicates:** matching is on case- and whitespace-normalised title plus `releaseYear`, checked against the existing catalogue and within the file. Duplicates are reported and not added.
 
-* **Duplicates:** matching is on case- and whitespace-normalised title plus `releaseYear`, checked against the existing catalogue and within the file. Duplicates are reported and not added.
+- **Defaults:** imported items always become `DRAFT` with a new id.
 
-* **Defaults:** imported items always become `DRAFT` with a new id.
-
-* **Atomicity:** `commit` is all-or-nothing on the valid rows. Row errors never block the other rows.
+- **Atomicity:** `commit` is all-or-nothing on the valid rows. Row errors never block the other rows.
 
 #### Seed data summary: 18 titles
 
-| \# | Title | Type | Genre | Rating | 
-| ----- | ----- | ----- | ----- | ----- | 
-| 1 | Nosferatu (1922) | Movie | Horror | PG | 
-| 2 | Metropolis (1927) | Movie | Sci-Fi | PG | 
-| 3 | The General (1926) | Movie | Comedy | G | 
-| 4 | A Trip to the Moon (1902) | Movie | Fantasy | G | 
-| 5 | Night of the Living Dead (1968) | Movie | Horror | R | 
-| 6 | Charade (1963) | Movie | Thriller | PG | 
-| 7 | His Girl Friday (1940) | Movie | Comedy | G | 
-| 8 | The Cabinet of Dr. Caligari (1920) | Movie | Horror | PG | 
-| 9 | Plan 9 from Outer Space (1959) | Movie | Sci-Fi | PG | 
-| 10 | Sherlock Holmes: Dressed to Kill (1946) | Movie | Mystery | PG | 
-| 11 | Detour (1945) | Movie | Noir | PG | 
-| 12 | The Phantom of the Opera (1925) | Movie | Horror | PG | 
-| 13 | The Adventures of Robin Hood (1955–60) | Series, 2 seasons | Adventure | G | 
-| 14 | The Twilight Zone-style anthology: Out of This World | Series, 2 seasons | Sci-Fi | PG-13 | 
-| 15 | Dragnet (1951–59) | Series, 2 seasons | Crime | PG | 
-| 16 | The Lone Ranger (1949–57) | Series, 2 seasons | Western | G | 
-| 17 | Superman (1941 Fleischer shorts) | Series, 2 seasons | Animation | G | 
-| 18 | The Cisco Kid (1950–56) | Series, 3 seasons | Western | G | 
+| \#  | Title                                                | Type              | Genre     | Rating |
+| --- | ---------------------------------------------------- | ----------------- | --------- | ------ |
+| 1   | Nosferatu (1922)                                     | Movie             | Horror    | PG     |
+| 2   | Metropolis (1927)                                    | Movie             | Sci-Fi    | PG     |
+| 3   | The General (1926)                                   | Movie             | Comedy    | G      |
+| 4   | A Trip to the Moon (1902)                            | Movie             | Fantasy   | G      |
+| 5   | Night of the Living Dead (1968)                      | Movie             | Horror    | R      |
+| 6   | Charade (1963)                                       | Movie             | Thriller  | PG     |
+| 7   | His Girl Friday (1940)                               | Movie             | Comedy    | G      |
+| 8   | The Cabinet of Dr. Caligari (1920)                   | Movie             | Horror    | PG     |
+| 9   | Plan 9 from Outer Space (1959)                       | Movie             | Sci-Fi    | PG     |
+| 10  | Sherlock Holmes: Dressed to Kill (1946)              | Movie             | Mystery   | PG     |
+| 11  | Detour (1945)                                        | Movie             | Noir      | PG     |
+| 12  | The Phantom of the Opera (1925)                      | Movie             | Horror    | PG     |
+| 13  | The Adventures of Robin Hood (1955–60)               | Series, 2 seasons | Adventure | G      |
+| 14  | The Twilight Zone-style anthology: Out of This World | Series, 2 seasons | Sci-Fi    | PG-13  |
+| 15  | Dragnet (1951–59)                                    | Series, 2 seasons | Crime     | PG     |
+| 16  | The Lone Ranger (1949–57)                            | Series, 2 seasons | Western   | G      |
+| 17  | Superman (1941 Fleischer shorts)                     | Series, 2 seasons | Animation | G      |
+| 18  | The Cisco Kid (1950–56)                              | Series, 3 seasons | Western   | G      |
 
-* **Series size:** series have 2–3 seasons of 3–4 short episodes each, with synopses and air dates.
+- **Series size:** series have 2–3 seasons of 3–4 short episodes each, with synopses and air dates.
 
-* **States:** the mix is roughly 7 `PUBLISHED`, 6 `IN_REVIEW` and 5 `DRAFT`, with readiness scores between 40 and 98.
+- **States:** the mix is roughly 7 `PUBLISHED`, 6 `IN_REVIEW` and 5 `DRAFT`, with readiness scores between 40 and 98.
 
-* **Provenance:** titles are known public-domain or widely documented works. Poster and backdrop URLs are placeholder paths, not external image links.
+- **Provenance:** titles are known public-domain or widely documented works. Poster and backdrop URLs are placeholder paths, not external image links.
 
-* **Intentional flaws on 4 items:**
+- **Intentional flaws on 4 items:**
+  - `#5` _Night of the Living Dead_: the age rating is `G`, which mismatches the `R`-level content.
 
-  * `#5` *Night of the Living Dead*: the age rating is `G`, which mismatches the `R`-level content.
+  - `#9` _Plan 9 from Outer Space_: `longSynopsis` is empty.
 
-  * `#9` *Plan 9 from Outer Space*: `longSynopsis` is empty.
+  - `#11` _Detour_: the short synopsis includes a spoiler (`"…and the twist is that…"`).
 
-  * `#11` *Detour*: the short synopsis includes a spoiler (`"…and the twist is that…"`).
+  - `#14` _Out of This World_: thin keywords and no tags, with a `longSynopsis` under 30 characters.
 
-  * `#14` *Out of This World*: thin keywords and no tags, with a `longSynopsis` under 30 characters.
+- **Home layout:** 4 sections, one of each type: a hero banner, a "Classic Horror" rail, a "Western" grid and a promo banner.
 
-* **Home layout:** 4 sections, one of each type: a hero banner, a "Classic Horror" rail, a "Western" grid and a promo banner.
-
-* **Audit log:** about 6 seeded entries.
+- **Audit log:** about 6 seeded entries.
 
 #### Tests (co-located, Jest, no real AI or network calls)
 
-* **Repository:** CRUD persists across a new service instance. Reset restores the seed and clears edits. The transition table is respected. Permission denial throws and doesn't mutate state. Corrupt storage falls back to the seed. The audit log is capped and ordered newest first. Signals update after each write.
+- **Repository:** CRUD persists across a new service instance. Reset restores the seed and clears edits. The transition table is respected. Permission denial throws and doesn't mutate state. Corrupt storage falls back to the seed. The audit log is capped and ordered newest first. Signals update after each write.
 
-* **Import:** it rejects empty input, truncated JSON, JSON that isn't an array, CSV with an unterminated quote, a missing header, a wrong column count, a bad enum value, and out-of-range numbers. It also covers duplicate titles within the file and against the catalogue. Valid CSV with quoted commas imports correctly, and partial files return both valid rows and structured errors.
+- **Import:** it rejects empty input, truncated JSON, JSON that isn't an array, CSV with an unterminated quote, a missing header, a wrong column count, a bad enum value, and out-of-range numbers. It also covers duplicate titles within the file and against the catalogue. Valid CSV with quoted commas imports correctly, and partial files return both valid rows and structured errors.
 
-* **Seed:** exactly 18 items, exactly 4 flawed, unique ids, and series have seasons and episodes.
+- **Seed:** exactly 18 items, exactly 4 flawed, unique ids, and series have seasons and episodes.
 
 Approve to proceed? Please also confirm two choices: adding `AuditLogEntry` to the domain lib, and making `resetDemoData` `ADMIN`-only
 
@@ -681,37 +670,35 @@ The seed catalogue, repository and bulk import are in, as four commits. `lint` a
 
 #### Your three points
 
-* `AuditLogEntry`, `AuditAction` and `AUDIT_ACTIONS` are in `libs/shared/domain/src/lib/audit-log.ts` and exported from `index.ts`.
+- `AuditLogEntry`, `AuditAction` and `AUDIT_ACTIONS` are in `libs/shared/domain/src/lib/audit-log.ts` and exported from `index.ts`.
 
-* `resetDemoData()` is `ADMIN`-only.
+- `resetDemoData()` is `ADMIN`-only.
+  - I added `canResetDemoData(role)` to `workflow-permissions.ts` in the domain lib, with a test, so the rule lives there like the others.
 
-  * I added `canResetDemoData(role)` to `workflow-permissions.ts` in the domain lib, with a test, so the rule lives there like the others.
-
-* Every `mediaId` in `SEED_HOME_SECTIONS` exists in `SEED_MEDIA`, and a spec checks it. Ids that appear in neither the home layout nor the media list are rejected by `saveHomeSections`.
+- Every `mediaId` in `SEED_HOME_SECTIONS` exists in `SEED_MEDIA`, and a spec checks it. Ids that appear in neither the home layout nor the media list are rejected by `saveHomeSections`.
 
 #### Changes from the plan
 
-* **Series title:** I replaced "Out of This World" with the real series *Tales of Tomorrow* (`m-014`). That item has the thin-metadata flaw.
+- **Series title:** I replaced "Out of This World" with the real series _Tales of Tomorrow_ (`m-014`). That item has the thin-metadata flaw.
 
-* **Flawed items:**
+- **Flawed items:**
+  - Wrong age rating: _Night of the Living Dead_ (`m-005`) is rated `G`.
 
-  * Wrong age rating: *Night of the Living Dead* (`m-005`) is rated `G`.
+  - Missing long synopsis: _Plan 9 from Outer Space_ (`m-009`).
 
-  * Missing long synopsis: *Plan 9 from Outer Space* (`m-009`).
+  - Spoiler text: _Detour_ (`m-011`).
 
-  * Spoiler text: *Detour* (`m-011`).
+  - Thin metadata: _Tales of Tomorrow_ (`m-014`).
 
-  * Thin metadata: *Tales of Tomorrow* (`m-014`).
+- **Seed episodes:** episode titles and synopses are illustrative, not an episode guide. This is stated in a comment in `seed-catalogue.ts`.
 
-* **Seed episodes:** episode titles and synopses are illustrative, not an episode guide. This is stated in a comment in `seed-catalogue.ts`.
+- **Persistence:** the repository saves synchronously on every change instead of through an `effect`. That keeps the tests deterministic.
 
-* **Persistence:** the repository saves synchronously on every change instead of through an `effect`. That keeps the tests deterministic.
-
-* **Import ratings:** imports accept only `G`, `PG`, `PG-13`, `R` and `TV-MA`, to match the badge component. Say if you want more ratings allowed.
+- **Import ratings:** imports accept only `G`, `PG`, `PG-13`, `R` and `TV-MA`, to match the badge component. Say if you want more ratings allowed.
 
 I also dropped one planned test: `addMany` can't be permission-denied today, because every role may edit drafts.
 
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ## Prompt 04 — Hierarchical Catalogue Manager (Movies, Series, Seasons, Episodes)
 
@@ -749,27 +736,26 @@ CataloguePage (smart, route entry; replaces catalogue/catalogue.ts)
 
 ```
 
-* **Where each piece lives:**
+- **Where each piece lives:**
+  - `CatalogueFilters` and `PosterGrid` go in `libs/shared/ui`. Both are presentational.
 
-  * `CatalogueFilters` and `PosterGrid` go in `libs/shared/ui`. Both are presentational.
+  - `CatalogueToolbar` goes in the feature lib. It is small and specific to this page.
 
-  * `CatalogueToolbar` goes in the feature lib. It is small and specific to this page.
+  - The page, drawer, season manager and import modal are feature components.
 
-  * The page, drawer, season manager and import modal are feature components.
+  - Existing pieces I reuse: `ops-data-table`, `slide-drawer` and `confirm-dialog`.
 
-  * Existing pieces I reuse: `ops-data-table`, `slide-drawer` and `confirm-dialog`.
-
-  * File naming: `name.ts`, `name.html`, `name.scss` and `name.spec.ts`, per `CLAUDE.md`.
+  - File naming: `name.ts`, `name.html`, `name.scss` and `name.spec.ts`, per `CLAUDE.md`.
 
 #### 2. Search and filter signals (in `CataloguePage`, with the logic extracted to a pure `catalogue-query.ts` in the feature lib)
 
-* **Inputs:** `query = signal('')`, `filters = signal<CatalogueFilters>({ types: [], states: [], genres: [], ageRatings: [], readinessMin: 0, readinessMax: 100 })`, `view = signal<'table' | 'grid'>('table')`, `sort = signal<SortState | null>(null)`.
+- **Inputs:** `query = signal('')`, `filters = signal<CatalogueFilters>({ types: [], states: [], genres: [], ageRatings: [], readinessMin: 0, readinessMax: 100 })`, `view = signal<'table' | 'grid'>('table')`, `sort = signal<SortState | null>(null)`.
 
-* **Computed signals:** `items` (from the repository) feeds `filtered`, which feeds `sorted`. `facetOptions` is derived from `items`.
+- **Computed signals:** `items` (from the repository) feeds `filtered`, which feeds `sorted`. `facetOptions` is derived from `items`.
 
-* **Matching rules:** the search is a case-insensitive substring match across `title`, `tags` and `keywords`. Filters combine with AND across facets and OR within a facet.
+- **Matching rules:** the search is a case-insensitive substring match across `title`, `tags` and `keywords`. Filters combine with AND across facets and OR within a facet.
 
-* **Permissions:** create, edit and delete follow the workflow-permission definition in `libs/shared/domain`. The repository enforces them, and the UI only reflects them.
+- **Permissions:** create, edit and delete follow the workflow-permission definition in `libs/shared/domain`. The repository enforces them, and the UI only reflects them.
 
 #### 3. `MediaEditorDrawer` reactive form (`FormBuilder.nonNullable`)
 
@@ -794,87 +780,84 @@ form: FormGroup
 
 ```
 
-* **Mutations:** `addSeason`, `removeSeason`, `moveSeason(i, ±1)`, `addEpisode(s)`, `removeEpisode(s, e)` and `moveEpisode(s, e, ±1)`. After every move, season and episode numbers are renumbered sequentially.
+- **Mutations:** `addSeason`, `removeSeason`, `moveSeason(i, ±1)`, `addEpisode(s)`, `removeEpisode(s, e)` and `moveEpisode(s, e, ±1)`. After every move, season and episode numbers are renumbered sequentially.
 
-* **Validators:** season numbers must be unique, and episode numbers must be unique within a season.
+- **Validators:** season numbers must be unique, and episode numbers must be unique within a season.
 
-* **Type switch:** changing the type away from `SERIES` disables the `seasons` array. The data is kept until the form is saved, and a confirm dialog warns before it is discarded.
+- **Type switch:** changing the type away from `SERIES` disables the `seasons` array. The data is kept until the form is saved, and a confirm dialog warns before it is discarded.
 
-* **Save:** the drawer calls `repository.create` or `repository.update`, or emits the value to the page. This is the repository's existing API, which I'll confirm before I write code. Server-side permission denials show as an inline error.
+- **Save:** the drawer calls `repository.create` or `repository.update`, or emits the value to the page. This is the repository's existing API, which I'll confirm before I write code. Server-side permission denials show as an inline error.
 
-* **Accordion:** one season open at a time, using keyboard-accessible `aria-expanded` buttons.
+- **Accordion:** one season open at a time, using keyboard-accessible `aria-expanded` buttons.
 
 #### 4. `ImportModal`
 
-* **File intake:** drop zone plus file picker, accepting `.json` and `.csv`. The format is detected from the extension. Files over a size cap (about 5 MB) are rejected.
+- **File intake:** drop zone plus file picker, accepting `.json` and `.csv`. The format is detected from the extension. Files over a size cap (about 5 MB) are rejected.
 
-* **Parsing:** `BulkImportService.parse(text, format)` returns the valid rows and the row errors. The modal does not duplicate that logic.
+- **Parsing:** `BulkImportService.parse(text, format)` returns the valid rows and the row errors. The modal does not duplicate that logic.
 
-* **Preview:** signals `result`, `validRows`, `invalidRows`, `fatal` and `tab`. A preview table lists valid and invalid rows with a reason column on the invalid ones.
+- **Preview:** signals `result`, `validRows`, `invalidRows`, `fatal` and `tab`. A preview table lists valid and invalid rows with a reason column on the invalid ones.
 
-* **Commit:** a `"Import N valid rows"` button calls `commit(result)`. It is disabled when there are zero valid rows or a fatal parse error, and it emits `imported(count)`.
+- **Commit:** a `"Import N valid rows"` button calls `commit(result)`. It is disabled when there are zero valid rows or a fatal parse error, and it emits `imported(count)`.
 
 #### 5. Tests (Jest, co-located, with `AiProvider` not involved)
 
-* `catalogue-query.spec.ts`:
+- `catalogue-query.spec.ts`:
+  - Search matches `title`, `tags` and `keywords`.
 
-  * Search matches `title`, `tags` and `keywords`.
+  - Empty and whitespace queries, and case-insensitivity.
 
-  * Empty and whitespace queries, and case-insensitivity.
+  - Each facet alone and combined, and the readiness range at its boundaries (0, 100, min > max).
 
-  * Each facet alone and combined, and the readiness range at its boundaries (0, 100, min > max).
+  - An empty catalogue.
 
-  * An empty catalogue.
+  - Signal updates when the query, filters or repository change.
 
-  * Signal updates when the query, filters or repository change.
+- `media-editor-drawer.spec.ts`:
+  - The seasons array appears or disappears with the type.
 
-* `media-editor-drawer.spec.ts`:
+  - Add, remove and reorder for seasons and episodes, including renumbering and boundary moves (first up, last down).
 
-  * The seasons array appears or disappears with the type.
+  - Duplicate-number validators.
 
-  * Add, remove and reorder for seasons and episodes, including renumbering and boundary moves (first up, last down).
+  - Required fields and the year range.
 
-  * Duplicate-number validators.
+  - Create versus edit patching.
 
-  * Required fields and the year range.
+  - A permission denial.
 
-  * Create versus edit patching.
+- `import-modal.spec.ts`:
+  - Drop and pick for valid JSON and CSV.
 
-  * A permission denial.
+  - A mixed valid/invalid preview.
 
-* `import-modal.spec.ts`:
+  - A fatal error, an empty file, a wrong extension and an oversized file.
 
-  * Drop and pick for valid JSON and CSV.
+  - The commit count, and commit being disabled with zero valid rows.
 
-  * A mixed valid/invalid preview.
+- Smaller specs: `catalogue-page`, `catalogue-filters`, `poster-grid` and `catalogue-toolbar` get basic specs (rendering, outputs, the view toggle).
 
-  * A fatal error, an empty file, a wrong extension and an oversized file.
-
-  * The commit count, and commit being disabled with zero valid rows.
-
-* Smaller specs: `catalogue-page`, `catalogue-filters`, `poster-grid` and `catalogue-toolbar` get basic specs (rendering, outputs, the view toggle).
-
-* **Done criteria:** `nx test` and `nx lint` pass for both libs.
+- **Done criteria:** `nx test` and `nx lint` pass for both libs.
 
 #### 6. Commits (small, conventional)
 
-* `feat(ui): add catalogue filters and poster grid`
+- `feat(ui): add catalogue filters and poster grid`
 
-* `feat(catalogue): add query signals and toolbar`
+- `feat(catalogue): add query signals and toolbar`
 
-* `feat(catalogue): add media editor drawer with season/episode manager`
+- `feat(catalogue): add media editor drawer with season/episode manager`
 
-* `feat(catalogue): add import modal`
+- `feat(catalogue): add import modal`
 
-* `feat(catalogue): compose catalogue page`
+- `feat(catalogue): compose catalogue page`
 
 #### Assumptions to confirm
 
-* The new `CataloguePage` replaces the existing `catalogue.ts` placeholder.
+- The new `CataloguePage` replaces the existing `catalogue.ts` placeholder.
 
-* Poster-grid cards are not selectable, and bulk selection stays table-only.
+- Poster-grid cards are not selectable, and bulk selection stays table-only.
 
-* The form uses plain comma-separated or chip text inputs for the string-array fields. I won't add a chip-input component unless you want one.
+- The form uses plain comma-separated or chip text inputs for the string-array fields. I won't add a chip-input component unless you want one.
 
 Approve to proceed?
 
@@ -892,27 +875,27 @@ The catalogue feature is built and committed in five commits. `nx test` and `nx 
 
 #### Your two UX details
 
-* **Read-only drawer:** `MediaEditorDrawer` checks `canEditMedia(role, item.workflowState)`. When the role can't edit, the form is disabled and the Save and Delete buttons are hidden. The drawer shows a "Read-only" notice, and the season and episode add, move and delete controls are hidden too. If the role changes to one that can edit, the form becomes editable without reopening.
+- **Read-only drawer:** `MediaEditorDrawer` checks `canEditMedia(role, item.workflowState)`. When the role can't edit, the form is disabled and the Save and Delete buttons are hidden. The drawer shows a "Read-only" notice, and the season and episode add, move and delete controls are hidden too. If the role changes to one that can edit, the form becomes editable without reopening.
 
-* **Delete:** the drawer's Delete button opens `ops-confirm-dialog`, which calls `repository.remove(id)` on confirm. A permission or other error shows inside the drawer and the item stays.
+- **Delete:** the drawer's Delete button opens `ops-confirm-dialog`, which calls `repository.remove(id)` on confirm. A permission or other error shows inside the drawer and the item stays.
 
-* **SERIES duration:** `durationMinutes` is disabled for `SERIES` and shows the sum of episode durations. `toPayload()` reads `getRawValue()` and sets the saved duration to that sum, or `0` with no episodes. A cleared episode duration counts as `0`, so the total is never `NaN`.
+- **SERIES duration:** `durationMinutes` is disabled for `SERIES` and shows the sum of episode durations. `toPayload()` reads `getRawValue()` and sets the saved duration to that sum, or `0` with no episodes. A cleared episode duration counts as `0`, so the total is never `NaN`.
 
 #### Deviations from the plan
 
-* `CatalogueToolbar` is inline in the page template rather than its own component, because it's small and used once.
+- `CatalogueToolbar` is inline in the page template rather than its own component, because it's small and used once.
 
-* The page is `CatalogueListPage` in `catalogue-list-page/`, as you named it. I updated the route in `app.routes.ts` to match.
+- The page is `CatalogueListPage` in `catalogue-list-page/`, as you named it. I updated the route in `app.routes.ts` to match.
 
-* An existing item's type is locked in the editor, because switching to a movie would discard its seasons. On create, flipping to `MOVIE` hides the seasons and drops them on save, with a hint instead of a confirm dialog.
+- An existing item's type is locked in the editor, because switching to a movie would discard its seasons. On create, flipping to `MOVIE` hides the seasons and drops them on save, with a hint instead of a confirm dialog.
 
-* I added a bulk-delete button for the table's selection, since otherwise the selection did nothing. It uses a confirm dialog, only counts rows still visible after filtering, and reports titles your role couldn't delete.
+- I added a bulk-delete button for the table's selection, since otherwise the selection did nothing. It uses a confirm dialog, only counts rows still visible after filtering, and reports titles your role couldn't delete.
 
-* The readiness-score formula is copied from the bulk importer into the form code. It could move into `data-access` as a shared function if you'd rather not have two copies.
+- The readiness-score formula is copied from the bulk importer into the form code. It could move into `data-access` as a shared function if you'd rather not have two copies.
 
 **Bug found by the tests:** the import preview counted errors rather than rows, so a row with two problems showed as "2 invalid". It now counts distinct rows
 
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ## Prompt 05 — Editorial Workflow Engine, Role Permissions & Audit Log
 
@@ -923,12 +906,11 @@ Scope: `libs/feature/workflow` + `libs/shared/domain`. Implement the Editorial W
 1. `WorkflowEngineService`: Enforces valid state transitions (`DRAFT` → `IN_REVIEW` → `PUBLISHED`, plus `IN_REVIEW` → `DRAFT` rejection with mandatory reviewer note) and blocks publishing if `readinessScore < 60` unless overridden by `ADMIN`.
 
 2. Role Permission Matrix:
+   - `EDITOR`: Create/edit Drafts, submit to Review, run AI tools. Cannot Publish or delete Published items.
 
-   * `EDITOR`: Create/edit Drafts, submit to Review, run AI tools. Cannot Publish or delete Published items.
+   - `SENIOR_EDITOR`: All Editor rights + approve/reject `IN_REVIEW` items to `PUBLISHED`.
 
-   * `SENIOR_EDITOR`: All Editor rights + approve/reject `IN_REVIEW` items to `PUBLISHED`.
-
-   * `ADMIN`: Full access + override quality gate + manage Home Screen published layouts.
+   - `ADMIN`: Full access + override quality gate + manage Home Screen published layouts.
 
 3. `WorkflowActionBarComponent` & `AuditTrailTimelineComponent`: Reusable editorial toolbar showing allowed next actions for the active role and chronological history of state changes.
 
@@ -944,85 +926,82 @@ Present the transition matrix and service API for approval.
 
 `workflow.ts` (extends the existing `ContentState` and `UserRole` enums, adds no states or roles):
 
-* `WorkflowAction` enum: `SUBMIT`, `APPROVE`, `REJECT`.
+- `WorkflowAction` enum: `SUBMIT`, `APPROVE`, `REJECT`.
 
-* `WorkflowTransition = { action, from, to, allowedRoles, requiresNote }`.
+- `WorkflowTransition = { action, from, to, allowedRoles, requiresNote }`.
 
-* `WORKFLOW_TRANSITIONS: readonly WorkflowTransition[]`, the single source of truth (data-driven, so new transitions don't change the engine).
+- `WORKFLOW_TRANSITIONS: readonly WorkflowTransition[]`, the single source of truth (data-driven, so new transitions don't change the engine).
 
-* `Permission` enum: `EDIT_DRAFT`, `RUN_AI_TOOLS`, `DELETE_PUBLISHED`, `OVERRIDE_QUALITY_GATE`, `MANAGE_HOME_LAYOUT`.
+- `Permission` enum: `EDIT_DRAFT`, `RUN_AI_TOOLS`, `DELETE_PUBLISHED`, `OVERRIDE_QUALITY_GATE`, `MANAGE_HOME_LAYOUT`.
 
-* `ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]>`.
+- `ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]>`.
 
-* `READINESS_THRESHOLD = 60`.
+- `READINESS_THRESHOLD = 60`.
 
-* `AuditEntry = { id, contentId, action, from, to, actor, role, at, note?, overrodeGate }`.
+- `AuditEntry = { id, contentId, action, from, to, actor, role, at, note?, overrodeGate }`.
 
-* `TransitionResult = { ok: true; entry } | { ok: false; reason: TransitionDenial }`.
+- `TransitionResult = { ok: true; entry } | { ok: false; reason: TransitionDenial }`.
 
-* `TransitionDenial` enum: `INVALID_TRANSITION`, `ROLE_NOT_ALLOWED`, `NOTE_REQUIRED`, `READINESS_TOO_LOW`.
+- `TransitionDenial` enum: `INVALID_TRANSITION`, `ROLE_NOT_ALLOWED`, `NOTE_REQUIRED`, `READINESS_TOO_LOW`.
 
 #### 2. Transition matrix
 
-| Action | From → To | `EDITOR` | `SENIOR_EDITOR` | `ADMIN` | Extra rule | 
-| ----- | ----- | ----- | ----- | ----- | ----- | 
-| `SUBMIT` | `DRAFT → IN_REVIEW` | ✅ | ✅ | ✅ | none | 
-| `APPROVE` | `IN_REVIEW → PUBLISHED` | ❌ | ✅ | ✅ | `readinessScore ≥ 60`, or `ADMIN` override | 
-| `REJECT` | `IN_REVIEW → DRAFT` | ❌ | ✅ | ✅ | reviewer note is mandatory (non-blank) | 
-| any other `(state, action)` pair | none | ❌ | ❌ | ❌ | `INVALID_TRANSITION` | 
+| Action                           | From → To               | `EDITOR` | `SENIOR_EDITOR` | `ADMIN` | Extra rule                                 |
+| -------------------------------- | ----------------------- | -------- | --------------- | ------- | ------------------------------------------ |
+| `SUBMIT`                         | `DRAFT → IN_REVIEW`     | ✅       | ✅              | ✅      | none                                       |
+| `APPROVE`                        | `IN_REVIEW → PUBLISHED` | ❌       | ✅              | ✅      | `readinessScore ≥ 60`, or `ADMIN` override |
+| `REJECT`                         | `IN_REVIEW → DRAFT`     | ❌       | ✅              | ✅      | reviewer note is mandatory (non-blank)     |
+| any other `(state, action)` pair | none                    | ❌       | ❌              | ❌      | `INVALID_TRANSITION`                       |
 
-| Permission | `EDITOR` | `SENIOR_EDITOR` | `ADMIN` | 
-| ----- | ----- | ----- | ----- | 
-| Edit draft, run AI tools | ✅ | ✅ | ✅ | 
-| Delete published | ❌ | ❌ | ✅ | 
-| Override quality gate | ❌ | ❌ | ✅ | 
-| Manage home layouts | ❌ | ❌ | ✅ | 
+| Permission               | `EDITOR` | `SENIOR_EDITOR` | `ADMIN` |
+| ------------------------ | -------- | --------------- | ------- |
+| Edit draft, run AI tools | ✅       | ✅              | ✅      |
+| Delete published         | ❌       | ❌              | ✅      |
+| Override quality gate    | ❌       | ❌              | ✅      |
+| Manage home layouts      | ❌       | ❌              | ✅      |
 
 #### 3. `libs/feature/workflow`
 
-* `workflow-engine.service.ts` (`providedIn: 'root'`, `inject()`, signals). The API is below, and every method is permission-enforced in the service layer:
+- `workflow-engine.service.ts` (`providedIn: 'root'`, `inject()`, signals). The API is below, and every method is permission-enforced in the service layer:
+  - `availableActions(state, role, readinessScore): WorkflowActionOption[]`. Each option is `{ action, enabled, disabledReason?, requiresNote }`.
 
-  * `availableActions(state, role, readinessScore): WorkflowActionOption[]`. Each option is `{ action, enabled, disabledReason?, requiresNote }`.
+  - `canPerform(permission, role): boolean`.
 
-  * `canPerform(permission, role): boolean`.
+  - `transition(req: { contentId, from, action, role, actor, readinessScore, note?, overrideGate? }): TransitionResult`. It validates the transition, role, note and gate, and appends an audit entry on success.
 
-  * `transition(req: { contentId, from, action, role, actor, readinessScore, note?, overrideGate? }): TransitionResult`. It validates the transition, role, note and gate, and appends an audit entry on success.
+  - `auditTrail(contentId): Signal<readonly AuditEntry[]>`, sorted chronologically.
 
-  * `auditTrail(contentId): Signal<readonly AuditEntry[]>`, sorted chronologically.
+  - `assertCanDeletePublished(role)` and `assertCanManageHomeLayout(role)`, which return `TransitionResult`-style denials.
 
-  * `assertCanDeletePublished(role)` and `assertCanManageHomeLayout(role)`, which return `TransitionResult`-style denials.
+- `workflow-action-bar.ts/.html/.scss` (presentational, `OnPush`):
+  - Inputs: `actions`, `busy`.
 
-* `workflow-action-bar.ts/.html/.scss` (presentational, `OnPush`):
+  - Output: `actionSelected({ action, note?, overrideGate? })`.
 
-  * Inputs: `actions`, `busy`.
+  - Shows an inline note field for `REJECT` and uses the shared `ui` badge.
 
-  * Output: `actionSelected({ action, note?, overrideGate? })`.
+  - Disabled buttons show the reason in a tooltip and via `aria-describedby`.
 
-  * Shows an inline note field for `REJECT` and uses the shared `ui` badge.
+- `audit-trail-timeline.ts/.html/.scss` (presentational): input `entries`, an ordered list with state badges, actor, role, timestamp and note. It handles the empty state.
 
-  * Disabled buttons show the reason in a tooltip and via `aria-describedby`.
+- Co-located specs:
+  - `workflow-engine.service.spec.ts`: a full Role × State × Action matrix (`3 × 3 × 3 = 27` permutations, generated from `it.each`). It also covers the gate boundaries 59, 60 and 61, `ADMIN` override, blank, whitespace and null notes, audit ordering, and permission denials.
 
-* `audit-trail-timeline.ts/.html/.scss` (presentational): input `entries`, an ordered list with state badges, actor, role, timestamp and note. It handles the empty state.
+  - Domain spec: checks that `WORKFLOW_TRANSITIONS` and `ROLE_PERMISSIONS` match the matrix.
 
-* Co-located specs:
+  - Component specs for both components.
 
-  * `workflow-engine.service.spec.ts`: a full Role × State × Action matrix (`3 × 3 × 3 = 27` permutations, generated from `it.each`). It also covers the gate boundaries 59, 60 and 61, `ADMIN` override, blank, whitespace and null notes, audit ordering, and permission denials.
-
-  * Domain spec: checks that `WORKFLOW_TRANSITIONS` and `ROLE_PERMISSIONS` match the matrix.
-
-  * Component specs for both components.
-
-  * Barrel `index.ts` export.
+  - Barrel `index.ts` export.
 
 #### Assumptions to confirm
 
-* There is no `PUBLISHED → DRAFT` unpublish or revert, since you didn't list one and `CLAUDE.md` forbids unapproved states and transitions. Do you want one for `ADMIN`?
+- There is no `PUBLISHED → DRAFT` unpublish or revert, since you didn't list one and `CLAUDE.md` forbids unapproved states and transitions. Do you want one for `ADMIN`?
 
-* `SENIOR_EDITOR` cannot delete published items. Only `ADMIN` can.
+- `SENIOR_EDITOR` cannot delete published items. Only `ADMIN` can.
 
-* An `ADMIN` gate override requires a non-blank note, which is recorded in the audit entry with `overrodeGate: true`.
+- An `ADMIN` gate override requires a non-blank note, which is recorded in the audit entry with `overrodeGate: true`.
 
-* The engine lives in `libs/feature/workflow` as you scoped it, rather than in `data-access` as `CLAUDE.md`'s layout suggests. The audit trail is in-memory, behind the service API.
+- The engine lives in `libs/feature/workflow` as you scoped it, rather than in `data-access` as `CLAUDE.md`'s layout suggests. The audit trail is in-memory, behind the service API.
 
 Approve to proceed?
 
@@ -1031,26 +1010,22 @@ Approve to proceed?
 Before writing code, please adjust the plan to align with what already exists in `libs/shared/domain`, `libs/shared/data-access`, and `apps/ops-console`:
 
 1. **Reuse existing domain contracts (no duplicate enums/types):**
-
-   * Check `libs/shared/domain` first: extend the existing `WorkflowState` (not `ContentState`), `AuditLogEntry` in `audit-log.ts` (add optional `from`, `to`, `note`, `overrodeGate`, `role` fields rather than creating a separate `AuditEntry`), and `workflow-permissions.ts` (`canTransition`, `allowedTransitions`, `canEditMedia`, `canManageHomeLayout`, `canResetDemoData`) so all existing callers and specs keep working.
+   - Check `libs/shared/domain` first: extend the existing `WorkflowState` (not `ContentState`), `AuditLogEntry` in `audit-log.ts` (add optional `from`, `to`, `note`, `overrodeGate`, `role` fields rather than creating a separate `AuditEntry`), and `workflow-permissions.ts` (`canTransition`, `allowedTransitions`, `canEditMedia`, `canManageHomeLayout`, `canResetDemoData`) so all existing callers and specs keep working.
 
 2. **Back `WorkflowEngineService` with `CatalogueRepositoryService` + `CurrentUserStore`:**
-
-   * Do not keep an isolated in-memory audit list. Inject `CatalogueRepositoryService` and `CurrentUserStore` so `transition()` enforces the role, mandatory reject/override notes, and `READINESS_THRESHOLD = 60` gate, then persists both the updated `MediaItem.workflowState` and the `AuditLogEntry` through `CatalogueRepositoryService` (`localStorage`).
+   - Do not keep an isolated in-memory audit list. Inject `CatalogueRepositoryService` and `CurrentUserStore` so `transition()` enforces the role, mandatory reject/override notes, and `READINESS_THRESHOLD = 60` gate, then persists both the updated `MediaItem.workflowState` and the `AuditLogEntry` through `CatalogueRepositoryService` (`localStorage`).
 
 3. **Replace the `/workflow` route placeholder & wire into `MediaEditorDrawer`:**
-
-   * Replace the placeholder in `libs/feature/workflow` with a standalone `OnPush` `WorkflowQueuePage` (showing items grouped/filtered by `DRAFT`, `IN_REVIEW`, `PUBLISHED` with readiness rings, `WorkflowActionBar`, and `AuditTrailTimeline`), and also render `WorkflowActionBar` + `AuditTrailTimeline` inside `MediaEditorDrawer` (if allowed by Nx boundary tags, or expose them cleanly from `libs/feature/workflow`).
+   - Replace the placeholder in `libs/feature/workflow` with a standalone `OnPush` `WorkflowQueuePage` (showing items grouped/filtered by `DRAFT`, `IN_REVIEW`, `PUBLISHED` with readiness rings, `WorkflowActionBar`, and `AuditTrailTimeline`), and also render `WorkflowActionBar` + `AuditTrailTimeline` inside `MediaEditorDrawer` (if allowed by Nx boundary tags, or expose them cleanly from `libs/feature/workflow`).
 
 4. **Confirming your 4 assumptions:**
+   - Yes, keep `PUBLISHED → DRAFT` omitted unless already present in `workflow-permissions.ts`.
 
-   * Yes, keep `PUBLISHED → DRAFT` omitted unless already present in `workflow-permissions.ts`.
+   - Yes, `DELETE_PUBLISHED` is `ADMIN`-only.
 
-   * Yes, `DELETE_PUBLISHED` is `ADMIN`-only.
+   - Yes, `ADMIN` quality-gate override (`readinessScore < 60`) requires a non-blank note and records `overrodeGate: true`.
 
-   * Yes, `ADMIN` quality-gate override (`readinessScore < 60`) requires a non-blank note and records `overrodeGate: true`.
-
-   * Keep `WorkflowEngineService` in `libs/feature/workflow`, backed by `CatalogueRepositoryService`.
+   - Keep `WorkflowEngineService` in `libs/feature/workflow`, backed by `CatalogueRepositoryService`.
 
 Proceed with these adjustments and commit in small, conventional commits once lint and Jest tests pass across all projects.
 
@@ -1058,33 +1033,33 @@ Proceed with these adjustments and commit in small, conventional commits once li
 
 #### What changed
 
-* **Domain:** a new `workflow-rules.ts` holds `READINESS_THRESHOLD = 60`, `evaluateTransition`, `workflowActionsFor` and `transitionHistory`. They sit on top of the existing `canTransition` and `allowedTransitions`, which I did not touch. `AuditLogEntry` gained optional `from`, `to`, `note` and `overrodeGate`.
+- **Domain:** a new `workflow-rules.ts` holds `READINESS_THRESHOLD = 60`, `evaluateTransition`, `workflowActionsFor` and `transitionHistory`. They sit on top of the existing `canTransition` and `allowedTransitions`, which I did not touch. `AuditLogEntry` gained optional `from`, `to`, `note` and `overrodeGate`.
 
-* **Repository:** `CatalogueRepositoryService.transition(id, to, { note?, overrideGate? })` now enforces role, mandatory reject/override notes and the readiness gate. It persists the new state and the audit entry to `localStorage`. The existing two-argument callers and specs still work.
+- **Repository:** `CatalogueRepositoryService.transition(id, to, { note?, overrideGate? })` now enforces role, mandatory reject/override notes and the readiness gate. It persists the new state and the audit entry to `localStorage`. The existing two-argument callers and specs still work.
 
-* **Errors:** a new `WorkflowRuleError` covers a missing note or a failed gate. `PermissionDeniedError` now carries a denial code.
+- **Errors:** a new `WorkflowRuleError` covers a missing note or a failed gate. `PermissionDeniedError` now carries a denial code.
 
-* **Engine:** `WorkflowEngineService` in `libs/feature/workflow` is a thin facade over the repository and `CurrentUserStore`. It offers `actionsFor`, `historyFor` and a non-throwing `perform()`.
+- **Engine:** `WorkflowEngineService` in `libs/feature/workflow` is a thin facade over the repository and `CurrentUserStore`. It offers `actionsFor`, `historyFor` and a non-throwing `perform()`.
 
-* **UI:** `UiWorkflowActionBarComponent` and `UiAuditTrailTimelineComponent` are in `libs/shared/ui`.
+- **UI:** `UiWorkflowActionBarComponent` and `UiAuditTrailTimelineComponent` are in `libs/shared/ui`.
 
-* **Queue page:** `WorkflowQueuePage` replaces the Workflow placeholder and is wired into the `/workflow` route. It shows items by state with state filters, readiness rings, the action bar and a toggleable history.
+- **Queue page:** `WorkflowQueuePage` replaces the Workflow placeholder and is wired into the `/workflow` route. It shows items by state with state filters, readiness rings, the action bar and a toggleable history.
 
-* **Drawer:** `MediaEditorDrawer` now shows the action bar and timeline for existing items. A new `transitioned` output refreshes the item in the list page.
+- **Drawer:** `MediaEditorDrawer` now shows the action bar and timeline for existing items. A new `transitioned` output refreshes the item in the list page.
 
-* **Tests:** a full Role × From × To matrix (27 permutations) runs in both the domain spec and the engine spec. The specs also cover score boundaries 59/60/61, blank and null notes, admin override, a denied role, an unknown item and persistence.
+- **Tests:** a full Role × From × To matrix (27 permutations) runs in both the domain spec and the engine spec. The specs also cover score boundaries 59/60/61, blank and null notes, admin override, a denied role, an unknown item and persistence.
 
 #### Differences from your plan
 
-* **Components in `ui`, not `feature/workflow`:** the Nx tags forbid one feature lib importing another, so the drawer can't import from `feature/workflow`. They follow your "expose cleanly" option and the repo's `Ui*Component` naming.
+- **Components in `ui`, not `feature/workflow`:** the Nx tags forbid one feature lib importing another, so the drawer can't import from `feature/workflow`. They follow your "expose cleanly" option and the repo's `Ui*Component` naming.
 
-* **Drawer doesn't use the engine:** for the same boundary reason, the drawer calls the domain helpers and the repository directly. The rules are defined once, so nothing is duplicated.
+- **Drawer doesn't use the engine:** for the same boundary reason, the drawer calls the domain helpers and the repository directly. The rules are defined once, so nothing is duplicated.
 
-* **No `role` field on audit entries:** I skipped it because `AuditLogEntry.actor` is already the `UserRole`.
+- **No `role` field on audit entries:** I skipped it because `AuditLogEntry.actor` is already the `UserRole`.
 
-* **`PUBLISHED → DRAFT`:** it already exists in `workflow-permissions.ts`, so it is exposed as a `REVERT` action. I made no note requirement for it, since you only specified one for rejections.
+- **`PUBLISHED → DRAFT`:** it already exists in `workflow-permissions.ts`, so it is exposed as a `REVERT` action. I made no note requirement for it, since you only specified one for rejections.
 
-* **Delete rules:** `DELETE_PUBLISHED` is admin-only through the existing `canEditMedia` check in `remove()`, so I added no new permission.
+- **Delete rules:** `DELETE_PUBLISHED` is admin-only through the existing `canEditMedia` check in `remove()`, so I added no new permission.
 
 A workflow action in the drawer resets any unsaved form edits, because the form rebuilds when the item changes.
 
@@ -1097,24 +1072,21 @@ A workflow action in the drawer resets any unsaved form edits, because the form 
 Scope: `libs/shared/domain`, `libs/shared/data-access`, `libs/shared/ui`, and `apps/ops-console` header. Implement a clean AI Provider abstraction supporting deterministic local execution by default and optional BYOK (Bring Your Own Key) mode:
 
 1. **Domain Contracts (`libs/shared/domain`):**
+   - Define `AiProviderMode = 'mock' | 'byok'` and `AiProviderConfig` (`provider: 'anthropic' | 'openai' | 'gemini'`, `apiKey: string`, `model?: string`).
 
-   * Define `AiProviderMode = 'mock' | 'byok'` and `AiProviderConfig` (`provider: 'anthropic' | 'openai' | 'gemini'`, `apiKey: string`, `model?: string`).
-
-   * Define a unified `AiOperationsPort` interface with `generateMetadata(input: MetadataSeedInput): Promise<AiMetadataSuggestion>` and `evaluateQuality(item: MediaItem, corpus: MediaItem[]): Promise<AiQualityReport>`.
+   - Define a unified `AiOperationsPort` interface with `generateMetadata(input: MetadataSeedInput): Promise<AiMetadataSuggestion>` and `evaluateQuality(item: MediaItem, corpus: MediaItem[]): Promise<AiQualityReport>`.
 
 2. **Strategy Implementations (`libs/shared/data-access`):**
+   - `MockAiOperationsProvider`: Deterministic, zero-network heuristic engine that generates context-aware synopses, genres, subgenres, tags, keywords, highlights, and age ratings, and runs rule-based checks for missing fields, synopsis/genre/age mismatches, spoiler keywords, and description similarity.
 
-   * `MockAiOperationsProvider`: Deterministic, zero-network heuristic engine that generates context-aware synopses, genres, subgenres, tags, keywords, highlights, and age ratings, and runs rule-based checks for missing fields, synopsis/genre/age mismatches, spoiler keywords, and description similarity.
+   - `ByokAiOperationsProvider`: Browser-only HTTP client (`fetch` / `HttpClient`) that sends structured JSON-schema prompts to the configured LLM endpoint when an API key is active, with automatic graceful fallback to `MockAiOperationsProvider` (plus a non-blocking warning toast) if the key is invalid, rate-limited, or offline.
 
-   * `ByokAiOperationsProvider`: Browser-only HTTP client (`fetch` / `HttpClient`) that sends structured JSON-schema prompts to the configured LLM endpoint when an API key is active, with automatic graceful fallback to `MockAiOperationsProvider` (plus a non-blocking warning toast) if the key is invalid, rate-limited, or offline.
-
-   * Bind `AI_OPERATIONS_PORT` via an Angular `InjectionToken` backed by a Signal-based `AiConfigStore` that dynamically delegates between Mock and BYOK modes.
+   - Bind `AI_OPERATIONS_PORT` via an Angular `InjectionToken` backed by a Signal-based `AiConfigStore` that dynamically delegates between Mock and BYOK modes.
 
 3. **Security & UI Settings Modal (`libs/shared/ui` & `apps/ops-console`):**
+   - Store any user-supplied API key strictly in `sessionStorage` (never `localStorage` or source files), masked by default with a one-click "Clear Key" button.
 
-   * Store any user-supplied API key strictly in `sessionStorage` (never `localStorage` or source files), masked by default with a one-click "Clear Key" button.
-
-   * Add a compact header badge showing active mode (`AI: Local Smart Mock` vs. `AI: Live BYOK`) that opens a settings modal to configure or clear the key.
+   - Add a compact header badge showing active mode (`AI: Local Smart Mock` vs. `AI: Live BYOK`) that opens a settings modal to configure or clear the key.
 
 4. **Unit Tests:** Verify provider switching, `sessionStorage` isolation, graceful fallback on simulated API failure, and zero network calls when in default `mock` mode.
 
@@ -1126,137 +1098,125 @@ Present your architectural plan first and wait for my approval before generating
 
 I read the existing `ai.ts`, `ai-provider.ts`, the shell header and the `ui` lib first. Three things already in the repo shape this plan:
 
-* Existing `AiProvider` class: `AiProvider` (Observable-based) is an abstract token with no consumers yet. It overlaps with your `AiOperationsPort`.
+- Existing `AiProvider` class: `AiProvider` (Observable-based) is an abstract token with no consumers yet. It overlaps with your `AiOperationsPort`.
 
-* Existing `AiMetadataSuggestion`: it is a single-field shape: `{ mediaId, field, currentValue, suggestedValue, rationale, confidence }`. Your `generateMetadata` needs a whole-record result.
+- Existing `AiMetadataSuggestion`: it is a single-field shape: `{ mediaId, field, currentValue, suggestedValue, rationale, confidence }`. Your `generateMetadata` needs a whole-record result.
 
-* No toast yet: there is no toast component, and `ai-studio` is still a placeholder.
+- No toast yet: there is no toast component, and `ai-studio` is still a placeholder.
 
 #### 1. `libs/shared/domain` (types only)
 
-* `ai-provider-config.ts` defines:
+- `ai-provider-config.ts` defines:
+  - `AI_PROVIDER_MODES = ['mock','byok']`, so `AiProviderMode` is a type derived from it.
 
-  * `AI_PROVIDER_MODES = ['mock','byok']`, so `AiProviderMode` is a type derived from it.
+  - `AI_VENDORS = ['anthropic','openai','gemini']` and `AiVendor`.
 
-  * `AI_VENDORS = ['anthropic','openai','gemini']` and `AiVendor`.
+  - `AiProviderConfig { provider: AiVendor; apiKey: string; model?: string }`.
 
-  * `AiProviderConfig { provider: AiVendor; apiKey: string; model?: string }`.
+- `ai.ts` gets the following; the existing types stay as they are:
+  - `MetadataSeedInput { title; type: MediaType; releaseYear?; durationMinutes?; hints?: string }`.
 
-* `ai.ts` gets the following; the existing types stay as they are:
+  - `AiMetadataSuggestion`, reshaped to whole-record (see decision 2).
 
-  * `MetadataSeedInput { title; type: MediaType; releaseYear?; durationMinutes?; hints?: string }`.
-
-  * `AiMetadataSuggestion`, reshaped to whole-record (see decision 2).
-
-  * `interface AiOperationsPort { generateMetadata(input): Promise<AiMetadataSuggestion>; evaluateQuality(item, corpus): Promise<AiQualityReport> }`.
+  - `interface AiOperationsPort { generateMetadata(input): Promise<AiMetadataSuggestion>; evaluateQuality(item, corpus): Promise<AiQualityReport> }`.
 
 #### 2. `libs/shared/data-access`
 
-* `ai/mock-ai-operations.provider.ts` is the zero-network, deterministic provider. It uses no `Math.random` and no `Date`, with variation derived from a hash of the title.
+- `ai/mock-ai-operations.provider.ts` is the zero-network, deterministic provider. It uses no `Math.random` and no `Date`, with variation derived from a hash of the title.
+  - It generates a synopsis, genres, subgenres, tags, keywords, highlights and an age rating from lexicon tables of genre and keyword cues, so the output is context-aware.
 
-  * It generates a synopsis, genres, subgenres, tags, keywords, highlights and an age rating from lexicon tables of genre and keyword cues, so the output is context-aware.
+  - Quality rules:
+    - missing or empty fields
 
-  * Quality rules:
+    - synopsis/genre mismatch
 
-    * missing or empty fields
+    - age rating against content cues
 
-    * synopsis/genre mismatch
+    - spoiler phrases (`"dies"`, `"turns out"`, `"twist ending"`, …)
 
-    * age rating against content cues
+    - description similarity (Jaccard similarity over word sets) against the corpus, excluding the item itself
 
-    * spoiler phrases (`"dies"`, `"turns out"`, `"twist ending"`, …)
+    - the score is 100 minus severity weights
 
-    * description similarity (Jaccard similarity over word sets) against the corpus, excluding the item itself
+- `ai/byok-ai-operations.provider.ts`:
+  - It sends a structured prompt that includes a JSON schema, one adapter per vendor.
 
-    * the score is 100 minus severity weights
+  - Transport is the injectable `AI_FETCH` token (default `globalThis.fetch`), so tests can assert zero calls. I recommend `fetch` over `HttpClient` to avoid interceptor side effects.
 
-* `ai/byok-ai-operations.provider.ts`:
+  - Responses are validated with type guards (no `any`).
 
-  * It sends a structured prompt that includes a JSON schema, one adapter per vendor.
+  - A 401/403 (invalid key), 429 (rate limit), network error, timeout or malformed JSON all fall back to `MockAiOperationsProvider`. Each fallback pushes a non-blocking warning toast. The message never includes key material.
 
-  * Transport is the injectable `AI_FETCH` token (default `globalThis.fetch`), so tests can assert zero calls. I recommend `fetch` over `HttpClient` to avoid interceptor side effects.
+  - For `evaluateQuality`, only the item and its top 5 locally-found similar titles are sent, not the whole corpus.
 
-  * Responses are validated with type guards (no `any`).
+- `ai/ai-config.store.ts` is the signal-based `AiConfigStore`:
+  - State: `mode`, `provider`, `model`.
 
-  * A 401/403 (invalid key), 429 (rate limit), network error, timeout or malformed JSON all fall back to `MockAiOperationsProvider`. Each fallback pushes a non-blocking warning toast. The message never includes key material.
+  - Computed: `hasKey`, `maskedKey` (`••••` plus the last 4 characters) and `activeMode`.
 
-  * For `evaluateQuality`, only the item and its top 5 locally-found similar titles are sent, not the whole corpus.
+  - Methods: `save(config)`, `clearKey()`, `setMode()`.
 
-* `ai/ai-config.store.ts` is the signal-based `AiConfigStore`:
+  - Storage: it persists to `sessionStorage` only, under a single versioned key, and tolerates corrupt or unavailable storage. It never logs the key or puts it in a URL.
 
-  * State: `mode`, `provider`, `model`.
+  - `apiKey` is readable only through a method that `ByokAiOperationsProvider` calls.
 
-  * Computed: `hasKey`, `maskedKey` (`••••` plus the last 4 characters) and `activeMode`.
+- `ai/ai-operations.token.ts`:
+  - `AI_OPERATIONS_PORT = new InjectionToken<AiOperationsPort>(…)`.
 
-  * Methods: `save(config)`, `clearKey()`, `setMode()`.
+  - Its factory returns a small delegating port that reads `AiConfigStore.mode()` on every call. Switching mode needs no re-provide, and feature code never sees the provider.
 
-  * Storage: it persists to `sessionStorage` only, under a single versioned key, and tolerates corrupt or unavailable storage. It never logs the key or puts it in a URL.
-
-  * `apiKey` is readable only through a method that `ByokAiOperationsProvider` calls.
-
-* `ai/ai-operations.token.ts`:
-
-  * `AI_OPERATIONS_PORT = new InjectionToken<AiOperationsPort>(…)`.
-
-  * Its factory returns a small delegating port that reads `AiConfigStore.mode()` on every call. Switching mode needs no re-provide, and feature code never sees the provider.
-
-* `toast/toast.store.ts` is a signal-based `ToastStore` with `show()` and `dismiss()` (auto-dismiss).
+- `toast/toast.store.ts` is a signal-based `ToastStore` with `show()` and `dismiss()` (auto-dismiss).
 
 #### 3. `libs/shared/ui` (presentational, inputs and outputs only)
 
-* `ai-settings-modal`: a native `<dialog>` in the same style as `confirm-dialog`.
+- `ai-settings-modal`: a native `<dialog>` in the same style as `confirm-dialog`.
+  - Inputs: `open`, `mode`, `provider`, `model`, `hasKey`, `maskedKey`.
 
-  * Inputs: `open`, `mode`, `provider`, `model`, `hasKey`, `maskedKey`.
+  - Outputs: `saved({ provider, apiKey, model })`, `keyCleared`, `modeChange`, `closed`.
 
-  * Outputs: `saved({ provider, apiKey, model })`, `keyCleared`, `modeChange`, `closed`.
+  - The key field is `type=password` with a reveal toggle and a one-click Clear key button.
 
-  * The key field is `type=password` with a reveal toggle and a one-click Clear key button.
+  - It includes a note that the key stays in this tab's session only.
 
-  * It includes a note that the key stays in this tab's session only.
+- `toast-host`: inputs `toasts`, output `dismissed`, with `role="status"` and a polite live region.
 
-* `toast-host`: inputs `toasts`, output `dismissed`, with `role="status"` and a polite live region.
-
-* An AI-mode badge in the same `ui` family. Its tones map to tokens, with no hard-coded colours.
+- An AI-mode badge in the same `ui` family. Its tones map to tokens, with no hard-coded colours.
 
 #### 4. `apps/ops-console`
 
-* `shell-header.ts` gets an `aiMode` input and an `aiBadgeClick` output. The badge reads `AI: Local Smart Mock` or `AI: Live BYOK`.
+- `shell-header.ts` gets an `aiMode` input and an `aiBadgeClick` output. The badge reads `AI: Local Smart Mock` or `AI: Live BYOK`.
 
-* `app-shell.ts` owns the settings modal and toast host, and wires them to `AiConfigStore` and `ToastStore`.
+- `app-shell.ts` owns the settings modal and toast host, and wires them to `AiConfigStore` and `ToastStore`.
 
-* `app.config.ts` binds `AI_OPERATIONS_PORT` and adds nothing else.
+- `app.config.ts` binds `AI_OPERATIONS_PORT` and adds nothing else.
 
 #### 5. Tests (Jest, co-located)
 
-* **Mock provider:**
+- **Mock provider:**
+  - Determinism (same input gives the same output).
 
-  * Determinism (same input gives the same output).
+  - Each rule, with empty and null fields, boundary similarity values, and an empty corpus.
 
-  * Each rule, with empty and null fields, boundary similarity values, and an empty corpus.
+- **BYOK provider with a fake `AI_FETCH`:**
+  - Happy path for each of the 3 vendors.
 
-* **BYOK provider with a fake `AI_FETCH`:**
+  - Request shape, with the key in a header and not in the URL.
 
-  * Happy path for each of the 3 vendors.
+  - Fallback on 401, 429, network failure and malformed JSON, each with a toast.
 
-  * Request shape, with the key in a header and not in the URL.
+- **Config store:**
+  - Provider switching.
 
-  * Fallback on 401, 429, network failure and malformed JSON, each with a toast.
+  - `sessionStorage` isolation: `localStorage` is never touched and the key never appears in `localStorage`.
 
-* **Config store:**
+  - Clear, corrupt storage and masking.
 
-  * Provider switching.
+- **Delegating port:**
+  - Zero fetch calls in mock mode.
 
-  * `sessionStorage` isolation: `localStorage` is never touched and the key never appears in `localStorage`.
+  - It switches live when the store changes.
 
-  * Clear, corrupt storage and masking.
-
-* **Delegating port:**
-
-  * Zero fetch calls in mock mode.
-
-  * It switches live when the store changes.
-
-* Modal, toast host and header badge component specs, plus a shell wiring spec.
+- Modal, toast host and header badge component specs, plus a shell wiring spec.
 
 #### 6. Commits (small, conventional)
 
@@ -1300,35 +1260,34 @@ One small edge case to include: if `mode === 'byok'` is selected when `!hasKey` 
 
 #### What exists now
 
-* **Contracts:** `AiProviderMode`, `AiProviderConfig` and `AiOperationsPort` are in `libs/shared/domain`, and `AiMetadataSuggestion` is whole-record. The old `AiProvider` class and its spec are gone, and `CLAUDE.md` is updated.
+- **Contracts:** `AiProviderMode`, `AiProviderConfig` and `AiOperationsPort` are in `libs/shared/domain`, and `AiMetadataSuggestion` is whole-record. The old `AiProvider` class and its spec are gone, and `CLAUDE.md` is updated.
 
-* **Mock provider:** `MockAiOperationsProvider` is deterministic and makes no network calls. It generates metadata and runs rule-based checks for missing fields, synopsis/genre mismatch, age rating, spoilers and description similarity.
+- **Mock provider:** `MockAiOperationsProvider` is deterministic and makes no network calls. It generates metadata and runs rule-based checks for missing fields, synopsis/genre mismatch, age rating, spoilers and description similarity.
 
-* **BYOK provider:** `ByokAiOperationsProvider` handles Anthropic, OpenAI and Gemini over an injectable `AI_FETCH`.
+- **BYOK provider:** `ByokAiOperationsProvider` handles Anthropic, OpenAI and Gemini over an injectable `AI_FETCH`.
+  - The key goes only in a header: `x-api-key` for Anthropic, `Authorization` for OpenAI and `x-goog-api-key` for Gemini. Anthropic also gets the `anthropic-dangerous-direct-browser-access: true` header.
 
-  * The key goes only in a header: `x-api-key` for Anthropic, `Authorization` for OpenAI and `x-goog-api-key` for Gemini. Anthropic also gets the `anthropic-dangerous-direct-browser-access: true` header.
+  - A bad key, rate limit, server error, offline, timeout or unusable reply all fall back to the mock with a warning toast. The toast never contains key material.
 
-  * A bad key, rate limit, server error, offline, timeout or unusable reply all fall back to the mock with a warning toast. The toast never contains key material.
+- **Port:** `AI_OPERATIONS_PORT` reads `AiConfigStore` on every call, so switching mode takes effect immediately. If `byok` is selected with no key, it sends no request and falls back to the mock with a warning, as you asked.
 
-* **Port:** `AI_OPERATIONS_PORT` reads `AiConfigStore` on every call, so switching mode takes effect immediately. If `byok` is selected with no key, it sends no request and falls back to the mock with a warning, as you asked.
+- **Config store:** `AiConfigStore` keeps the key in `sessionStorage` only. Saving a key activates `byok`, switching to `mock` keeps the key, and clearing the key forces `mock`.
 
-* **Config store:** `AiConfigStore` keeps the key in `sessionStorage` only. Saving a key activates `byok`, switching to `mock` keeps the key, and clearing the key forces `mock`.
+- **UI:** The header shows an `AI: Local Smart Mock` / `AI: Live BYOK` badge. It opens a settings modal with a masked key field, a show/hide toggle and a Clear key button. The modal states the session-only storage and the browser exposure. Toasts render in a live-region host in the shell.
 
-* **UI:** The header shows an `AI: Local Smart Mock` / `AI: Live BYOK` badge. It opens a settings modal with a masked key field, a show/hide toggle and a Clear key button. The modal states the session-only storage and the browser exposure. Toasts render in a live-region host in the shell.
-
-* **Tests:** they cover provider switching, `sessionStorage` isolation (the key never reaches `localStorage` or the console), fallback on each failure kind, the three vendors' request shapes, and zero fetch calls in mock mode.
+- **Tests:** they cover provider switching, `sessionStorage` isolation (the key never reaches `localStorage` or the console), fallback on each failure kind, the three vendors' request shapes, and zero fetch calls in mock mode.
 
 #### Things to know
 
-* Default models are unverified for OpenAI and Gemini. My searches couldn't confirm current model IDs, so I used `gpt-4o-mini` and `gemini-2.5-flash`, which may be out of date. The Anthropic default is `claude-haiku-5-5`. Check `AI_DEFAULT_MODELS` in `ai-config.store.ts`, or set a model in the modal.
+- Default models are unverified for OpenAI and Gemini. My searches couldn't confirm current model IDs, so I used `gpt-4o-mini` and `gemini-2.5-flash`, which may be out of date. The Anthropic default is `claude-haiku-5-5`. Check `AI_DEFAULT_MODELS` in `ai-config.store.ts`, or set a model in the modal.
 
-* Gemini JSON mode is lighter than the other two. It asks for JSON via `responseMimeType` with the schema in the prompt, rather than enforcing a schema. The reply is still validated and falls back on any mismatch.
+- Gemini JSON mode is lighter than the other two. It asks for JSON via `responseMimeType` with the schema in the prompt, rather than enforcing a schema. The reply is still validated and falls back on any mismatch.
 
-* Binding: `AI_OPERATIONS_PORT` is provided at root, so `app.config.ts` needed no change.
+- Binding: `AI_OPERATIONS_PORT` is provided at root, so `app.config.ts` needed no change.
 
-* The AI Studio page is still a placeholder. Nothing calls the port from a feature yet.
+- The AI Studio page is still a placeholder. Nothing calls the port from a feature yet.
 
-* One small extra change: I made the mock provider tolerate items with a missing title, since corrupt stored data could otherwise crash it.
+- One small extra change: I made the mock provider tolerate items with a missing title, since corrupt stored data could otherwise crash it.
 
 ### Follow-Up Correction — Empty API Key Reveal Toggle
 
@@ -1350,43 +1309,38 @@ Here's the plan. One part of your request contradicts another, so I need a decis
 
 The conflict: your numbered items say the saved key "cannot be re-displayed", and the toggle is disabled when the input is empty. The closing sentence says Show/Hide should reveal the saved key when one exists. The modal can only reveal what it holds, and by design it holds only `maskedKey` (`••••1234`). Revealing the saved key means passing it into the UI component and into the DOM. That reverses the approved design, where the UI never receives the key.
 
-* **Plan A (recommended, matches your numbered items):**
+- **Plan A (recommended, matches your numbered items):**
+  - Edit `ai-settings-modal.ts`:
+    - Add `canReveal = computed(() => draftKey().trim().length > 0)`.
 
-  * Edit `ai-settings-modal.ts`:
+    - Make `reveal` reset to hidden on close, save and clear.
 
-    * Add `canReveal = computed(() => draftKey().trim().length > 0)`.
+    - Reset it when `canReveal` becomes false, so clearing the text re-hides it.
 
-    * Make `reveal` reset to hidden on close, save and clear.
+  - Edit `ai-settings-modal.html`:
+    - Bind `[disabled]="!canReveal()"` on the Show/Hide button.
 
-    * Reset it when `canReveal` becomes false, so clearing the text re-hides it.
+    - Replace the current hint with a helper note shown when `hasKey() && !canReveal()`. It says the key is stored for this tab session (`maskedKey()`) and can't be re-displayed, and tells the user to enter a new key to overwrite it or click Clear key.
 
-  * Edit `ai-settings-modal.html`:
+  - Edit `ai-settings-modal.scss`: add a muted `:disabled` style using tokens only.
 
-    * Bind `[disabled]="!canReveal()"` on the Show/Hide button.
+  - Edit `ai-settings-modal.spec.ts`:
+    - The toggle is disabled when the input is empty and enabled after typing.
 
-    * Replace the current hint with a helper note shown when `hasKey() && !canReveal()`. It says the key is stored for this tab session (`maskedKey()`) and can't be re-displayed, and tells the user to enter a new key to overwrite it or click Clear key.
+    - Reveal resets after save, clear and close, and when the input is emptied.
 
-  * Edit `ai-settings-modal.scss`: add a muted `:disabled` style using tokens only.
+    - The helper note appears only when `hasKey` and the input is empty.
 
-  * Edit `ai-settings-modal.spec.ts`:
+    - The saved key is never in the DOM.
 
-    * The toggle is disabled when the input is empty and enabled after typing.
+  - Run `nx test ui` and `nx lint ui`, then commit `fix(ui): disable reveal toggle when api key input is empty`.
 
-    * Reveal resets after save, clear and close, and when the input is emptied.
+- **Plan B (shows the saved key):**
+  - Add an `apiKey` input to the modal, and have `AppShell` read it from `AiConfigStore.getApiKey()`.
 
-    * The helper note appears only when `hasKey` and the input is empty.
+  - Show/Hide would then reveal the stored value.
 
-    * The saved key is never in the DOM.
-
-  * Run `nx test ui` and `nx lint ui`, then commit `fix(ui): disable reveal toggle when api key input is empty`.
-
-* **Plan B (shows the saved key):**
-
-  * Add an `apiKey` input to the modal, and have `AppShell` read it from `AiConfigStore.getApiKey()`.
-
-  * Show/Hide would then reveal the stored value.
-
-  * The key would sit in Angular state and DOM attributes for as long as the modal is open. That conflicts with the "never echo key values" rule in `CLAUDE.md §5` and with the "cannot be re-displayed" note you asked for in item 2.
+  - The key would sit in Angular state and DOM attributes for as long as the modal is open. That conflicts with the "never echo key values" rule in `CLAUDE.md §5` and with the "cannot be re-displayed" note you asked for in item 2.
 
 Approve to proceed with Plan A, or tell me if you want Plan B instead?
 
@@ -1398,15 +1352,15 @@ Approved — proceed with Plan A. Keeping the saved key out of Angular component
 
 The Show/Hide toggle is now disabled while the key input is empty, and the helper note is in. `nx test ui` and `nx lint ui` both passed. I committed it as `f21715c fix(ui): disable reveal toggle when api key input is empty`. I didn't open the modal in a browser. I also didn't re-run the `ops-console` tests: the command was in the same run as the commit and printed nothing, and the modal's inputs and outputs are unchanged.
 
-* **Toggle:** it is disabled and muted (50% opacity, muted text colour) whenever the trimmed input is empty. That includes the state right after saving, because the stored key is never passed back into the field.
+- **Toggle:** it is disabled and muted (50% opacity, muted text colour) whenever the trimmed input is empty. That includes the state right after saving, because the stored key is never passed back into the field.
 
-* **Reset to hidden:** the field goes back to `password` on Save, Clear key, Close, Esc or backdrop close, reopening the modal, and when the text is emptied. Typing again after emptying starts hidden too.
+- **Reset to hidden:** the field goes back to `password` on Save, Clear key, Close, Esc or backdrop close, reopening the modal, and when the text is emptied. Typing again after emptying starts hidden too.
 
-* **Helper note:** it shows when a key is stored and the input is empty. It reads `"Stored for this tab session (••••1234). It cannot be re-displayed: enter a new key to overwrite it, or click Clear key."` It disappears once you type.
+- **Helper note:** it shows when a key is stored and the input is empty. It reads `"Stored for this tab session (••••1234). It cannot be re-displayed: enter a new key to overwrite it, or click Clear key."` It disappears once you type.
 
-* **Tests:** I added a "reveal toggle" group and a "stored-key helper note" group. They cover enabled and disabled states, a blank-only input, a stored key with an empty input, each reset path, and the note's visibility.
+- **Tests:** I added a "reveal toggle" group and a "stored-key helper note" group. They cover enabled and disabled states, a blank-only input, a stored key with an empty input, each reset path, and the note's visibility.
 
-* **Existing spec:** the old reveal test clicked Show on an empty field, so it now types a key first.
+- **Existing spec:** the old reveal test clicked Show on an empty field, so it now types a key first.
 
 Show/Hide still reveals only what you've typed in this session. After a save, the stored key can't be displayed again. Per Plan A, the UI never receives it, so you replace or clear it instead
 
@@ -1417,14 +1371,13 @@ Show/Hide still reveals only what you've typed in this session. After a save, th
 Scope: `libs/feature/ai-studio` + `libs/shared/ui`. Consume `AI_OPERATIONS_PORT` (from Phase 6) to build the AI Metadata Generation workflow inside the Media Editor:
 
 1. Build `AiMetadataPanelComponent`:
+   - Input: Title + brief seed notes + tone selector, plus an indicator of active AI mode (`Smart Mock` or `Live BYOK`).
 
-   * Input: Title + brief seed notes + tone selector, plus an indicator of active AI mode (`Smart Mock` or `Live BYOK`).
+   - Execution: Calls `aiPort.generateMetadata(...)` with loading skeleton state and error/fallback notification support.
 
-   * Execution: Calls `aiPort.generateMetadata(...)` with loading skeleton state and error/fallback notification support.
+   - Output: Side-by-side field comparison (Current vs. AI Suggested) for Short Synopsis, Long Synopsis, Genres, Subgenres, Tags, Keywords, Content Highlights, and Age Rating.
 
-   * Output: Side-by-side field comparison (Current vs. AI Suggested) for Short Synopsis, Long Synopsis, Genres, Subgenres, Tags, Keywords, Content Highlights, and Age Rating.
-
-   * Granular editorial control: Individual **Accept**, **Inline Edit**, or **Reject** toggles per field, plus "Apply Selected to Draft".
+   - Granular editorial control: Individual **Accept**, **Inline Edit**, or **Reject** toggles per field, plus "Apply Selected to Draft".
 
 2. Write unit tests verifying partial field acceptance, inline editing before apply, loading/fallback states, and preservation of unaccepted form controls.
 
@@ -1438,107 +1391,99 @@ Here is the plan and the diff state model. Two boundary problems need your decis
 
 The Media Editor drawer is in `libs/feature/catalogue`, and `@nx/enforce-module-boundaries` bans feature→feature imports. So `catalogue` can't import a component from `ai-studio`.
 
-* **Option A (recommended):**
+- **Option A (recommended):**
+  - `UiAiMetadataPanelComponent` goes in `libs/shared/ui` as a presentational component.
 
-  * `UiAiMetadataPanelComponent` goes in `libs/shared/ui` as a presentational component.
+  - `MediaEditorDrawer` (smart) injects `AI_OPERATIONS_PORT`, calls `generateMetadata`, and feeds the panel.
 
-  * `MediaEditorDrawer` (smart) injects `AI_OPERATIONS_PORT`, calls `generateMetadata`, and feeds the panel.
+  - `ai-studio` reuses the same panel through its own thin container. That's out of scope here, so I'd leave it for later.
 
-  * `ai-studio` reuses the same panel through its own thin container. That's out of scope here, so I'd leave it for later.
+- **Option B:**
+  - The smart `AiMetadataPanel` goes in `libs/feature/ai-studio`, as your scope says.
 
-* **Option B:**
+  - It is hosted on the AI Studio page, where you pick an item and apply the patch through the repository with permission checks.
 
-  * The smart `AiMetadataPanel` goes in `libs/feature/ai-studio`, as your scope says.
-
-  * It is hosted on the AI Studio page, where you pick an item and apply the patch through the repository with permission checks.
-
-  * It can't be embedded in the Media Editor without a boundary change.
+  - It can't be embedded in the Media Editor without a boundary change.
 
 #### Decision 2: two small additive contract changes in `libs/shared/domain`
 
-* **Tone:** `MetadataSeedInput` gets an optional `tone`. The mock provider shapes its phrasing with it, and BYOK adds it to the prompt.
+- **Tone:** `MetadataSeedInput` gets an optional `tone`. The mock provider shapes its phrasing with it, and BYOK adds it to the prompt.
 
-* **Fallback signal:**
+- **Fallback signal:**
+  - `AiMetadataSuggestion` gets an optional `source: 'mock' | 'byok'`, set by each provider.
 
-  * `AiMetadataSuggestion` gets an optional `source: 'mock' | 'byok'`, set by each provider.
+  - Today a BYOK fallback only raises a global toast, so the panel can't tell which provider answered.
 
-  * Today a BYOK fallback only raises a global toast, so the panel can't tell which provider answered.
-
-  * With `source`, the panel can show `"Live BYOK unavailable, used local mock"` next to the result.
+  - With `source`, the panel can show `"Live BYOK unavailable, used local mock"` next to the result.
 
 #### Diff state model (pure, in `libs/shared/domain/src/lib/ai-metadata-diff.ts`, no Angular)
 
-* `AI_METADATA_FIELDS`: the eight fields, each with a label and a kind of `text`, `list` or `rating`.
+- `AI_METADATA_FIELDS`: the eight fields, each with a label and a kind of `text`, `list` or `rating`.
+  - They are `shortSynopsis`, `longSynopsis`, `genres`, `subgenres`, `tags`, `keywords`, `highlights` and `ageRating`.
 
-  * They are `shortSynopsis`, `longSynopsis`, `genres`, `subgenres`, `tags`, `keywords`, `highlights` and `ageRating`.
+- `FieldDecision = { status: 'pending' | 'accepted' | 'edited' | 'rejected'; edited?: MetadataFieldValue }`.
 
-* `FieldDecision = { status: 'pending' | 'accepted' | 'edited' | 'rejected'; edited?: MetadataFieldValue }`.
+- `buildDiff(current, suggestion): FieldDiff[]`, where `FieldDiff = { field, current, suggested, changed }`. A field with no change is shown as `"no change"` and can't be accepted.
 
-* `buildDiff(current, suggestion): FieldDiff[]`, where `FieldDiff = { field, current, suggested, changed }`. A field with no change is shown as `"no change"` and can't be accepted.
+- `resolvePatch(diffs, decisions): Partial<MetadataPatch>`.
+  - It includes only `accepted` fields, using the suggested value, and `edited` fields, using the edited value after trim and dedupe.
 
-* `resolvePatch(diffs, decisions): Partial<MetadataPatch>`.
-
-  * It includes only `accepted` fields, using the suggested value, and `edited` fields, using the edited value after trim and dedupe.
-
-  * `pending` and `rejected` fields are omitted, so the form keeps its existing controls.
+  - `pending` and `rejected` fields are omitted, so the form keeps its existing controls.
 
 #### Component structure
 
-* **`libs/shared/ui/ai-metadata-panel/` (`UiAiMetadataPanelComponent`, `ops-ai-metadata-panel`):**
+- **`libs/shared/ui/ai-metadata-panel/` (`UiAiMetadataPanelComponent`, `ops-ai-metadata-panel`):**
+  - Inputs: `current`, `title`, `mode` (badge reads `Smart Mock` or `Live BYOK`), `status` (`idle | loading | ready | error`), `suggestion`, `errorMessage`.
 
-  * Inputs: `current`, `title`, `mode` (badge reads `Smart Mock` or `Live BYOK`), `status` (`idle | loading | ready | error`), `suggestion`, `errorMessage`.
+  - Outputs: `generate({ notes, tone })` and `applied(patch)`.
 
-  * Outputs: `generate({ notes, tone })` and `applied(patch)`.
+  - Internal signals: `notes`, `tone`, `decisions` (a record of `FieldDecision`).
 
-  * Internal signals: `notes`, `tone`, `decisions` (a record of `FieldDecision`).
+  - Computed: `diffs`, `selectedCount`, `patch`.
 
-  * Computed: `diffs`, `selectedCount`, `patch`.
+  - Seed form: `title` (read-only), seed notes and a tone select.
 
-  * Seed form: `title` (read-only), seed notes and a tone select.
+  - Loading: a skeleton shown while `status` is `loading`.
 
-  * Loading: a skeleton shown while `status` is `loading`.
+  - Result: an eight-row Current vs AI Suggested table. Each row has Accept, Edit and Reject. Edit opens an inline textarea (one item per line for lists) or an age-rating select, with a confirm and a cancel. The decisions reset when a new suggestion arrives.
 
-  * Result: an eight-row Current vs AI Suggested table. Each row has Accept, Edit and Reject. Edit opens an inline textarea (one item per line for lists) or an age-rating select, with a confirm and a cancel. The decisions reset when a new suggestion arrives.
+  - Footer: `Apply selected to draft (n)`, disabled when `n` is 0, plus the rationale, confidence and the fallback note from `source`.
 
-  * Footer: `Apply selected to draft (n)`, disabled when `n` is 0, plus the rationale, confidence and the fallback note from `source`.
+- **`MediaEditorDrawer` (Option A):**
+  - Adds a collapsible "AI metadata" section above the form, shown only for editable items.
 
-* **`MediaEditorDrawer` (Option A):**
+  - It calls the port inside a `try/catch` and sets `status`.
 
-  * Adds a collapsible "AI metadata" section above the form, shown only for editable items.
+  - On `applied`, it calls `form.patchValue(patch)` with `markAsDirty` on only the patched controls, then re-runs `applyTypeRules`.
 
-  * It calls the port inside a `try/catch` and sets `status`.
-
-  * On `applied`, it calls `form.patchValue(patch)` with `markAsDirty` on only the patched controls, then re-runs `applyTypeRules`.
-
-  * Saving still goes through the repository permission checks. Nothing is auto-saved.
+  - Saving still goes through the repository permission checks. Nothing is auto-saved.
 
 #### Tests
 
-* `ai-metadata-diff.spec.ts`: unchanged fields, empty and null lists, dedupe and trim on edits, and patches that omit pending and rejected fields.
+- `ai-metadata-diff.spec.ts`: unchanged fields, empty and null lists, dedupe and trim on edits, and patches that omit pending and rejected fields.
 
-* `UiAiMetadataPanelComponent` spec:
+- `UiAiMetadataPanelComponent` spec:
+  - Partial acceptance: accept two fields, reject one, leave the rest pending, and the emitted patch has only the accepted ones.
 
-  * Partial acceptance: accept two fields, reject one, leave the rest pending, and the emitted patch has only the accepted ones.
+  - Inline edit before apply: the edited value is applied, and cancelling keeps the original.
 
-  * Inline edit before apply: the edited value is applied, and cancelling keeps the original.
+  - Loading skeleton, error and fallback notes, and the mode badge for both modes.
 
-  * Loading skeleton, error and fallback notes, and the mode badge for both modes.
+  - A new suggestion resets the decisions, and Apply is disabled with nothing selected.
 
-  * A new suggestion resets the decisions, and Apply is disabled with nothing selected.
+- Drawer spec: a partial apply patches only the chosen controls and leaves the others, plus dirtiness, untouched. A port failure shows the error and leaves the form alone. The port is a test double, and no network is used.
 
-* Drawer spec: a partial apply patches only the chosen controls and leaves the others, plus dirtiness, untouched. A port failure shows the error and leaves the form alone. The port is a test double, and no network is used.
-
-* Provider specs: `source` is set, and `tone` changes the mock output deterministically.
+- Provider specs: `source` is set, and `tone` changes the mock output deterministically.
 
 #### Commits (after `nx test` and `nx lint` pass on all projects)
 
-* `feat(domain): add metadata diff model, tone and source`
+- `feat(domain): add metadata diff model, tone and source`
 
-* `feat(data-access): honour tone and report source in AI providers`
+- `feat(data-access): honour tone and report source in AI providers`
 
-* `feat(ui): add AI metadata panel`
+- `feat(ui): add AI metadata panel`
 
-* `feat(catalogue): host AI metadata panel in the media editor`
+- `feat(catalogue): host AI metadata panel in the media editor`
 
 Approve to proceed? Please also say whether you want Option A or Option B for Decision 1, and whether Decision 2 is acceptable.
 
@@ -1558,37 +1503,37 @@ Proceed once tests and lint pass across all workspace projects.
 
 #### What it does
 
-* **Where:** in `MediaEditorDrawer`, a "Suggest metadata with AI" toggle opens `UiAiMetadataPanelComponent`. It is hidden when the item is read-only for the user's role.
+- **Where:** in `MediaEditorDrawer`, a "Suggest metadata with AI" toggle opens `UiAiMetadataPanelComponent`. It is hidden when the item is read-only for the user's role.
 
-* **Seed form:** it shows the title, seed notes and a tone selector, plus a `Smart Mock` / `Live BYOK` badge.
+- **Seed form:** it shows the title, seed notes and a tone selector, plus a `Smart Mock` / `Live BYOK` badge.
 
-* **Generate:** it calls `AI_OPERATIONS_PORT.generateMetadata`. While it runs, the panel shows a skeleton, and a failure shows an inline error.
+- **Generate:** it calls `AI_OPERATIONS_PORT.generateMetadata`. While it runs, the panel shows a skeleton, and a failure shows an inline error.
 
-* **Comparison:** an eight-field table of Current vs AI suggested, with per-row Accept, Inline Edit and Reject. The header has "Accept all changed" and "Reset", and the footer has `Apply selected to draft (n)`.
+- **Comparison:** an eight-field table of Current vs AI suggested, with per-row Accept, Inline Edit and Reject. The header has "Accept all changed" and "Reset", and the footer has `Apply selected to draft (n)`.
 
-* **Apply:** only accepted or edited fields are written to the form, and only those controls become dirty. It doesn't save.
+- **Apply:** only accepted or edited fields are written to the form, and only those controls become dirty. It doesn't save.
 
-* **Reset:** the drawer clears the panel's status and suggestion whenever the item changes or the drawer closes. A slow reply for a previous title is discarded, as you asked.
+- **Reset:** the drawer clears the panel's status and suggestion whenever the item changes or the drawer closes. A slow reply for a previous title is discarded, as you asked.
 
-* **Fallback:** if you chose Live BYOK but the mock answered, a note says so, using the new `source` field. The existing warning toast still fires too.
+- **Fallback:** if you chose Live BYOK but the mock answered, a note says so, using the new `source` field. The existing warning toast still fires too.
 
 #### Four behaviours you didn't specify
 
-* "Accept all changed" keeps any field you have already edited by hand. It overrides earlier rejections.
+- "Accept all changed" keeps any field you have already edited by hand. It overrides earlier rejections.
 
-* List items containing commas get the commas changed to `;` when applied. The form stores lists as comma-separated text, so a comma would split one item into two on save. The mock's duration highlight (`"Running 90 minutes, it is paced…"`) hit this.
+- List items containing commas get the commas changed to `;` when applied. The form stores lists as comma-separated text, so a comma would split one item into two on save. The mock's duration highlight (`"Running 90 minutes, it is paced…"`) hit this.
 
-* If an AI age rating isn't one of the catalogue ratings (`G`, `PG`, `PG-13`, `R`, `TV-MA`), that field is skipped and a notice says so. The rating select would otherwise show blank.
+- If an AI age rating isn't one of the catalogue ratings (`G`, `PG`, `PG-13`, `R`, `TV-MA`), that field is skipped and a notice says so. The rating select would otherwise show blank.
 
-* Errors show a fixed message, not the thrown error, so vendor error text can't leak into the UI. There is a test for this.
+- Errors show a fixed message, not the thrown error, so vendor error text can't leak into the UI. There is a test for this.
 
 #### Notes
 
-* Collapsing the panel discards its pending Accept/Edit/Reject choices. The generated suggestion stays in the drawer, so reopening shows it again with fresh decisions.
+- Collapsing the panel discards its pending Accept/Edit/Reject choices. The generated suggestion stays in the drawer, so reopening shows it again with fresh decisions.
 
-* `ai-studio` is unchanged, as agreed with Option A. It can reuse the same UI panel later through its own thin container.
+- `ai-studio` is unchanged, as agreed with Option A. It can reuse the same UI panel later through its own thin container.
 
-* The OpenAI and Gemini default model IDs are still unverified, as before.
+- The OpenAI and Gemini default model IDs are still unverified, as before.
 
 ### Follow-Up Correction — BYOK Timeout & Default Gemini Model
 
@@ -1606,19 +1551,18 @@ Update any affected unit tests in `libs/shared/data-access`, run `nx test data-a
 
 Plan (`CLAUDE.md §6` asks for one before any code):
 
-* `byok-ai-operations.provider.ts:24`: change `AI_REQUEST_TIMEOUT_MS` from `20_000` to `30_000`. The `AbortController` timer at line 270 already reads this constant, so nothing else changes.
+- `byok-ai-operations.provider.ts:24`: change `AI_REQUEST_TIMEOUT_MS` from `20_000` to `30_000`. The `AbortController` timer at line 270 already reads this constant, so nothing else changes.
 
-* `ai-config.store.ts:17`: change `AI_DEFAULT_MODELS.gemini` from `'gemini-2.5-flash'` to `'gemini-3.8-flash'`.
+- `ai-config.store.ts:17`: change `AI_DEFAULT_MODELS.gemini` from `'gemini-2.5-flash'` to `'gemini-3.8-flash'`.
 
-* Tests: no test edits should be needed.
+- Tests: no test edits should be needed.
+  - The timeout test advances fake timers by the exported constant, so it follows the new value.
 
-  * The timeout test advances fake timers by the exported constant, so it follows the new value.
+  - Nothing hardcodes the Gemini default.
 
-  * Nothing hardcodes the Gemini default.
+  - I'll still run the specs and fix anything that fails.
 
-  * I'll still run the specs and fix anything that fails.
-
-* Verify and commit: run `nx test data-access` and `nx lint data-access`, then commit `fix(data-access): increase BYOK timeout to 30s and update default Gemini model`.
+- Verify and commit: run `nx test data-access` and `nx lint data-access`, then commit `fix(data-access): increase BYOK timeout to 30s and update default Gemini model`.
 
 Gemini model ID: I can't confirm that `gemini-3.8-flash` exists. My earlier searches couldn't verify current Gemini model IDs. If the ID is wrong, Gemini calls return a 400 or 404 and fall back to the mock with a warning toast. The model field in the settings modal overrides the default.
 
@@ -1635,16 +1579,15 @@ Approved — proceed with changing `AI_REQUEST_TIMEOUT_MS` to `30_000` and updat
 Scope: `libs/feature/ai-studio` + `libs/shared/data-access`. Wire `aiPort.evaluateQuality(item, corpus)` across both `MockAiOperationsProvider` and `ByokAiOperationsProvider`, and build the Quality Evaluation UI:
 
 1. **5-Dimension Quality Evaluation (`readinessScore` 0-100):**
+   - Completeness check (missing synopses, tags, highlights, age rating, or empty episodes).
 
-   * Completeness check (missing synopses, tags, highlights, age rating, or empty episodes).
+   - Copy quality check (too short, repetitive phrasing, passive/weak hooks).
 
-   * Copy quality check (too short, repetitive phrasing, passive/weak hooks).
+   - Cross-field consistency check (e.g., Horror/Crime violence keywords paired with `G`/`PG` rating, or Comedy paired with dark thriller synopsis).
 
-   * Cross-field consistency check (e.g., Horror/Crime violence keywords paired with `G`/`PG` rating, or Comedy paired with dark thriller synopsis).
+   - Spoiler detection (flags plot-twist/ending phrases like `"dies at the end"`, `"revealed to be the killer"`, `"final betrayal"`).
 
-   * Spoiler detection (flags plot-twist/ending phrases like `"dies at the end"`, `"revealed to be the killer"`, `"final betrayal"`).
-
-   * Duplicate/similarity check (Jaccard/cosine token similarity against all other items in `CatalogueRepositoryService`).
+   - Duplicate/similarity check (Jaccard/cosine token similarity against all other items in `CatalogueRepositoryService`).
 
 2. **`QualityReportDrawerComponent`:** Displays `UiScoreRingComponent`, categorized issue cards with plain-English explanations, and a **"Review & Apply Recommended Fix"** button per issue that previews and patches the corrected metadata.
 
@@ -1658,131 +1601,126 @@ Here is the scoring rubric, the issue schema and the plan. Most of the checks al
 
 #### Scoring rubric (pure, in `libs/shared/domain/src/lib/quality-rubric.ts`, used by both providers)
 
-* **Dimension score:** each dimension scores 100 minus its issue penalties, floored at 0. Penalties are `HIGH` 40, `MEDIUM` 20, `LOW` 10.
+- **Dimension score:** each dimension scores 100 minus its issue penalties, floored at 0. Penalties are `HIGH` 40, `MEDIUM` 20, `LOW` 10.
 
-* **Overall score:** the weighted average of the dimension scores, rounded to 0–100.
+- **Overall score:** the weighted average of the dimension scores, rounded to 0–100.
+  - Completeness is 30%.
 
-  * Completeness is 30%.
+  - Copy quality is 20%.
 
-  * Copy quality is 20%.
+  - Consistency is 20%.
 
-  * Consistency is 20%.
+  - Spoilers are 15%.
 
-  * Spoilers are 15%.
+  - Similarity is 15%.
 
-  * Similarity is 15%.
+- **BYOK scoring:** the model only proposes issues and fixes. The client computes the scores with the same function, so the two modes are comparable and the model can't inflate a score.
 
-* **BYOK scoring:** the model only proposes issues and fixes. The client computes the scores with the same function, so the two modes are comparable and the model can't inflate a score.
-
-| Dimension | Checks | Severity | 
-| ----- | ----- | ----- | 
-| **Completeness** | Missing short or long synopsis, genres, age rating, tags, keywords or highlights; empty episode titles or synopses; a series with no seasons or a movie with no duration | `HIGH` for short synopsis, genres, rating and seasons; `MEDIUM` for long synopsis, keywords, episodes and duration; `LOW` for tags and highlights | 
-| **Copy quality (new)** | Short synopsis under 40 characters or long synopsis under 120; repeated sentences or words; passive or weak openers (`"This is a story about…"`, `"is being followed by"`) | `LOW` to `MEDIUM` | 
-| **Consistency** | Violence cues on a G/PG rating (Horror, Crime, Thriller); family-only genres rated R or above; Comedy paired with dark thriller cues; synopsis genre not among the assigned genres | `HIGH` for rating, `MEDIUM` for genre | 
-| **Spoilers** | I'll extend the current pattern list (`"dies at the end"`, `"revealed to be the killer"`, `"final betrayal"`, `"turns out to be"`, `"the twist is"`) | `MEDIUM` | 
-| **Similarity** | Jaccard token similarity against every other item in the catalogue. 0.6 or higher is `MEDIUM` and 0.8 or higher is `HIGH`, as now. | `MEDIUM` or `HIGH` | 
+| Dimension              | Checks                                                                                                                                                                             | Severity                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Completeness**       | Missing short or long synopsis, genres, age rating, tags, keywords or highlights; empty episode titles or synopses; a series with no seasons or a movie with no duration           | `HIGH` for short synopsis, genres, rating and seasons; `MEDIUM` for long synopsis, keywords, episodes and duration; `LOW` for tags and highlights |
+| **Copy quality (new)** | Short synopsis under 40 characters or long synopsis under 120; repeated sentences or words; passive or weak openers (`"This is a story about…"`, `"is being followed by"`)         | `LOW` to `MEDIUM`                                                                                                                                 |
+| **Consistency**        | Violence cues on a G/PG rating (Horror, Crime, Thriller); family-only genres rated R or above; Comedy paired with dark thriller cues; synopsis genre not among the assigned genres | `HIGH` for rating, `MEDIUM` for genre                                                                                                             |
+| **Spoilers**           | I'll extend the current pattern list (`"dies at the end"`, `"revealed to be the killer"`, `"final betrayal"`, `"turns out to be"`, `"the twist is"`)                               | `MEDIUM`                                                                                                                                          |
+| **Similarity**         | Jaccard token similarity against every other item in the catalogue. 0.6 or higher is `MEDIUM` and 0.8 or higher is `HIGH`, as now.                                                 | `MEDIUM` or `HIGH`                                                                                                                                |
 
 I'll keep Jaccard only, not add cosine, since it's already tested and the two behave alike on short text.
 
 #### Issue schema (`libs/shared/domain/src/lib/ai.ts`)
 
-* `QualityDimension = 'COMPLETENESS' | 'COPY' | 'CONSISTENCY' | 'SPOILER' | 'SIMILARITY'`.
+- `QualityDimension = 'COMPLETENESS' | 'COPY' | 'CONSISTENCY' | 'SPOILER' | 'SIMILARITY'`.
 
-* `QualityIssue = { id; dimension; field; severity; message; explanation }`.
+- `QualityIssue = { id; dimension; field; severity; message; explanation }`.
+  - `message` is the short label.
 
-  * `message` is the short label.
+  - `explanation` is plain English with the "why it matters".
 
-  * `explanation` is plain English with the "why it matters".
+- `RecommendedFix = { issueId; field; action; suggestedValue?: MetadataFieldValue }`. A fix with no `suggestedValue` is "manual review only".
 
-* `RecommendedFix = { issueId; field; action; suggestedValue?: MetadataFieldValue }`. A fix with no `suggestedValue` is "manual review only".
+- `DimensionScore = { dimension; score; weight }`.
 
-* `DimensionScore = { dimension; score; weight }`.
+- `AiQualityReport = { mediaId; score; dimensions: DimensionScore[]; issues; recommendedFixes }`.
 
-* `AiQualityReport = { mediaId; score; dimensions: DimensionScore[]; issues; recommendedFixes }`.
-
-* The new `id`, `dimension`, `explanation` and `dimensions` fields are required, so this is a breaking contract change. The existing mock and BYOK providers and their specs update with it.
+- The new `id`, `dimension`, `explanation` and `dimensions` fields are required, so this is a breaking contract change. The existing mock and BYOK providers and their specs update with it.
 
 #### Mock fixes (deterministic, no network)
 
-* Missing field: generated from the title and synopsis hints.
+- Missing field: generated from the title and synopsis hints.
 
-* Short copy: a regenerated synopsis.
+- Short copy: a regenerated synopsis.
 
-* Repetition: duplicate sentences removed.
+- Repetition: duplicate sentences removed.
 
-* Spoiler phrase: the sentence containing it is removed.
+- Spoiler phrase: the sentence containing it is removed.
 
-* Rating mismatch: the expected minimum rating.
+- Rating mismatch: the expected minimum rating.
 
-* Genre mismatch: the detected genres.
+- Genre mismatch: the detected genres.
 
-* Near-duplicate: a regenerated synopsis from the title.
+- Near-duplicate: a regenerated synopsis from the title.
 
-* Passive or weak hook, and empty episodes: manual review, no auto-fix.
+- Passive or weak hook, and empty episodes: manual review, no auto-fix.
 
 **BYOK:** the report schema gains `dimension`, `explanation` and an optional `suggestedValue` per fix. Responses are still validated with type guards, unknown fields are dropped, and any failure falls back to the mock with the existing toast.
 
 #### UI (`libs/feature/ai-studio`, AI Studio page replaces the placeholder)
 
-* **Page:** a dense list of catalogue items showing title, stored readiness, and the last quality score. Each row has an Evaluate button, and a "Re-evaluate all" button runs the check across the catalogue. The corpus is `CatalogueRepositoryService.mediaItems()`.
+- **Page:** a dense list of catalogue items showing title, stored readiness, and the last quality score. Each row has an Evaluate button, and a "Re-evaluate all" button runs the check across the catalogue. The corpus is `CatalogueRepositoryService.mediaItems()`.
 
-* **`QualityReportDrawer` (smart, in `ai-studio`) reuses `UiSlideDrawer` and `UiScoreRing`:**
+- **`QualityReportDrawer` (smart, in `ai-studio`) reuses `UiSlideDrawer` and `UiScoreRing`:**
+  - The overall ring with five small dimension bars.
 
-  * The overall ring with five small dimension bars.
+  - Issue cards grouped by dimension, each with a severity badge, the explanation and the field.
 
-  * Issue cards grouped by dimension, each with a severity badge, the explanation and the field.
+  - Each card has `Review & Apply Recommended Fix`. It opens an inline `Before → After` preview of the field, with `Apply fix` and `Cancel`.
 
-  * Each card has `Review & Apply Recommended Fix`. It opens an inline `Before → After` preview of the field, with `Apply fix` and `Cancel`.
+  - Apply goes through `repo.update(id, patch)`, so service-layer permissions still apply. It is disabled with a tooltip when the role can't edit that state. After applying, the item re-evaluates and the ring updates.
 
-  * Apply goes through `repo.update(id, patch)`, so service-layer permissions still apply. It is disabled with a tooltip when the role can't edit that state. After applying, the item re-evaluates and the ring updates.
+  - I'll keep the cards inline in the drawer, not in `ui`, to avoid a wrapper layer.
 
-  * I'll keep the cards inline in the drawer, not in `ui`, to avoid a wrapper layer.
-
-* **Stored readiness score:** `readinessScore` is the repository's own completeness formula, and the workflow gate (below 60) reads it. I'll keep the AI quality score advisory and separate, shown beside readiness as "AI quality". The fixes still raise readiness through the repository's normal save path.
+- **Stored readiness score:** `readinessScore` is the repository's own completeness formula, and the workflow gate (below 60) reads it. I'll keep the AI quality score advisory and separate, shown beside readiness as "AI quality". The fixes still raise readiness through the repository's normal save path.
 
 #### Tests
 
-* Domain rubric: weights sum to 100, penalty clamping, an empty issue list scores 100, and a single dimension at 0.
+- Domain rubric: weights sum to 100, penalty clamping, an empty issue list scores 100, and a single dimension at 0.
 
-* Mock evaluation:
+- Mock evaluation:
+  - Spoilers: each new phrase flagged, no false positive on benign text, and the fix removes the sentence.
 
-  * Spoilers: each new phrase flagged, no false positive on benign text, and the fix removes the sentence.
+  - Rating mismatch: violence on G/PG, family genre on R, and no flag when correct.
 
-  * Rating mismatch: violence on G/PG, family genre on R, and no flag when correct.
+  - Similarity: scoring at the 0.6 and 0.8 boundaries, self excluded, and short text skipped.
 
-  * Similarity: scoring at the 0.6 and 0.8 boundaries, self excluded, and short text skipped.
+  - Copy quality, empty episodes and the Comedy-vs-dark-thriller check.
 
-  * Copy quality, empty episodes and the Comedy-vs-dark-thriller check.
+  - Fix application: applying each fix clears its issue on re-evaluation.
 
-  * Fix application: applying each fix clears its issue on re-evaluation.
+- BYOK: the new schema, dimension scoring done client-side, a malformed reply falls back to the mock, and unknown fields are dropped.
 
-* BYOK: the new schema, dimension scoring done client-side, a malformed reply falls back to the mock, and unknown fields are dropped.
+- Drawer and page:
+  - The ring and the issue grouping.
 
-* Drawer and page:
+  - The preview shows Before and After, and Apply patches only that field through the repository.
 
-  * The ring and the issue grouping.
+  - Cancel changes nothing.
 
-  * The preview shows Before and After, and Apply patches only that field through the repository.
+  - A role without edit rights can't apply.
 
-  * Cancel changes nothing.
+  - A manual-only issue has no apply button.
 
-  * A role without edit rights can't apply.
+  - The report resets when switching item.
 
-  * A manual-only issue has no apply button.
-
-  * The report resets when switching item.
-
-  * No network calls in mock mode.
+  - No network calls in mock mode.
 
 #### Commits (after `nx test` and `nx lint` pass on all projects)
 
-* `feat(domain): add quality dimensions, issue schema and scoring rubric`
+- `feat(domain): add quality dimensions, issue schema and scoring rubric`
 
-* `feat(data-access): add copy-quality checks and fixes to mock evaluation`
+- `feat(data-access): add copy-quality checks and fixes to mock evaluation`
 
-* `feat(data-access): align BYOK quality evaluation with the rubric`
+- `feat(data-access): align BYOK quality evaluation with the rubric`
 
-* `feat(ai-studio): add quality evaluation page and report drawer`
+- `feat(ai-studio): add quality evaluation page and report drawer`
 
 Approve to proceed? If you'd rather have the AI quality score overwrite the stored `readinessScore`, tell me now. I advise against it because that would change the workflow publish gate.
 
@@ -1802,37 +1740,36 @@ Proceed once tests and lint pass across all workspace projects.
 
 #### What exists now
 
-* **Scoring:** both providers use one rubric in `libs/shared/domain`. Each dimension starts at 100 and loses 40, 20 or 10 points per `HIGH`, `MEDIUM` or `LOW` issue. The overall score is the weighted average (completeness 30, copy 20, consistency 20, spoilers 15, similarity 15). In BYOK mode the model only proposes issues and fixes. The app computes the scores, so a live reply can't set its own.
+- **Scoring:** both providers use one rubric in `libs/shared/domain`. Each dimension starts at 100 and loses 40, 20 or 10 points per `HIGH`, `MEDIUM` or `LOW` issue. The overall score is the weighted average (completeness 30, copy 20, consistency 20, spoilers 15, similarity 15). In BYOK mode the model only proposes issues and fixes. The app computes the scores, so a live reply can't set its own.
 
-* **Mock checks:** it now covers all five dimensions. The new ones are copy quality (stubs, repeated sentences or words, weak or passive openers), empty seasons and episodes, Comedy paired with a dark synopsis, and an extended list of spoiler phrases.
+- **Mock checks:** it now covers all five dimensions. The new ones are copy quality (stubs, repeated sentences or words, weak or passive openers), empty seasons and episodes, Comedy paired with a dark synopsis, and an extended list of spoiler phrases.
 
-* **Fixes:** each issue has a fix tied to it, with a value where one can be computed (generated text, removing a spoiling or repeated sentence, the expected rating, detected genres). Fixes for images, seasons, duration and weak hooks are manual only.
+- **Fixes:** each issue has a fix tied to it, with a value where one can be computed (generated text, removing a spoiling or repeated sentence, the expected rating, detected genres). Fixes for images, seasons, duration and weak hooks are manual only.
 
-* **Report source:** `AiQualityReport.source` is set by both providers, as you asked.
+- **Report source:** `AiQualityReport.source` is set by both providers, as you asked.
 
-* **AI Studio page:** a table of all titles with stored readiness and the last AI quality score, plus a "Check all titles" button.
+- **AI Studio page:** a table of all titles with stored readiness and the last AI quality score, plus a "Check all titles" button.
 
-* **Report drawer:**
+- **Report drawer:**
+  - Contents: the score ring, five dimension bars, issue cards grouped by dimension with plain-English explanations, and the fallback note.
 
-  * Contents: the score ring, five dimension bars, issue cards grouped by dimension with plain-English explanations, and the fallback note.
+  - Fix flow: `Review & Apply Recommended Fix` shows a `Before → After` preview, then `Apply fix` writes only that field through `repo.update()`. It re-checks automatically afterwards.
 
-  * Fix flow: `Review & Apply Recommended Fix` shows a `Before → After` preview, then `Apply fix` writes only that field through `repo.update()`. It re-checks automatically afterwards.
-
-  * Stale replies: the drawer discards late replies when you switch items or close it. Evaluation failures show a fixed message with a retry button.
+  - Stale replies: the drawer discards late replies when you switch items or close it. Evaluation failures show a fixed message with a retry button.
 
 #### Things you should know
 
-* `repo.update()` does not recompute `readinessScore`. Only the editor drawer and bulk import do that, each with their own copy of the formula. So applied fixes would not have raised readiness on their own. I added `readinessScoreOf()` in domain and the drawer computes it when applying a fix. The editor drawer and bulk import still use their own copies, and I haven't unified them. I'd suggest doing that as a small follow-up.
+- `repo.update()` does not recompute `readinessScore`. Only the editor drawer and bulk import do that, each with their own copy of the formula. So applied fixes would not have raised readiness on their own. I added `readinessScoreOf()` in domain and the drawer computes it when applying a fix. The editor drawer and bulk import still use their own copies, and I haven't unified them. I'd suggest doing that as a small follow-up.
 
-* "Check all titles" sends one request per title in Live BYOK mode. The page says so when that mode is on. In mock mode it costs nothing.
+- "Check all titles" sends one request per title in Live BYOK mode. The page says so when that mode is on. In mock mode it costs nothing.
 
-* Naming: I called the drawer `QualityReportDrawer`, with no `Component` suffix, to match the feature convention (`MediaEditorDrawer`, `AiStudio`).
+- Naming: I called the drawer `QualityReportDrawer`, with no `Component` suffix, to match the feature convention (`MediaEditorDrawer`, `AiStudio`).
 
-* Similarity: I kept Jaccard only. I did not add cosine.
+- Similarity: I kept Jaccard only. I did not add cosine.
 
-* Test fixture change: the default test item's long synopsis in the mock spec got longer, so the new 120-character minimum doesn't flag it.
+- Test fixture change: the default test item's long synopsis in the mock spec got longer, so the new 120-character minimum doesn't flag it.
 
-* Gemini and OpenAI model IDs: these defaults are still unverified, as before.
+- Gemini and OpenAI model IDs: these defaults are still unverified, as before.
 
 ### Follow-Up Correction — Unifying `readinessScoreOf()` & Seed Data
 
@@ -1850,53 +1787,47 @@ Please unify `readinessScoreOf()` across the workspace so initial seed items, `C
 
 **Findings:**
 
-* `readinessScoreOf()` doesn't exist yet. The duplicated formula `Math.round((filled / 8) * 100)` is in two places:
+- `readinessScoreOf()` doesn't exist yet. The duplicated formula `Math.round((filled / 8) * 100)` is in two places:
+  - `libs/shared/data-access/.../bulk-import.ts:219`
 
-  * `libs/shared/data-access/.../bulk-import.ts:219`
+  - `libs/feature/catalogue/.../media-form.ts:201`, which `MediaEditorDrawer` goes through. The drawer only reads `it.readinessScore` at line 115.
 
-  * `libs/feature/catalogue/.../media-form.ts:201`, which `MediaEditorDrawer` goes through. The drawer only reads `it.readinessScore` at line 115.
+- Bulk import lives in `data-access`, not `libs/feature/catalogue`.
 
-* Bulk import lives in `data-access`, not `libs/feature/catalogue`.
+- The seed `build()` always sets poster and backdrop URLs, and every spec has a hardcoded score.
 
-* The seed `build()` always sets poster and backdrop URLs, and every spec has a hardcoded score.
-
-* The formula counts 8 fields: `shortSynopsis`, `longSynopsis`, `posterUrl`, `backdropUrl`, `genres`, `tags`, `keywords` and `highlights`.
+- The formula counts 8 fields: `shortSynopsis`, `longSynopsis`, `posterUrl`, `backdropUrl`, `genres`, `tags`, `keywords` and `highlights`.
 
 **Plan:**
 
-* **`libs/shared/domain`:**
+- **`libs/shared/domain`:**
+  - Add `readinessScoreOf(item: Pick<MediaItem, 'shortSynopsis'|'longSynopsis'|'posterUrl'|'backdropUrl'|'genres'|'tags'|'keywords'|'highlights'>): number` to `media-item.ts`, using the same 8-field rule. Export it from the index.
 
-  * Add `readinessScoreOf(item: Pick<MediaItem, 'shortSynopsis'|'longSynopsis'|'posterUrl'|'backdropUrl'|'genres'|'tags'|'keywords'|'highlights'>): number` to `media-item.ts`, using the same 8-field rule. Export it from the index.
+  - Add `media-item.spec.ts` covering empty, partial, full and whitespace-only fields.
 
-  * Add `media-item.spec.ts` covering empty, partial, full and whitespace-only fields.
+- **Seeds (`seed-catalogue.ts`):**
+  - Remove `score` from `SeedSpec` and compute `readinessScore: readinessScoreOf(item)` in `build()`.
 
-* **Seeds (`seed-catalogue.ts`):**
+  - Add an optional `omit?: ('poster'|'backdrop')[]` to `SeedSpec`.
 
-  * Remove `score` from `SeedSpec` and compute `readinessScore: readinessScoreOf(item)` in `build()`.
+  - Pick 2 existing `DRAFT` specs and strip their tags, keywords, highlights and poster/backdrop so they score below 60. The other seeds stay as they are, but their stored scores change because they are now computed.
 
-  * Add an optional `omit?: ('poster'|'backdrop')[]` to `SeedSpec`.
+  - Update any specs that assert the old hardcoded scores.
 
-  * Pick 2 existing `DRAFT` specs and strip their tags, keywords, highlights and poster/backdrop so they score below 60. The other seeds stay as they are, but their stored scores change because they are now computed.
+- **`CatalogueRepositoryService.update()`:**
+  - Recompute `readinessScore` from the merged item via `readinessScoreOf()`, ignoring any caller-supplied value.
 
-  * Update any specs that assert the old hardcoded scores.
+  - Add repository spec cases: the score rises or falls as fields change, a supplied score is ignored, and the gate denies publishing a low-scoring item.
 
-* **`CatalogueRepositoryService.update()`:**
+- **Duplicate formulas:**
+  - `media-form.ts` and `bulk-import.ts` call `readinessScoreOf()`. `MediaEditorDrawer` gets the recomputed score through the repo update path, so it needs no formula of its own.
 
-  * Recompute `readinessScore` from the merged item via `readinessScoreOf()`, ignoring any caller-supplied value.
+  - Adjust the related specs.
 
-  * Add repository spec cases: the score rises or falls as fields change, a supplied score is ignored, and the gate denies publishing a low-scoring item.
+- **Verify and commit:**
+  - Run `nx run-many -t test` and `nx run-many -t lint --all`, then fix any failures.
 
-* **Duplicate formulas:**
-
-  * `media-form.ts` and `bulk-import.ts` call `readinessScoreOf()`. `MediaEditorDrawer` gets the recomputed score through the repo update path, so it needs no formula of its own.
-
-  * Adjust the related specs.
-
-* **Verify and commit:**
-
-  * Run `nx run-many -t test` and `nx run-many -t lint --all`, then fix any failures.
-
-  * Commit as `refactor(domain,catalogue): unify readinessScoreOf across seeds, repo, and catalogue`, with the required `Co-Authored-By` trailer.
+  - Commit as `refactor(domain,catalogue): unify readinessScoreOf across seeds, repo, and catalogue`, with the required `Co-Authored-By` trailer.
 
 Approve to proceed?
 
@@ -1904,7 +1835,7 @@ Approve to proceed?
 
 Approved — proceed with creating `readinessScoreOf()` in `libs/shared/domain`, updating `seed-catalogue.ts`, `CatalogueRepositoryService.update()`, `bulk-import.ts`, and `media-form.ts`, and running `nx run-many -t test` and `nx run-many -t lint --all` before committing.
 
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ## Prompt 09 — Visual OTT Home Screen Configurator & Device Previewer
 
@@ -1932,99 +1863,98 @@ Present the layout state model and CDK drag-drop plan for approval.
 
 `home-layout.ts`:
 
-* `enum HomeSectionType { HERO_BANNER, CONTENT_RAIL, GRID, PROMO_BANNER }`
+- `enum HomeSectionType { HERO_BANNER, CONTENT_RAIL, GRID, PROMO_BANNER }`
 
-* `enum PreviewDevice { SMART_TV, WEB_DESKTOP, MOBILE_APP }`
+- `enum PreviewDevice { SMART_TV, WEB_DESKTOP, MOBILE_APP }`
 
-* `DEVICE_FRAMES: Record<PreviewDevice, { label; width; height }>`: TV `1920×1080`, Desktop `1440×900`, Mobile `390×844`.
+- `DEVICE_FRAMES: Record<PreviewDevice, { label; width; height }>`: TV `1920×1080`, Desktop `1440×900`, Mobile `390×844`.
 
-* `interface HomeSectionBase { id; type; title; visible: boolean }`
+- `interface HomeSectionBase { id; type; title; visible: boolean }`
 
-* Discriminated union `HomeSection`:
+- Discriminated union `HomeSection`:
+  - `HeroSection { ctaText; contentIds: string[] }`
 
-  * `HeroSection { ctaText; contentIds: string[] }`
+  - `RailSection { contentIds }`
 
-  * `RailSection { contentIds }`
+  - `GridSection { contentIds; columns }`
 
-  * `GridSection { contentIds; columns }`
+  - `PromoSection { headline; imageUrl; ctaText; targetContentId? }`
 
-  * `PromoSection { headline; imageUrl; ctaText; targetContentId? }`
+- `interface HomeLayout { sections: HomeSection[]; isLive: boolean }`
 
-* `interface HomeLayout { sections: HomeSection[]; isLive: boolean }`
+- `interface PublishWarning { sectionId; contentId; status; severity }`
 
-* `interface PublishWarning { sectionId; contentId; status; severity }`
+- Pure fns: `moveSection(sections, from, to)` and `validateLayoutForLive(layout, contentById): PublishWarning[]`. A `DRAFT` or `IN_REVIEW` item on a visible section of a live layout produces a warning. This is the one definition of the rule, so UI and service both consume it.
 
-* Pure fns: `moveSection(sections, from, to)` and `validateLayoutForLive(layout, contentById): PublishWarning[]`. A `DRAFT` or `IN_REVIEW` item on a visible section of a live layout produces a warning. This is the one definition of the rule, so UI and service both consume it.
-
-* No new workflow states or roles. Setting the layout live is a service-layer permission. Decision for you: `SENIOR_EDITOR` and `ADMIN` only. I'd add it to the existing permission definition.
+- No new workflow states or roles. Setting the layout live is a service-layer permission. Decision for you: `SENIOR_EDITOR` and `ADMIN` only. I'd add it to the existing permission definition.
 
 #### 2. `libs/shared/data-access`
 
 `HomeLayoutStore` (`providedIn: 'root'`, signals):
 
-* State: `sections`, `selectedSectionId`, `device`, `isLive`.
+- State: `sections`, `selectedSectionId`, `device`, `isLive`.
 
-* Computed: `visibleSections`, `selectedSection`, `warnings` (from `validateLayoutForLive`), `canGoLive`.
+- Computed: `visibleSections`, `selectedSection`, `warnings` (from `validateLayoutForLive`), `canGoLive`.
 
-* Methods: `addSection(type)`, `updateSection(id, patch)`, `toggleVisibility(id)`, `removeSection(id)`, `reorder(from, to)`, `moveUp(id)`, `moveDown(id)`, `assignContent(id, ids)`, `setDevice(d)`, `setLive(user)`. `setLive` throws on a permission denial. Warnings don't block it, but they must be acknowledged.
+- Methods: `addSection(type)`, `updateSection(id, patch)`, `toggleVisibility(id)`, `removeSection(id)`, `reorder(from, to)`, `moveUp(id)`, `moveDown(id)`, `assignContent(id, ids)`, `setDevice(d)`, `setLive(user)`. `setLive` throws on a permission denial. Warnings don't block it, but they must be acknowledged.
 
-* Reads content through the existing content repository, not through `AiOperationsPort`, since no AI is involved.
+- Reads content through the existing content repository, not through `AiOperationsPort`, since no AI is involved.
 
 #### 3. `libs/shared/ui` (pure, input/output only)
 
-* `DevicePreviewFrame`: `device` input, projects content, applies the frame size and scale-to-fit.
+- `DevicePreviewFrame`: `device` input, projects content, applies the frame size and scale-to-fit.
 
-* `OttHeroBanner`, `OttRail`, `OttGrid`, `OttPromoBanner`: presentational renderers with dark-mode tokens, TV focus ring and mobile layouts.
+- `OttHeroBanner`, `OttRail`, `OttGrid`, `OttPromoBanner`: presentational renderers with dark-mode tokens, TV focus ring and mobile layouts.
 
-* Reuse the existing shared badge for the draft/published markers on the preview tiles.
+- Reuse the existing shared badge for the draft/published markers on the preview tiles.
 
-* All colors come from tokens, with no hard-coded values.
+- All colors come from tokens, with no hard-coded values.
 
 #### 4. `libs/feature/home-builder`
 
-* `HomeBuilderPage`: split layout with a sidebar on the left and the canvas on the right.
+- `HomeBuilderPage`: split layout with a sidebar on the left and the canvas on the right.
 
-* `SectionSidebar`: section list, add-menu and warning banner.
+- `SectionSidebar`: section list, add-menu and warning banner.
 
-* `SectionConfigPanel`: edit title, CTA, promo fields, and a content picker (`PUBLISHED` plus previewable `DRAFT`, with a draft badge).
+- `SectionConfigPanel`: edit title, CTA, promo fields, and a content picker (`PUBLISHED` plus previewable `DRAFT`, with a draft badge).
 
-* `PreviewCanvas`: device switcher (a radio-group toolbar) plus a render of `visibleSections`.
+- `PreviewCanvas`: device switcher (a radio-group toolbar) plus a render of `visibleSections`.
 
-* Route: `home-builder` (lazy).
+- Route: `home-builder` (lazy).
 
 #### 5. CDK drag-drop plan
 
-* The sidebar list uses `cdkDropList` with `(cdkDropListDropped)`. It calls `moveItemInArray` through `store.reorder(prev, curr)`.
+- The sidebar list uses `cdkDropList` with `(cdkDropListDropped)`. It calls `moveItemInArray` through `store.reorder(prev, curr)`.
 
-* Each row has a `cdkDrag`, with a `cdkDragHandle` on the grip icon only, so inputs stay usable.
+- Each row has a `cdkDrag`, with a `cdkDragHandle` on the grip icon only, so inputs stay usable.
 
-* Each row also has `↑`/`↓` buttons, with the first row's `↑` and the last row's `↓` disabled. After a move, focus returns to the moved row's button, and an `aria-live` region announces `"Moved X to position N"`.
+- Each row also has `↑`/`↓` buttons, with the first row's `↑` and the last row's `↓` disabled. After a move, focus returns to the moved row's button, and an `aria-live` region announces `"Moved X to position N"`.
 
-* `cdkDragPreview` and `cdkDragPlaceholder` get token-based styling.
+- `cdkDragPreview` and `cdkDragPlaceholder` get token-based styling.
 
-* Reorder logic is the pure `moveSection`. Drag and the buttons call the same store method.
+- Reorder logic is the pure `moveSection`. Drag and the buttons call the same store method.
 
-* The preview canvas reorders live because it reads the same signal.
+- The preview canvas reorders live because it reads the same signal.
 
-* I'd add `@angular/cdk` if it isn't installed.
+- I'd add `@angular/cdk` if it isn't installed.
 
 #### 6. Tests (Jest, co-located)
 
-* `home-layout.spec.ts`: `moveSection` (`first→last`, same index, out of range, empty list) and `validateLayoutForLive` (draft on live, draft on non-live, hidden section ignored, missing content, all published).
+- `home-layout.spec.ts`: `moveSection` (`first→last`, same index, out of range, empty list) and `validateLayoutForLive` (draft on live, draft on non-live, hidden section ignored, missing content, all published).
 
-* `home-layout-store.spec.ts`: `reorder`, `moveUp`/`moveDown` boundaries, toggle and delete updating computeds, device switching, permission denial on `setLive`, and warnings updating after `assignContent`.
+- `home-layout-store.spec.ts`: `reorder`, `moveUp`/`moveDown` boundaries, toggle and delete updating computeds, device switching, permission denial on `setLive`, and warnings updating after `assignContent`.
 
-* Component specs for the page, sidebar (drop event and keyboard buttons), config panel, canvas (device switching sets the frame size), and each UI renderer.
+- Component specs for the page, sidebar (drop event and keyboard buttons), config panel, canvas (device switching sets the frame size), and each UI renderer.
 
-* Everything uses the test-double repository. Lint and tests must pass.
+- Everything uses the test-double repository. Lint and tests must pass.
 
 #### Assumptions to confirm
 
-* The layout stays in-memory/seeded. Persistence is out of scope.
+- The layout stays in-memory/seeded. Persistence is out of scope.
 
-* `IN_REVIEW` items are treated like `DRAFT` for warnings.
+- `IN_REVIEW` items are treated like `DRAFT` for warnings.
 
-* The Smart TV preview is a scaled `1920×1080` frame.
+- The Smart TV preview is a scaled `1920×1080` frame.
 
 Approve to proceed?
 
@@ -2032,9 +1962,9 @@ Approve to proceed?
 
 Approved — proceed with the plan and confirm all three assumptions:
 
-* Restrict `setLive` permission to `SENIOR_EDITOR` and `ADMIN` in the existing RBAC permission map.
+- Restrict `setLive` permission to `SENIOR_EDITOR` and `ADMIN` in the existing RBAC permission map.
 
-* Keep layout state seeded/in-memory, treat both `DRAFT` and `IN_REVIEW` items as non-published for `PublishWarning[]`, and use scaled frames (`1920×1080` Smart TV, `1440×900` Desktop, `390×844` Mobile).
+- Keep layout state seeded/in-memory, treat both `DRAFT` and `IN_REVIEW` items as non-published for `PublishWarning[]`, and use scaled frames (`1920×1080` Smart TV, `1440×900` Desktop, `390×844` Mobile).
 
 Two small UX details to include:
 
@@ -2052,41 +1982,41 @@ The workspace already had home-section domain types, repository persistence and 
 
 #### Changes to existing code
 
-* **Permission:** `canManageHomeLayout` now allows `SENIOR_EDITOR` and `ADMIN`. `saveHomeSections` already used it, so the repository enforces it and I updated both existing specs.
+- **Permission:** `canManageHomeLayout` now allows `SENIOR_EDITOR` and `ADMIN`. `saveHomeSections` already used it, so the repository enforces it and I updated both existing specs.
 
-* **Domain types:** `HomeSection` gains `visible`, and the hero config gains `ctaLabel`. Seeds are updated. The storage guard now requires `visible`, so any layout saved in the browser before this change falls back to the seed.
+- **Domain types:** `HomeSection` gains `visible`, and the hero config gains `ctaLabel`. Seeds are updated. The storage guard now requires `visible`, so any layout saved in the browser before this change falls back to the seed.
 
-* **Dependency:** `@angular/cdk@~22.1.0` is installed.
+- **Dependency:** `@angular/cdk@~22.1.0` is installed.
 
 #### Where things are
 
-* `libs/shared/domain`: `home-layout.ts` holds the device frames (`1920×1080`, `1440×900`, `390×844`), `reorderSections` and `validateHomeLayout`.
+- `libs/shared/domain`: `home-layout.ts` holds the device frames (`1920×1080`, `1440×900`, `390×844`), `reorderSections` and `validateHomeLayout`.
 
-* `libs/shared/data-access`: `HomeLayoutStore` is an in-memory working copy seeded from the repository. "Set live" saves it through the repository.
+- `libs/shared/data-access`: `HomeLayoutStore` is an in-memory working copy seeded from the repository. "Set live" saves it through the repository.
 
-* `libs/shared/ui`: `UiDevicePreviewFrameComponent` and `UiHomePreviewComponent`. I added `--bs-ott-*` tokens that stay dark in both themes.
+- `libs/shared/ui`: `UiDevicePreviewFrameComponent` and `UiHomePreviewComponent`. I added `--bs-ott-*` tokens that stay dark in both themes.
 
-* `libs/feature/home-builder`: `HomeBuilder` (the page), `SectionSidebar` and `SectionConfigPanel`.
+- `libs/feature/home-builder`: `HomeBuilder` (the page), `SectionSidebar` and `SectionConfigPanel`.
 
 #### How the requested details work
 
-* **Acknowledgment:** it is tied to the current set of warnings, so any change to them resets it. "Set live" stays disabled until it is acknowledged, and the store throws if it isn't.
+- **Acknowledgment:** it is tied to the current set of warnings, so any change to them resets it. "Set live" stays disabled until it is acknowledged, and the store throws if it isn't.
 
-* **Scaling:** the frame measures the canvas width with a `ResizeObserver` and scales down only, so TV and Desktop never overflow.
+- **Scaling:** the frame measures the canvas width with a `ResizeObserver` and scales down only, so TV and Desktop never overflow.
 
-* **Reordering:** drag by the grip handle, or use the `↑`/`↓` buttons. Both call the same store method. Moves are announced in an `aria-live` region and focus is restored after a keyboard move.
+- **Reordering:** drag by the grip handle, or use the `↑`/`↓` buttons. Both call the same store method. Moves are announced in an `aria-live` region and focus is restored after a keyboard move.
 
 #### Deviations from the plan
 
-* There is no `isLive` flag. The saved layout in the repository is the live one, and warnings are computed against the working copy.
+- There is no `isLive` flag. The saved layout in the repository is the live one, and warnings are computed against the working copy.
 
-* I used one `UiHomePreviewComponent` instead of four separate section renderers, to avoid wrapper layers.
+- I used one `UiHomePreviewComponent` instead of four separate section renderers, to avoid wrapper layers.
 
 #### Still open
 
-* The focus-restoration test only checks that the reorder happens, because jsdom can't confirm where focus ends up.
+- The focus-restoration test only checks that the reorder happens, because jsdom can't confirm where focus ends up.
 
-* The seed layout already has unpublished titles on visible sections, so "Set live" needs acknowledgment even before any edit.
+- The seed layout already has unpublished titles on visible sections, so "Set live" needs acknowledgment even before any edit.
 
 ### Follow-Up Correction — Missing Preview Artwork (`404`s on `/assets/...`)
 
@@ -2109,48 +2039,43 @@ Update specs, run `nx run-many -t test lint build --all`, and commit the fix.
 **Root cause (confirmed):** `seed-catalogue.ts:78-79` and `:289` point at `/assets/posters|backdrops|promo/*.jpg`. `apps/ops-console/public` contains only `favicon.ico`, so every image 404s. `UiHomePreviewComponent` already renders `<img>`, but it has no error fallback. The hero shows nothing when `backdropUrl` is empty, and the promo only has a bare `<img>`.
 
 1. **`libs/shared/ui` (`home-preview`):**
+   - Add a `failed = signal<ReadonlySet<string>>` of image URLs that fired `(error)`, plus `onImageError(url)`.
 
-   * Add a `failed = signal<ReadonlySet<string>>` of image URLs that fired `(error)`, plus `onImageError(url)`.
+   - Add one `artFor(url): string | null` helper that returns `null` when the URL is empty or has failed. Hero, rail, grid and promo all render `<img class="art">` (`object-fit: cover`) only when it returns a URL.
 
-   * Add one `artFor(url): string | null` helper that returns `null` when the URL is empty or has failed. Hero, rail, grid and promo all render `<img class="art">` (`object-fit: cover`) only when it returns a URL.
+   - Otherwise they render a tokenized fallback tile: `--bs-ott-surface` background plus the title initial. The hero and promo fall back to a gradient tile.
 
-   * Otherwise they render a tokenized fallback tile: `--bs-ott-surface` background plus the title initial. The hero and promo fall back to a gradient tile.
-
-   * Update the spec for four cases: URL present, URL empty, a simulated error event switching to the fallback, and the promo fallback.
+   - Update the spec for four cases: URL present, URL empty, a simulated error event switching to the fallback, and the promo fallback.
 
 2. **`libs/shared/data-access` (`seed-catalogue.ts`):**
+   - Replace the 404 paths with generated inline SVG data URIs, so no binary assets are needed and nothing can 404. A small `artDataUri(title, kind: 'poster' | 'backdrop' | 'promo')` builds a deterministic gradient plus title text, with a hue derived from the slug. Posters are 2:3 and backdrops are 16:9.
 
-   * Replace the 404 paths with generated inline SVG data URIs, so no binary assets are needed and nothing can 404. A small `artDataUri(title, kind: 'poster' | 'backdrop' | 'promo')` builds a deterministic gradient plus title text, with a hue derived from the slug. Posters are 2:3 and backdrops are 16:9.
+   - Keep `noArt` items as `''`. They exercise the fallback tile.
 
-   * Keep `noArt` items as `''`. They exercise the fallback tile.
+   - The promo `imageUrl` also uses the generated art.
 
-   * The promo `imageUrl` also uses the generated art.
+   - **Seed and persistence caveat:** `localStorage` data saved earlier still holds the old `/assets/...` URLs. Because `isMediaItem` doesn't check art, those would keep 404ing. I'd bump the storage version keys (`ops.catalogue.v1 → v2`), which resets demo data once. Decision for you: bump the keys (recommended), or leave them and rely on the fallback tile.
 
-   * **Seed and persistence caveat:** `localStorage` data saved earlier still holds the old `/assets/...` URLs. Because `isMediaItem` doesn't check art, those would keep 404ing. I'd bump the storage version keys (`ops.catalogue.v1 → v2`), which resets demo data once. Decision for you: bump the keys (recommended), or leave them and rely on the fallback tile.
-
-   * Add a `seed-catalogue.spec.ts` assertion that every seeded `posterUrl`, `backdropUrl` and `imageUrl` is either empty (only for `noArt` items) or starts with `data:image/svg+xml`. Update the repository spec for the new keys.
+   - Add a `seed-catalogue.spec.ts` assertion that every seeded `posterUrl`, `backdropUrl` and `imageUrl` is either empty (only for `noArt` items) or starts with `data:image/svg+xml`. Update the repository spec for the new keys.
 
 3. **`UiDevicePreviewFrameComponent` (verify, likely no change):**
+   - The scaled `.viewport` has fixed pixel width and height, and `.stage` is sized to `frame × scale` with `overflow: hidden`. Images use `width/height: 100%; object-fit: cover` inside it, so scaling shouldn't collapse them.
 
-   * The scaled `.viewport` has fixed pixel width and height, and `.stage` is sized to `frame × scale` with `overflow: hidden`. Images use `width/height: 100%; object-fit: cover` inside it, so scaling shouldn't collapse them.
-
-   * I'll confirm this in the spec (the frame test already covers the scaled sizes) and add a check that projected `<img>` content keeps the full logical frame size. I'll fix the frame only if a real defect turns up.
+   - I'll confirm this in the spec (the frame test already covers the scaled sizes) and add a check that projected `<img>` content keeps the full logical frame size. I'll fix the frame only if a real defect turns up.
 
 4. **Verify and commit:**
+   - Run `nx run-many -t test lint build --all`.
 
-   * Run `nx run-many -t test lint build --all`.
+   - Commit in small conventional commits, with the `Co-Authored-By` trailer:
+     - `a. feat(domain): add home layout model and publish validation, extend RBAC for home layout`
 
-   * Commit in small conventional commits, with the `Co-Authored-By` trailer:
+     - `b. feat(data-access): add HomeLayoutStore`
 
-     * `a. feat(domain): add home layout model and publish validation, extend RBAC for home layout`
+     - `c. feat(ui): add device preview frame and home preview`
 
-     * `b. feat(data-access): add HomeLayoutStore`
+     - `d. feat(home-builder): add layout builder page, sidebar and config panel` (includes `@angular/cdk` in `package.json` and the lockfile)
 
-     * `c. feat(ui): add device preview frame and home preview`
-
-     * `d. feat(home-builder): add layout builder page, sidebar and config panel` (includes `@angular/cdk` in `package.json` and the lockfile)
-
-     * `e. fix(ui,data-access): render fallback tiles and use inline SVG seed artwork`
+     - `e. fix(ui,data-access): render fallback tiles and use inline SVG seed artwork`
 
 The pending work from the builder task is currently uncommitted. The commits above include it, and the fix is its own commit. Nothing is pushed.
 
@@ -2168,33 +2093,33 @@ The preview images should now show, and the work is committed. I haven't opened 
 
 #### What changed
 
-* **Seed artwork:** posters, backdrops and the promo banner are now generated inline SVG images. A new `artDataUri` helper builds them, so nothing can 404. Items marked `noArt` keep empty URLs on purpose, so the fallback tile is visible in the demo.
+- **Seed artwork:** posters, backdrops and the promo banner are now generated inline SVG images. A new `artDataUri` helper builds them, so nothing can 404. Items marked `noArt` keep empty URLs on purpose, so the fallback tile is visible in the demo.
 
-* **Preview rendering:** hero, rail, grid and promo render a cover-fit image when a URL is present. If the URL is empty or the image fails to load, they fall back to a tile styled with the theme colours (title initial for posters, gradient for hero and promo).
+- **Preview rendering:** hero, rail, grid and promo render a cover-fit image when a URL is present. If the URL is empty or the image fails to load, they fall back to a tile styled with the theme colours (title initial for posters, gradient for hero and promo).
 
-* **Storage keys:** `ops.catalogue.v1.*` is now `v2`. Each browser resets its demo catalogue, home layout and audit log once. That means any edits saved in a browser are discarded.
+- **Storage keys:** `ops.catalogue.v1.*` is now `v2`. Each browser resets its demo catalogue, home layout and audit log once. That means any edits saved in a browser are discarded.
 
-* **Frame scaling:** `UiDevicePreviewFrameComponent` needed no change. Content lays out at the full `1920`, `1440` or `390` width and is only scaled by a transform, so images keep their size. I added a spec check for that.
+- **Frame scaling:** `UiDevicePreviewFrameComponent` needed no change. Content lays out at the full `1920`, `1440` or `390` width and is only scaled by a transform, so images keep their size. I added a spec check for that.
 
-* **Tests:** new specs cover artwork present, absent and failed, plus the seed art format.
+- **Tests:** new specs cover artwork present, absent and failed, plus the seed art format.
 
 #### Commits (5, nothing pushed)
 
-* `feat(domain):` home layout model, publish validation and the RBAC change.
+- `feat(domain):` home layout model, publish validation and the RBAC change.
 
-* `feat(data-access):` `HomeLayoutStore`.
+- `feat(data-access):` `HomeLayoutStore`.
 
-* `feat(ui):` device frame and OTT preview.
+- `feat(ui):` device frame and OTT preview.
 
-* `feat(home-builder):` builder page, sidebar and config panel, plus the `@angular/cdk` dependency.
+- `feat(home-builder):` builder page, sidebar and config panel, plus the `@angular/cdk` dependency.
 
-* `fix(ui,data-access):` the artwork fix.
+- `fix(ui,data-access):` the artwork fix.
 
 The fix is its own commit as requested. To do that I temporarily took the artwork changes out of the files the earlier commits share, and I re-ran tests, lint and build on that state. The final full run is on the tip commit.
 
 Git also printed LF to CRLF line-ending warnings on commit. They are harmless.
 
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ## Prompt 10 — Cross-Feature Wiring, Keyboard Shortcuts & Full Test Execution
 
@@ -2203,10 +2128,9 @@ Git also printed LF to CRLF line-ending warnings on commit. They are harmless.
 Scope: Entire workspace.
 
 1. Wire seamless cross-feature navigation:
+   - Clicking "Inspect Quality" or "AI Enhance" from Catalogue rows opens the corresponding AI Studio drawer directly.
 
-   * Clicking "Inspect Quality" or "AI Enhance" from Catalogue rows opens the corresponding AI Studio drawer directly.
-
-   * Clicking "Feature on Home Screen" from a Published title adds it to a selected Home Screen rail.
+   - Clicking "Feature on Home Screen" from a Published title adds it to a selected Home Screen rail.
 
 2. Add an Executive Dashboard overview strip on the landing route showing live KPIs (Total Titles, Draft vs. In Review vs. Published counts, Average Readiness Score, Active Home Rails, and Active AI Provider mode).
 
@@ -2220,41 +2144,41 @@ Report test pass counts and build bundle stats before final sign-off.
 
 #### 1. Cross-feature navigation
 
-* `catalogue-list-page.ts`: "Inspect Quality" / "AI Enhance" row actions navigate to `/ai-studio?item=<id>&drawer=quality|enhance`. "Feature on Home Screen" (Published rows only) opens a small rail picker and calls the layout store.
+- `catalogue-list-page.ts`: "Inspect Quality" / "AI Enhance" row actions navigate to `/ai-studio?item=<id>&drawer=quality|enhance`. "Feature on Home Screen" (Published rows only) opens a small rail picker and calls the layout store.
 
-* `ai-studio.ts`: read `item` and `drawer` from the query params (`toSignal(route.queryParamMap)`) and open the matching drawer on load. An unknown id shows a toast and opens nothing.
+- `ai-studio.ts`: read `item` and `drawer` from the query params (`toSignal(route.queryParamMap)`) and open the matching drawer on load. An unknown id shows a toast and opens nothing.
 
-* `home-layout.store.ts`: add `addTitleToRail(sectionId, mediaId): Result`. It rejects duplicates, non-rail sections, and titles that aren't `PUBLISHED`. The role check is enforced here in the service layer using the existing layout permission in domain.
+- `home-layout.store.ts`: add `addTitleToRail(sectionId, mediaId): Result`. It rejects duplicates, non-rail sections, and titles that aren't `PUBLISHED`. The role check is enforced here in the service layer using the existing layout permission in domain.
 
-* `libs/shared/ui`: a presentational `RailPicker` (inputs: `rails`, output: `picked`). It doesn't inject any data services.
+- `libs/shared/ui`: a presentational `RailPicker` (inputs: `rails`, output: `picked`). It doesn't inject any data services.
 
 #### 2. Executive Dashboard
 
-* `libs/shared/domain`: pure `computeDashboardKpis(items, layout, aiMode): DashboardKpis` (total, per-state counts, average readiness, active rails, AI mode).
+- `libs/shared/domain`: pure `computeDashboardKpis(items, layout, aiMode): DashboardKpis` (total, per-state counts, average readiness, active rails, AI mode).
 
-* `libs/feature/dashboard` (new Nx lib, `Dashboard` smart component): a KPI strip built from the repository, `HomeLayoutStore` and `AiConfigStore` signals. A shared `ui` `KpiTile` component renders each tile.
+- `libs/feature/dashboard` (new Nx lib, `Dashboard` smart component): a KPI strip built from the repository, `HomeLayoutStore` and `AiConfigStore` signals. A shared `ui` `KpiTile` component renders each tile.
 
-* `app.routes.ts`: `''` loads `Dashboard` (replacing the redirect to catalogue) and adds a "Dashboard" nav item in `shell-nav.ts`. The strip sits above a short "jump to" area.
+- `app.routes.ts`: `''` loads `Dashboard` (replacing the redirect to catalogue) and adds a "Dashboard" nav item in `shell-nav.ts`. The strip sits above a short "jump to" area.
 
-* Update the `tsconfig.base` path alias `@ops/feature/dashboard`.
+- Update the `tsconfig.base` path alias `@ops/feature/dashboard`.
 
 #### 3. Specs (Jest, co-located; AI tests use `MockAiOperationsProvider`)
 
-* KPI computation: empty catalogue, null readiness, and the average rounding boundary.
+- KPI computation: empty catalogue, null readiness, and the average rounding boundary.
 
-* `addTitleToRail`: success, duplicate, draft title, and permission denied.
+- `addTitleToRail`: success, duplicate, draft title, and permission denied.
 
-* Catalogue navigation and the rail picker.
+- Catalogue navigation and the rail picker.
 
-* AI Studio query-param drawer opening, including an invalid id.
+- AI Studio query-param drawer opening, including an invalid id.
 
-* Dashboard signal updates.
+- Dashboard signal updates.
 
 #### 4. Verification
 
-* Run `nx run-many --target=test --all`, `nx run-many --target=lint --all`, and `nx build ops-console --configuration=production`. Fix any strictness, lint or test failures.
+- Run `nx run-many --target=test --all`, `nx run-many --target=lint --all`, and `nx build ops-console --configuration=production`. Fix any strictness, lint or test failures.
 
-* Report test pass counts and the bundle stats.
+- Report test pass counts and the bundle stats.
 
 #### 5. Commits
 
@@ -2272,49 +2196,49 @@ All three parts are in and committed. Tests pass (851 across 9 projects), lint i
 
 #### What was built
 
-* **Catalogue row actions:** the table has a new Actions column with "Inspect Quality", "AI Enhance" and "Feature on Home Screen". They don't open the row editor.
+- **Catalogue row actions:** the table has a new Actions column with "Inspect Quality", "AI Enhance" and "Feature on Home Screen". They don't open the row editor.
 
-* **AI Studio deep links:** `/ai-studio?item=<id>&drawer=quality|enhance` opens the matching drawer. An unknown drawer value falls back to `quality`, and an unknown item shows a warning toast.
+- **AI Studio deep links:** `/ai-studio?item=<id>&drawer=quality|enhance` opens the matching drawer. An unknown drawer value falls back to `quality`, and an unknown item shows a warning toast.
 
-* **AI Enhance drawer:** AI Studio had no enhance drawer, so I added one. It lets you review the suggestion field by field and applies only the accepted fields.
+- **AI Enhance drawer:** AI Studio had no enhance drawer, so I added one. It lets you review the suggestion field by field and applies only the accepted fields.
 
-* **Feature on Home Screen:** it appears only on Published rows and only for Senior Editor and Admin. It opens a rail picker, then calls the new `addTitleToRail`. That call rejects wrong roles, titles that aren't Published, duplicates, non-rail sections and unknown ids. It saves only that one change, so unrelated unsaved edits in Home Builder are not set live by accident.
+- **Feature on Home Screen:** it appears only on Published rows and only for Senior Editor and Admin. It opens a rail picker, then calls the new `addTitleToRail`. That call rejects wrong roles, titles that aren't Published, duplicates, non-rail sections and unknown ids. It saves only that one change, so unrelated unsaved edits in Home Builder are not set live by accident.
 
-* **Dashboard:** the landing route `''` is now the Dashboard, with a nav item and `**` redirecting to it. It shows Total Titles, Draft, In Review, Published, Average Readiness, Active Home Rails and AI Provider.
+- **Dashboard:** the landing route `''` is now the Dashboard, with a nav item and `**` redirecting to it. It shows Total Titles, Draft, In Review, Published, Average Readiness, Active Home Rails and AI Provider.
 
-* **KPI definitions:** "Active Home Rails" counts visible content rails. The AI provider shows the mode actually in effect, so Live BYOK appears only when a key is set.
+- **KPI definitions:** "Active Home Rails" counts visible content rails. The AI provider shows the mode actually in effect, so Live BYOK appears only when a key is set.
 
 #### Test counts
 
-| Project | Tests | 
-| ----- | ----- | 
-| `domain` | 124 | 
-| `data-access` | 57 | 
-| `ui` | 181 | 
-| `catalogue` | 109 | 
-| `ai-studio` | 53 | 
-| `dashboard` | 5 | 
-| `ops-console` | 5 | 
-| `workflow` | 26 | 
-| `home-builder` | 24 | 
-| `other (1 project)` | 267 | 
-| **Total** | **851** | 
+| Project             | Tests   |
+| ------------------- | ------- |
+| `domain`            | 124     |
+| `data-access`       | 57      |
+| `ui`                | 181     |
+| `catalogue`         | 109     |
+| `ai-studio`         | 53      |
+| `dashboard`         | 5       |
+| `ops-console`       | 5       |
+| `workflow`          | 26      |
+| `home-builder`      | 24      |
+| `other (1 project)` | 267     |
+| **Total**           | **851** |
 
 The mapping of counts to project names is partly inferred from the run order. The suite totals and the pass result are exact; the per-project labels for the 124, 272 and 26-test suites may be off.
 
 #### Production build
 
-* The initial bundle is `416.76 kB` raw (`111.12 kB` transfer): main `414.40 kB`, styles `2.35 kB`.
+- The initial bundle is `416.76 kB` raw (`111.12 kB` transfer): main `414.40 kB`, styles `2.35 kB`.
 
-* There are 5 lazy chunks: `93.70`, `82.20`, `24.94`, `6.76` and `2.72 kB`.
+- There are 5 lazy chunks: `93.70`, `82.20`, `24.94`, `6.76` and `2.72 kB`.
 
 Lint caught one error along the way: a click wrapper on a non-focusable element. I fixed it by moving the handlers onto the buttons, and the fix is its own commit.
 
 #### Limits
 
-* The row actions are on the table view only, not the poster grid.
+- The row actions are on the table view only, not the poster grid.
 
-* `addTitleToRail` throws typed errors, like the rest of the repository layer, instead of returning a `Result` as the plan said.
+- `addTitleToRail` throws typed errors, like the rest of the repository layer, instead of returning a `Result` as the plan said.
 
 #### Commits
 
@@ -2327,102 +2251,91 @@ Lint caught one error along the way: a click wrapper on a non-focusable element.
 The top header search control (`Search content... Ctrl K`) in the app shell is currently a non-interactive placeholder. Let's implement it properly as a **Global Quick Search / Command Palette** accessible from every route in the workspace:
 
 1. **Architecture & Boundary Respect:**
+   - Keep `libs/shared/ui` purely presentational: expose a clean trigger button in the top bar (displaying `Search content...` and `Ctrl K` / `⌘K` hint, emitting a `searchOpen` output) plus a reusable `UiCommandPaletteModalComponent` (inputs: `open`, `query`, `results`, `activeIndex`; outputs: `queryChange`, `selectResult`, `close`).
 
-   * Keep `libs/shared/ui` purely presentational: expose a clean trigger button in the top bar (displaying `Search content...` and `Ctrl K` / `⌘K` hint, emitting a `searchOpen` output) plus a reusable `UiCommandPaletteModalComponent` (inputs: `open`, `query`, `results`, `activeIndex`; outputs: `queryChange`, `selectResult`, `close`).
-
-   * Implement global keyboard shortcut handling (`Ctrl+K` / `Cmd+K` to open/toggle, `Escape` to close, `ArrowUp`/`ArrowDown` to navigate results, `Enter` to select) and focus management (auto-focus input on open, restore focus on close).
+   - Implement global keyboard shortcut handling (`Ctrl+K` / `Cmd+K` to open/toggle, `Escape` to close, `ArrowUp`/`ArrowDown` to navigate results, `Enter` to select) and focus management (auto-focus input on open, restore focus on close).
 
 2. **Search Scope & Actions (`ops-console` shell / `libs/shared/data-access`):**
+   - Search live across `CatalogueRepositoryService.mediaItems()` matching `title`, `shortSynopsis`, `genres`, `tags`, and `keywords` (case-insensitive, ranked with exact/prefix title matches first, capped to top 8–10 matches), plus quick navigation commands (`Go to Dashboard`, `Go to Catalogue`, `Go to Workflow`, `Go to AI Studio`, `Go to Home Builder`).
 
-   * Search live across `CatalogueRepositoryService.mediaItems()` matching `title`, `shortSynopsis`, `genres`, `tags`, and `keywords` (case-insensitive, ranked with exact/prefix title matches first, capped to top 8–10 matches), plus quick navigation commands (`Go to Dashboard`, `Go to Catalogue`, `Go to Workflow`, `Go to AI Studio`, `Go to Home Builder`).
+   - Show each media result's title, media type, workflow state badge, readiness score, and quick action targets:
+     - Selecting a media item navigates to `/catalogue` and opens its editor drawer (or deep-links cleanly via query param `?item=<id>`), with secondary quick-jump buttons on each result to open directly in **AI Quality** (`/ai-studio?item=<id>&drawer=quality`) or **AI Enhance** (`/ai-studio?item=<id>&drawer=enhance`).
 
-   * Show each media result's title, media type, workflow state badge, readiness score, and quick action targets:
-
-     * Selecting a media item navigates to `/catalogue` and opens its editor drawer (or deep-links cleanly via query param `?item=<id>`), with secondary quick-jump buttons on each result to open directly in **AI Quality** (`/ai-studio?item=<id>&drawer=quality`) or **AI Enhance** (`/ai-studio?item=<id>&drawer=enhance`).
-
-   * Ensure `/catalogue` reads `?item=<id>` (and reacts to changes) to open `MediaEditorDrawer` for that title, just like `/ai-studio` does.
+   - Ensure `/catalogue` reads `?item=<id>` (and reacts to changes) to open `MediaEditorDrawer` for that title, just like `/ai-studio` does.
 
 3. **Tests & Verification:**
+   - Add unit/component tests covering: clicking the top bar trigger or pressing `Ctrl+K`/`Cmd+K` opens and focuses the search input; typing filters titles/tags/genres and navigation commands; keyboard navigation (`ArrowDown`/`Enter`/`Escape`); selecting a title navigates and opens the editor drawer; and empty-state rendering when no matches are found.
 
-   * Add unit/component tests covering: clicking the top bar trigger or pressing `Ctrl+K`/`Cmd+K` opens and focuses the search input; typing filters titles/tags/genres and navigation commands; keyboard navigation (`ArrowDown`/`Enter`/`Escape`); selecting a title navigates and opens the editor drawer; and empty-state rendering when no matches are found.
-
-   * Run `nx run-many -t test lint build --all` and commit with clean conventional commits (`feat(ui): ...`, `feat(catalogue,ops-console): ...`).
+   - Run `nx run-many -t test lint build --all` and commit with clean conventional commits (`feat(ui): ...`, `feat(catalogue,ops-console): ...`).
 
 #### Claude Code Response
 
 **Plan** (no code written yet):
 
-* **Domain / data-access (pure logic):**
+- **Domain / data-access (pure logic):**
+  - `libs/shared/domain`: new `command-search.ts`.
 
-  * `libs/shared/domain`: new `command-search.ts`.
+  - `searchCommands(items, query, limit = 8)` returns `PaletteResult[]`.
 
-  * `searchCommands(items, query, limit = 8)` returns `PaletteResult[]`.
+  - `PaletteResult` is `{ kind: 'media', item } | { kind: 'command', id, label, path }`.
 
-  * `PaletteResult` is `{ kind: 'media', item } | { kind: 'command', id, label, path }`.
+  - `NAV_COMMANDS` holds the five `Go to …` commands.
 
-  * `NAV_COMMANDS` holds the five `Go to …` commands.
+  - Media matches cover `title`, `shortSynopsis`, `genres`, `tags` and `keywords`, case-insensitive. Ranking is exact title, then title prefix, then title substring, then the other fields. Media is capped at 8, and commands matching the query come after media.
 
-  * Media matches cover `title`, `shortSynopsis`, `genres`, `tags` and `keywords`, case-insensitive. Ranking is exact title, then title prefix, then title substring, then the other fields. Media is capped at 8, and commands matching the query come after media.
+  - An empty query shows only the nav commands.
 
-  * An empty query shows only the nav commands.
+  - Spec: ranking, cap, case, empty or whitespace query, no match, special characters.
 
-  * Spec: ranking, cap, case, empty or whitespace query, no match, special characters.
+- **`libs/shared/ui` (presentational only):**
+  - `UiCommandPaletteModalComponent` (`ops-command-palette-modal`), built on `<dialog>` like `confirm-dialog`:
+    - Inputs: `open`, `query`, `results`, `activeIndex`.
 
-* **`libs/shared/ui` (presentational only):**
+    - Outputs: `queryChange`, `selectResult`, `close`, plus `activeIndexChange` for the `ArrowUp`/`ArrowDown` keys, and `quickAction ({ result, target: 'quality' | 'enhance' })` for the secondary buttons.
 
-  * `UiCommandPaletteModalComponent` (`ops-command-palette-modal`), built on `<dialog>` like `confirm-dialog`:
+    - It focuses the input on open and restores the previously focused element on close. `Esc`, `ArrowUp`/`ArrowDown` and `Enter` are handled in the input.
 
-    * Inputs: `open`, `query`, `results`, `activeIndex`.
+    - Each media row shows title, type, `ops-badge` state and `ops-score-ring` readiness, with "Quality" and "Enhance" quick buttons. It shows a "No matches" empty state and uses a listbox/option ARIA pattern.
 
-    * Outputs: `queryChange`, `selectResult`, `close`, plus `activeIndexChange` for the `ArrowUp`/`ArrowDown` keys, and `quickAction ({ result, target: 'quality' | 'enhance' })` for the secondary buttons.
+  - The existing `ShellHeader` trigger already emits `searchRequested`. I'll rename it to `searchOpen`, as you specified. It also shows `⌘K` on Mac, via a `platformHint` computed.
 
-    * It focuses the input on open and restores the previously focused element on close. `Esc`, `ArrowUp`/`ArrowDown` and `Enter` are handled in the input.
+  - The header's `document:keydown` handler stays, with `Ctrl/Cmd+K` toggling (emits `searchOpen`; the shell decides open or close).
 
-    * Each media row shows title, type, `ops-badge` state and `ops-score-ring` readiness, with "Quality" and "Enhance" quick buttons. It shows a "No matches" empty state and uses a listbox/option ARIA pattern.
+  - Specs for both components.
 
-  * The existing `ShellHeader` trigger already emits `searchRequested`. I'll rename it to `searchOpen`, as you specified. It also shows `⌘K` on Mac, via a `platformHint` computed.
+- **`apps/ops-console` shell (smart wiring):**
+  - `app-shell.ts`: `searchOpen`, `query` and `activeIndex` signals.
 
-  * The header's `document:keydown` handler stays, with `Ctrl/Cmd+K` toggling (emits `searchOpen`; the shell decides open or close).
+  - `results = computed(() => searchCommands(repo.mediaItems(), query(), 8))`.
 
-  * Specs for both components.
+  - On select, close the palette and navigate: media goes to `/catalogue?item=<id>`, a command goes to its path.
 
-* **`apps/ops-console` shell (smart wiring):**
+  - Quick actions navigate to `/ai-studio?item=<id>&drawer=quality|enhance`.
 
-  * `app-shell.ts`: `searchOpen`, `query` and `activeIndex` signals.
+  - Active index resets when the query changes.
 
-  * `results = computed(() => searchCommands(repo.mediaItems(), query(), 8))`.
+  - Specs: `Ctrl/Cmd+K` toggles and focuses the input, typing filters, `ArrowDown`/`Enter`/`Escape`, selection navigates, and the empty state.
 
-  * On select, close the palette and navigate: media goes to `/catalogue?item=<id>`, a command goes to its path.
+- **`libs/feature/catalogue`:**
+  - `catalogue-list-page.ts`:
+    - Read `?item=<id>` via `toSignal(route.queryParamMap)`. An `effect` opens `MediaEditorDrawer` for that item, and an unknown id shows a warning toast.
 
-  * Quick actions navigate to `/ai-studio?item=<id>&drawer=quality|enhance`.
+    - Closing the editor clears the param (`router.navigate([], { queryParams: { item: null }, queryParamsHandling: 'merge', replaceUrl: true })`), so reopening the same title works.
 
-  * Active index resets when the query changes.
+    - It reacts to param changes.
 
-  * Specs: `Ctrl/Cmd+K` toggles and focuses the input, typing filters, `ArrowDown`/`Enter`/`Escape`, selection navigates, and the empty state.
+  - Spec: param opens the editor, a changed param switches the title, an unknown id warns, and close clears the param.
 
-* **`libs/feature/catalogue`:**
+- **Verification and commits:**
+  - Run `nx run-many -t test lint build --all`, fix anything that fails, and report counts and bundle size.
 
-  * `catalogue-list-page.ts`:
-
-    * Read `?item=<id>` via `toSignal(route.queryParamMap)`. An `effect` opens `MediaEditorDrawer` for that item, and an unknown id shows a warning toast.
-
-    * Closing the editor clears the param (`router.navigate([], { queryParams: { item: null }, queryParamsHandling: 'merge', replaceUrl: true })`), so reopening the same title works.
-
-    * It reacts to param changes.
-
-  * Spec: param opens the editor, a changed param switches the title, an unknown id warns, and close clears the param.
-
-* **Verification and commits:**
-
-  * Run `nx run-many -t test lint build --all`, fix anything that fails, and report counts and bundle size.
-
-  * Commits: `feat(domain)`, `feat(ui)`, `feat(catalogue,ops-console)`.
+  - Commits: `feat(domain)`, `feat(ui)`, `feat(catalogue,ops-console)`.
 
 **Notes:**
 
-* The shared domain search function keeps the ranking out of the shell, and `ops-console` is the only place that touches the router.
+- The shared domain search function keeps the ranking out of the shell, and `ops-console` is the only place that touches the router.
 
-* `shell-header.spec.ts` and any `app-shell` spec using `searchRequested` get updated for the rename.
+- `shell-header.spec.ts` and any `app-shell` spec using `searchRequested` get updated for the rename.
 
 Approve to proceed?
 
@@ -2434,43 +2347,41 @@ Approved — proceed with the plan (`command-search.ts` in `domain`, `UiCommandP
 
 Quick search is in and works from every route. `nx run-many -t test lint build --all` passes on all 9 projects: 891 tests, lint clean, and the production build has no warnings. I haven't tried it in a browser.
 
-* **Search logic:** `searchCommands` in `libs/shared/domain` ranks title matches first (exact, then prefix, then word-prefix, then substring), then genres, tags and keywords, then the short synopsis. It returns at most 8 titles, followed by any matching `Go to …` commands. An empty query shows only the five navigation commands.
+- **Search logic:** `searchCommands` in `libs/shared/domain` ranks title matches first (exact, then prefix, then word-prefix, then substring), then genres, tags and keywords, then the short synopsis. It returns at most 8 titles, followed by any matching `Go to …` commands. An empty query shows only the five navigation commands.
 
-* **Palette modal:** `UiCommandPaletteModalComponent` focuses the input when it opens and puts focus back on whatever had it before when it closes. Each title row shows its type, state badge and readiness ring, plus Quality and Enhance buttons.
+- **Palette modal:** `UiCommandPaletteModalComponent` focuses the input when it opens and puts focus back on whatever had it before when it closes. Each title row shows its type, state badge and readiness ring, plus Quality and Enhance buttons.
 
-* **Keyboard:**
+- **Keyboard:**
+  - `Ctrl/Cmd+K` toggles the palette.
 
-  * `Ctrl/Cmd+K` toggles the palette.
+  - `Esc` closes it.
 
-  * `Esc` closes it.
+  - `ArrowUp`/`ArrowDown` move through the results and wrap around.
 
-  * `ArrowUp`/`ArrowDown` move through the results and wrap around.
+  - `Enter` opens the highlighted result.
 
-  * `Enter` opens the highlighted result.
+- **Header trigger:** it now emits `searchOpen` (renamed from `searchRequested`) and shows `⌘K` on Apple platforms, `Ctrl K` elsewhere.
 
-* **Header trigger:** it now emits `searchOpen` (renamed from `searchRequested`) and shows `⌘K` on Apple platforms, `Ctrl K` elsewhere.
+- **Selecting a result:**
+  - A title goes to `/catalogue?item=<id>`.
 
-* **Selecting a result:**
+  - The Quality and Enhance buttons go to `/ai-studio?item=<id>&drawer=quality|enhance`.
 
-  * A title goes to `/catalogue?item=<id>`.
+  - A page command goes to its path.
 
-  * The Quality and Enhance buttons go to `/ai-studio?item=<id>&drawer=quality|enhance`.
+- **Catalogue deep link:** `/catalogue` opens the editor for `?item=<id>` and follows later changes to the param. Closing the editor clears the param, so the same title can be opened again from a link. An unknown id shows a warning toast.
 
-  * A page command goes to its path.
+- **New tests:** 7 for domain search, 10 for the modal, 9 for the shell palette and 5 for the catalogue deep link. The shell tests cover opening from the trigger and from `Ctrl/Cmd+K`, typing, `ArrowDown`/`Enter`/`Escape`, selecting a title and the empty state.
 
-* **Catalogue deep link:** `/catalogue` opens the editor for `?item=<id>` and follows later changes to the param. Closing the editor clears the param, so the same title can be opened again from a link. An unknown id shows a warning toast.
+- **Bundle:** the initial bundle is `425.94 kB` raw (`113.00 kB` transfer), up from `416.76 kB`.
 
-* **New tests:** 7 for domain search, 10 for the modal, 9 for the shell palette and 5 for the catalogue deep link. The shell tests cover opening from the trigger and from `Ctrl/Cmd+K`, typing, `ArrowDown`/`Enter`/`Escape`, selecting a title and the empty state.
+- **Output name:** the modal's close output is named `closed`, not `close`. The `no-output-native` lint rule rejects `close` because it's a DOM event name, and the slide drawer and confirm dialog already use `closed`.
 
-* **Bundle:** the initial bundle is `425.94 kB` raw (`113.00 kB` transfer), up from `416.76 kB`.
+- **Jest worker warning:** the full run printed `"A worker process has failed to exit gracefully"`, probably a timer leaking from a spec. Nothing failed, but I didn't check whether it predates these changes.
 
-* **Output name:** the modal's close output is named `closed`, not `close`. The `no-output-native` lint rule rejects `close` because it's a DOM event name, and the slide drawer and confirm dialog already use `closed`.
+- **Commits:** `feat(domain)`, `feat(ui)`, `feat(catalogue)` and `feat(ops-console)`. I split `catalogue` and `ops-console` into two commits instead of the single combined one you suggested.
 
-* **Jest worker warning:** the full run printed `"A worker process has failed to exit gracefully"`, probably a timer leaking from a spec. Nothing failed, but I didn't check whether it predates these changes.
-
-* **Commits:** `feat(domain)`, `feat(ui)`, `feat(catalogue)` and `feat(ops-console)`. I split `catalogue` and `ops-console` into two commits instead of the single combined one you suggested.
-
-*(Command: `/clear`)*
+_(Command: `/clear`)_
 
 ## Prompt 11 — Architecture `README.md` & Comprehensive `AI_LOG.md` Generation
 
@@ -2478,21 +2389,19 @@ Quick search is in and works from every route. `nx run-many -t test lint build -
 
 Scope: Root `README.md` and `AI_LOG.md`.
 
-1. Generate a clear, hiring-manager-ready `README.md` containing:
+1. Generate a clear, developer ready `README.md` containing:
+   - Setup & local execution commands (`npm install`, `npx nx serve ops-console`, `npx nx test`).
 
-   * Setup & local execution commands (`npm install`, `npx nx serve ops-console`, `npx nx test`).
+   - Concise Architecture Overview (Nx Monorepo boundaries, Angular Signals state flow, Strategy-pattern AI provider with Smart Mock + optional BYOK, SOLID patterns applied, and UX design rationale).
 
-   * Concise Architecture Overview (Nx Monorepo boundaries, Angular Signals state flow, Strategy-pattern AI provider with Smart Mock + optional BYOK, SOLID patterns applied, and UX design rationale).
-
-   * Walkthrough guide for demonstrating RBAC roles, Smart Mock vs. BYOK switching, AI Metadata diff review, Quality Readiness fixes, and Home Screen previewing.
+   - Walkthrough guide for demonstrating RBAC roles, Smart Mock vs. BYOK switching, AI Metadata diff review, Quality Readiness fixes, and Home Screen previewing.
 
 2. Generate `AI_LOG.md` documenting:
+   - AI tools used (Claude Code) and workflow methodology (plan-before-code guardrails).
 
-   * AI tools used (Claude Code) and workflow methodology (plan-before-code guardrails).
+   - Key prompts assigned across Phases 00–11.
 
-   * Key prompts assigned across Phases 00–11.
-
-   * Specific examples of incomplete/suboptimal AI outputs caught during review (e.g., nested FormArray re-render, series-vs-episode duplicate false positive, BYOK CORS fallback, TV preview scaling) and how each was corrected and validated via unit tests.
+   - Specific examples of incomplete/suboptimal AI outputs caught during review (e.g., nested FormArray re-render, series-vs-episode duplicate false positive, BYOK CORS fallback, TV preview scaling) and how each was corrected and validated via unit tests.
 
 Present outlines of both files for approval before writing.
 
@@ -2504,69 +2413,65 @@ Present outlines of both files for approval before writing.
 
 #### `README.md`
 
-* **Overview:** what the console is, with a short feature list (catalogue, workflow, AI Studio, Home Builder, Dashboard, command palette).
+- **Overview:** what the console is, with a short feature list (catalogue, workflow, AI Studio, Home Builder, Dashboard, command palette).
 
-* **Setup & run:**
+- **Setup & run:**
+  - Prerequisites: Node version and `npm install`.
 
-  * Prerequisites: Node version and `npm install`.
+  - `npx nx serve ops-console`.
 
-  * `npx nx serve ops-console`.
+  - `npx nx test` (also per project) and `npx nx lint`.
 
-  * `npx nx test` (also per project) and `npx nx lint`.
+  - Optional BYOK note: keys are entered in the UI, held in `sessionStorage` only, and nothing goes in `.env`.
 
-  * Optional BYOK note: keys are entered in the UI, held in `sessionStorage` only, and nothing goes in `.env`.
+- **Architecture overview:**
+  - Nx boundaries: a diagram of `apps/ops-console → libs/feature/*` (`ai-studio`, `catalogue`, `dashboard`, `home-builder`, `workflow`) `→ libs/shared/{ui, data-access, domain}`, with dependencies pointing inward.
 
-* **Architecture overview:**
+  - Signals state flow: repository/store signals → computed → `OnPush` components, with RxJS only at async edges.
 
-  * Nx boundaries: a diagram of `apps/ops-console → libs/feature/*` (`ai-studio`, `catalogue`, `dashboard`, `home-builder`, `workflow`) `→ libs/shared/{ui, data-access, domain}`, with dependencies pointing inward.
+  - Strategy-pattern AI: `AiOperationsPort` with the `AI_OPERATIONS_PORT` token, the deterministic Smart Mock provider, the optional BYOK provider with mock fallback, and a DI swap that needs no feature changes.
 
-  * Signals state flow: repository/store signals → computed → `OnPush` components, with RxJS only at async edges.
+  - SOLID mapping: a short table of principle → where it is applied.
 
-  * Strategy-pattern AI: `AiOperationsPort` with the `AI_OPERATIONS_PORT` token, the deterministic Smart Mock provider, the optional BYOK provider with mock fallback, and a DI swap that needs no feature changes.
+  - RBAC and workflow: the `DRAFT → IN_REVIEW → PUBLISHED` transitions and role permissions defined once in the domain and enforced in the service layer.
 
-  * SOLID mapping: a short table of principle → where it is applied.
+  - UX rationale: the Broadcast Slate theme, tokens, semantic badges, and accessibility.
 
-  * RBAC and workflow: the `DRAFT → IN_REVIEW → PUBLISHED` transitions and role permissions defined once in the domain and enforced in the service layer.
+- **Demo walkthrough (numbered steps with expected results):**
+  - RBAC: switch `EDITOR` / `SENIOR_EDITOR` / `ADMIN` and see which transitions are allowed or denied.
 
-  * UX rationale: the Broadcast Slate theme, tokens, semantic badges, and accessibility.
+  - Smart Mock vs BYOK: use the header AI badge and settings modal, and note the fallback behaviour.
 
-* **Demo walkthrough (numbered steps with expected results):**
+  - AI Metadata diff review: generate, review the diff, and accept or reject.
 
-  * RBAC: switch `EDITOR` / `SENIOR_EDITOR` / `ADMIN` and see which transitions are allowed or denied.
+  - Quality Readiness: run the evaluation, open the report drawer, apply fixes, and see the score change and the publish gate.
 
-  * Smart Mock vs BYOK: use the header AI badge and settings modal, and note the fallback behaviour.
+  - Home Screen: build rails and preview them.
 
-  * AI Metadata diff review: generate, review the diff, and accept or reject.
-
-  * Quality Readiness: run the evaluation, open the report drawer, apply fixes, and see the score change and the publish gate.
-
-  * Home Screen: build rails and preview them.
-
-* **Project structure and testing conventions:** a brief tree and the Jest co-location rule.
+- **Project structure and testing conventions:** a brief tree and the Jest co-location rule.
 
 #### `AI_LOG.md`
 
-* **Tools & methodology:** Claude Code and the `CLAUDE.md` guardrails (plan → approval → code, diffs only, small conventional commits, tests and lint as the definition of done).
+- **Tools & methodology:** Claude Code and the `CLAUDE.md` guardrails (plan → approval → code, diffs only, small conventional commits, tests and lint as the definition of done).
 
-* **Prompt log, Phases 00–11:** a table of phase, goal, key prompt (paraphrased), and resulting commits. I'll infer phases from git history and ask you to correct any mapping.
+- **Prompt log, Phases 00–11:** a table of phase, goal, key prompt (paraphrased), and resulting commits. I'll infer phases from git history and ask you to correct any mapping.
 
-* **Review catches:** a table of issue, how it was caught, fix commit, and the test that validates it. Candidates from history:
+- **Review catches:** a table of issue, how it was caught, fix commit, and the test that validates it. Candidates from history:
+  - Permission errors lacking a denial reason (`320121f`).
 
-  * Permission errors lacking a denial reason (`320121f`).
+  - Workflow bar buttons sharing class names (`50ebeca`).
 
-  * Workflow bar buttons sharing class names (`50ebeca`).
+  - Reveal toggle enabled with an empty key (`f21715c`).
 
-  * Reveal toggle enabled with an empty key (`f21715c`).
+  - BYOK timeout too short and a stale default model (`0e68cd1`).
 
-  * BYOK timeout too short and a stale default model (`0e68cd1`).
+  - Row actions triggering the row click (`0cdc955`).
 
-  * Row actions triggering the row click (`0cdc955`).
+  - Missing fallback tiles and artwork (`682a28e`).
 
-  * Missing fallback tiles and artwork (`682a28e`).
+  - Mock quality evaluation missing copy checks (`3848feb`).
 
-  * Mock quality evaluation missing copy checks (`3848feb`).
-
-* **Lessons learned.**
+- **Lessons learned.**
 
 #### Two things I need from you
 
@@ -2584,29 +2489,29 @@ Here is the exact **Phase 00–11 mapping** and **Review Catches** so you don't 
 
 #### Phase 00–11 Mapping
 
-* **Phase 00:** Workspace setup, Nx monorepo scaffolding, strict TypeScript/ESLint module boundaries, and `CLAUDE.md` engineering guardrails.
+- **Phase 00:** Workspace setup, Nx monorepo scaffolding, strict TypeScript/ESLint module boundaries, and `CLAUDE.md` engineering guardrails.
 
-* **Phase 01:** Core domain models (`MediaItem`, `WorkflowState`, `UserRole`, `HomeSection`), pure RBAC/workflow rules, and seeded in-memory repository (`CatalogueRepositoryService`).
+- **Phase 01:** Core domain models (`MediaItem`, `WorkflowState`, `UserRole`, `HomeSection`), pure RBAC/workflow rules, and seeded in-memory repository (`CatalogueRepositoryService`).
 
-* **Phase 02:** Broadcast Slate dark/light theme tokens, accessible shared UI kit (`libs/shared/ui`: badges, score ring, slide drawer, confirm dialog, toasts), and app shell (`ShellHeader` + sidebar navigation).
+- **Phase 02:** Broadcast Slate dark/light theme tokens, accessible shared UI kit (`libs/shared/ui`: badges, score ring, slide drawer, confirm dialog, toasts), and app shell (`ShellHeader` + sidebar navigation).
 
-* **Phase 03:** Content Catalogue feature (`libs/feature/catalogue`: filterable table & poster grid, `MediaEditorDrawer`, and CSV/JSON bulk import).
+- **Phase 03:** Content Catalogue feature (`libs/feature/catalogue`: filterable table & poster grid, `MediaEditorDrawer`, and CSV/JSON bulk import).
 
-* **Phase 04:** Editorial Workflow & RBAC Gate (`libs/feature/workflow`: `DRAFT → IN_REVIEW → PUBLISHED` transitions, `< 60` readiness threshold, Admin override with mandatory note, and persistent audit timeline).
+- **Phase 04:** Editorial Workflow & RBAC Gate (`libs/feature/workflow`: `DRAFT → IN_REVIEW → PUBLISHED` transitions, `< 60` readiness threshold, Admin override with mandatory note, and persistent audit timeline).
 
-* **Phase 05:** AI Operations Architecture (`AiOperationsPort` strategy pattern, `AI_OPERATIONS_PORT` DI token, deterministic `MockAiOperationsProvider`, `AiConfigStore`, and header AI mode badge/settings modal).
+- **Phase 05:** AI Operations Architecture (`AiOperationsPort` strategy pattern, `AI_OPERATIONS_PORT` DI token, deterministic `MockAiOperationsProvider`, `AiConfigStore`, and header AI mode badge/settings modal).
 
-* **Phase 06:** Live BYOK AI Provider (`ByokAiOperationsProvider` for Gemini & OpenAI, strict response type-guard validation, and automatic fallback to Smart Mock on timeout/error).
+- **Phase 06:** Live BYOK AI Provider (`ByokAiOperationsProvider` for Gemini & OpenAI, strict response type-guard validation, and automatic fallback to Smart Mock on timeout/error).
 
-* **Phase 07:** AI Metadata Enrichment Studio (field-by-field diff review inside `MediaEditorDrawer` with Accept, Inline Edit, Reject, and selective apply).
+- **Phase 07:** AI Metadata Enrichment Studio (field-by-field diff review inside `MediaEditorDrawer` with Accept, Inline Edit, Reject, and selective apply).
 
-* **Phase 08:** AI Quality Audit Scanner (`quality-rubric.ts` 5-dimension scoring, `/ai-studio` audit table, `QualityReportDrawer` with Before → After recommended fixes, and unified `readinessScoreOf()`).
+- **Phase 08:** AI Quality Audit Scanner (`quality-rubric.ts` 5-dimension scoring, `/ai-studio` audit table, `QualityReportDrawer` with Before → After recommended fixes, and unified `readinessScoreOf()`).
 
-* **Phase 09:** OTT Home Screen Layout Builder (`libs/feature/home-builder`, `@angular/cdk/drag-drop` + keyboard reordering, `ResizeObserver` multi-device scaled previews for Smart TV/Desktop/Mobile, live publish warning acknowledgment, and inline SVG seed artwork).
+- **Phase 09:** OTT Home Screen Layout Builder (`libs/feature/home-builder`, `@angular/cdk/drag-drop` + keyboard reordering, `ResizeObserver` multi-device scaled previews for Smart TV/Desktop/Mobile, live publish warning acknowledgment, and inline SVG seed artwork).
 
-* **Phase 10:** Cross-Feature Navigation & Executive Dashboard (table row deep-links to `/ai-studio?item=<id>&drawer=quality|enhance`, `addTitleToRail` with RBAC/status guards, `libs/feature/dashboard` KPI strip at route `''`, plus Global `Ctrl+K`/`Cmd+K` Command Palette).
+- **Phase 10:** Cross-Feature Navigation & Executive Dashboard (table row deep-links to `/ai-studio?item=<id>&drawer=quality|enhance`, `addTitleToRail` with RBAC/status guards, `libs/feature/dashboard` KPI strip at route `''`, plus Global `Ctrl+K`/`Cmd+K` Command Palette).
 
-* **Phase 11:** Final `README.md` runbook/architecture documentation, `AI_LOG.md` engineering log, and full workspace verification.
+- **Phase 11:** Final `README.md` runbook/architecture documentation, `AI_LOG.md` engineering log, and full workspace verification.
 
 #### Key Human Review Catches to Include
 
@@ -2626,10 +2531,10 @@ Commit `README.md` and `AI_LOG.md` cleanly once written.
 
 I replaced `README.md` and created `AI_LOG.md`, and committed both as `4f38176` (`docs: add README runbook and AI_LOG engineering log`).
 
-* **`AI_LOG_NOTES.md`:** it doesn't exist in the repo, so there was nothing to merge or remove.
+- **`AI_LOG_NOTES.md`:** it doesn't exist in the repo, so there was nothing to merge or remove.
 
-* **Test descriptions in `AI_LOG.md`:** I didn't run the suite or open the specs. The "Validation" lines for the five review catches describe what each spec should cover, based on your notes and the commit history. Check them against the actual `*.spec.ts` files before you rely on them.
+- **Test descriptions in `AI_LOG.md`:** I didn't run the suite or open the specs. The "Validation" lines for the five review catches describe what each spec should cover, based on your notes and the commit history. Check them against the actual `*.spec.ts` files before you rely on them.
 
-* **`README` walkthrough details:** I didn't check the exact UI wording of the demo steps against the app, such as button labels and the readiness `< 60` gate. A quick pass through the demo would catch any mismatch.
+- **`README` walkthrough details:** I didn't check the exact UI wording of the demo steps against the app, such as button labels and the readiness `< 60` gate. A quick pass through the demo would catch any mismatch.
 
-* **`README` commands:** `npx nx test` on its own won't work in this workspace because it needs a project name. The README therefore shows `npx nx test ops-console`, and `npx nx run-many -t test` for all suites.
+- **`README` commands:** `npx nx test` on its own won't work in this workspace because it needs a project name. The README therefore shows `npx nx test ops-console`, and `npx nx run-many -t test` for all suites.
